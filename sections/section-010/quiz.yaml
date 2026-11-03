@@ -242,3 +242,278 @@ questions:
     correct_option: d
     explanation: "The pod must resolve the name before it can connect, and the resolver traffic is dropped."
 
+  - id: ats086-010-q11
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Name the Cilium resource for a policy that applies to every namespace"
+    source_readings:
+      - sections/section-010/module-03/course-01-ciliumnetworkpolicy-structure.md
+    prompt: "Which Cilium resource kind applies one policy to endpoints in every namespace?"
+    options:
+      - id: a
+        text: "CiliumClusterwideNetworkPolicy"
+        explanation: "Correct. A CiliumClusterwideNetworkPolicy has no namespace and selects endpoints in all namespaces."
+      - id: b
+        text: "CiliumNetworkPolicy with the namespace set to all"
+        explanation: "A CiliumNetworkPolicy is namespaced and applies to the endpoints of its own namespace."
+      - id: c
+        text: "CiliumNodeConfig"
+        explanation: "This resource changes agent settings on nodes. It is not a policy."
+      - id: d
+        text: "NetworkPolicy with an empty namespaceSelector"
+        explanation: "A Kubernetes NetworkPolicy is namespaced and applies only to pods in its own namespace."
+    correct_option: a
+    explanation: "A CiliumClusterwideNetworkPolicy has no namespace and selects endpoints in all namespaces."
+
+  - id: ats086-010-q12
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain the precedence of deny rules in Cilium"
+    source_readings:
+      - sections/section-010/module-03/course-02-entities-cidr-deny-and-clusterwide-policies.md
+    prompt: "A CiliumNetworkPolicy has an egress allow rule and an egressDeny rule that both match a request. What happens?"
+    options:
+      - id: a
+        text: "The request is allowed, because the allow rule is listed first."
+        explanation: "The order of the rules does not matter."
+      - id: b
+        text: "The request is denied, because deny rules take precedence over allow rules."
+        explanation: "Correct. Cilium evaluates deny rules before allow rules."
+      - id: c
+        text: "The request is allowed, because allow rules take precedence."
+        explanation: "Deny rules win in Cilium."
+      - id: d
+        text: "The agent rejects the policy as invalid."
+        explanation: "A policy can hold both kinds of rule."
+    correct_option: b
+    explanation: "Cilium evaluates deny rules before allow rules."
+
+  - id: ats086-010-q13
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Describe the world entity"
+    source_readings:
+      - sections/section-010/module-03/course-02-entities-cidr-deny-and-clusterwide-policies.md
+    prompt: "What does the entity `world` match in a Cilium policy?"
+    options:
+      - id: a
+        text: "All pods in the same namespace"
+        explanation: "Use an endpoint selector for pods in the namespace."
+      - id: b
+        text: "Only the nodes of the cluster"
+        explanation: "The entities `host` and `remote-node` match nodes."
+      - id: c
+        text: "All endpoints outside the cluster"
+        explanation: "Correct. The entity `world` stands for every address outside the cluster."
+      - id: d
+        text: "Only the Kubernetes API server"
+        explanation: "The entity `kube-apiserver` matches the API server."
+    correct_option: c
+    explanation: "The entity `world` stands for every address outside the cluster."
+
+  - id: ats086-010-q14
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Place an HTTP rule in a CiliumNetworkPolicy"
+    source_readings:
+      - sections/section-010/module-03/course-03-layer-7-http-rules.md
+    prompt: "Where does a CiliumNetworkPolicy list an allowed HTTP method and path?"
+    options:
+      - id: a
+        text: "In a `podSelector` under `spec`"
+        explanation: "The selector only picks endpoints."
+      - id: b
+        text: "In `ipBlock` under the peer"
+        explanation: "An address range does not describe HTTP requests."
+      - id: c
+        text: "In an annotation on the Service"
+        explanation: "Annotations on a Service do not create policy."
+      - id: d
+        text: "In `rules.http` under an entry of `toPorts`"
+        explanation: "Correct. HTTP rules belong to a port entry, so the port and the HTTP rule are matched together."
+    correct_option: d
+    explanation: "HTTP rules belong to a port entry, so the port and the HTTP rule are matched together."
+
+  - id: ats086-010-q15
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Name the component that enforces layer 7 rules"
+    source_readings:
+      - sections/section-010/module-03/course-03-layer-7-http-rules.md
+    prompt: "Which component inspects HTTP requests to enforce a layer 7 Cilium rule?"
+    options:
+      - id: a
+        text: "An Envoy proxy that the traffic is redirected to"
+        explanation: "Correct. Cilium redirects traffic that has a layer 7 rule to a proxy, and the proxy allows or denies each request."
+      - id: b
+        text: "The kube-proxy on the node"
+        explanation: "kube-proxy handles Service routing and does not read HTTP."
+      - id: c
+        text: "The kubelet"
+        explanation: "The kubelet does not enforce network policy."
+      - id: d
+        text: "The CoreDNS pods"
+        explanation: "CoreDNS answers name queries only."
+    correct_option: a
+    explanation: "Cilium redirects traffic that has a layer 7 rule to a proxy, and the proxy allows or denies each request."
+
+  - id: ats086-010-q16
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain what a toFQDNs rule needs"
+    source_readings:
+      - sections/section-010/module-03/course-04-dns-and-fqdn-policies.md
+    prompt: "A policy allows egress with `toFQDNs` for one host name. What else must the pod be allowed to do?"
+    options:
+      - id: a
+        text: "Reach the API server"
+        explanation: "The API server is not part of name matching."
+      - id: b
+        text: "Send DNS queries to the cluster DNS service, with a DNS rule that lets the agent see the answers"
+        explanation: "Correct. Cilium builds the allowed address list from the DNS answers that it sees."
+      - id: c
+        text: "Send traffic to every IP address"
+        explanation: "This would make the name rule useless."
+      - id: d
+        text: "Nothing else, because the name is resolved by the policy itself"
+        explanation: "Cilium learns the addresses from DNS answers, so the DNS traffic must pass its DNS rule."
+    correct_option: b
+    explanation: "Cilium builds the allowed address list from the DNS answers that it sees."
+
+  - id: ats086-010-q17
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Filter dropped flows in Hubble"
+    source_readings:
+      - sections/section-010/module-04/course-02-hubble-flows-and-verdicts.md
+    prompt: "Which command lists flows that a policy dropped?"
+    options:
+      - id: a
+        text: "hubble status --dropped"
+        explanation: "The status command shows the health of Hubble, not flows."
+      - id: b
+        text: "kubectl get flows --dropped"
+        explanation: "kubectl has no flows resource."
+      - id: c
+        text: "hubble observe --verdict DROPPED"
+        explanation: "Correct. The verdict filter picks flows by the decision that Cilium made."
+      - id: d
+        text: "hubble observe --verdict FORWARDED"
+        explanation: "This lists the flows that were allowed."
+    correct_option: c
+    explanation: "The verdict filter picks flows by the decision that Cilium made."
+
+  - id: ats086-010-q18
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain audit mode"
+    source_readings:
+      - sections/section-010/module-04/course-03-monitor-audit-mode-and-metrics.md
+    prompt: "What does audit mode do for an endpoint?"
+    options:
+      - id: a
+        text: "It drops all traffic and records it"
+        explanation: "That would be enforcement."
+      - id: b
+        text: "It disables Hubble for the endpoint"
+        explanation: "Audit mode adds records, it does not remove them."
+      - id: c
+        text: "It deletes the policies of the endpoint"
+        explanation: "Policies stay in place."
+      - id: d
+        text: "It does not drop traffic that a policy would deny, and it records the flow with an audit verdict"
+        explanation: "Correct. Audit mode lets an administrator test a policy without cutting connections."
+    correct_option: d
+    explanation: "Audit mode lets an administrator test a policy without cutting connections."
+
+  - id: ats086-010-q19
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "State how Cilium derives an identity"
+    source_readings:
+      - sections/section-010/module-04/course-01-enforcement-modes-endpoints-and-identities.md
+    prompt: "What does a Cilium security identity represent?"
+    options:
+      - id: a
+        text: "A numeric identity for the set of labels of an endpoint"
+        explanation: "Correct. Pods with the same relevant labels share one identity, and policy rules match identities."
+      - id: b
+        text: "The IP address of the pod"
+        explanation: "Addresses change, identities follow labels."
+      - id: c
+        text: "The name of the node"
+        explanation: "All pods on a node would share the identity."
+      - id: d
+        text: "The service account token"
+        explanation: "Tokens do not decide identity here."
+    correct_option: a
+    explanation: "Pods with the same relevant labels share one identity, and policy rules match identities."
+
+  - id: ats086-010-q20
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Describe default enforcement"
+    source_readings:
+      - sections/section-010/module-04/course-01-enforcement-modes-endpoints-and-identities.md
+    prompt: "In the default enforcement mode of Cilium, what happens to an endpoint that no policy selects?"
+    options:
+      - id: a
+        text: "It denies all traffic"
+        explanation: "Only an endpoint selected by a policy is restricted."
+      - id: b
+        text: "It accepts all traffic"
+        explanation: "Correct. The default mode restricts an endpoint only after a rule selects it."
+      - id: c
+        text: "It accepts only traffic from its own node"
+        explanation: "No such rule exists."
+      - id: d
+        text: "It is removed from the cluster"
+        explanation: "Enforcement does not remove endpoints."
+    correct_option: b
+    explanation: "The default mode restricts an endpoint only after a rule selects it."
+
+  - id: ats086-010-q21
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Find the cause of a drop from a label typo"
+    source_readings:
+      - sections/section-010/module-04/course-04-a-troubleshooting-method.md
+    prompt: "A default deny policy exists. An allow policy names the label `shuttel` and `shuttle` pods are dropped. What do the flows show?"
+    options:
+      - id: a
+        text: "Forwarded flows, because the allow policy exists"
+        explanation: "The allow policy matches no pod, so it allows nothing."
+      - id: b
+        text: "Audit flows, because policies are never enforced for typos"
+        explanation: "Enforcement is on."
+      - id: c
+        text: "Dropped flows from `shuttle`, because the allow policy does not match the labels of that pod"
+        explanation: "Correct. A selector that matches no pod allows nothing, so the default deny policy drops the traffic."
+      - id: d
+        text: "No flows, because Hubble does not see dropped traffic"
+        explanation: "Hubble shows dropped flows."
+    correct_option: c
+    explanation: "A selector that matches no pod allows nothing, so the default deny policy drops the traffic."
+
+  - id: ats086-010-q22
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Order troubleshooting steps"
+    source_readings:
+      - sections/section-010/module-04/course-04-a-troubleshooting-method.md
+    prompt: "What is a good first step when a connection between two pods fails?"
+    options:
+      - id: a
+        text: "Restart every node"
+        explanation: "This hides the cause and takes the cluster down."
+      - id: b
+        text: "Delete all policies"
+        explanation: "This removes protection and does not find the cause."
+      - id: c
+        text: "Upgrade Cilium"
+        explanation: "An upgrade does not explain a policy decision."
+      - id: d
+        text: "Look at the flows in Hubble for the verdict and the identities"
+        explanation: "Correct. The verdict and the identities show whether a policy dropped the traffic."
+    correct_option: d
+    explanation: "The verdict and the identities show whether a policy dropped the traffic."

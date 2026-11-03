@@ -8,7 +8,7 @@ the [ATP017 training path](https://github.com/astrona-io/ATP017).
 graded labs, capstones and quizzes are written. All labs and playgrounds are
 **UNTESTED**: they passed static checks only.
 
-Each of the four sections has two modules and a capstone lab. Each module has
+Each of the four sections has two to four modules and a capstone lab. Each module has
 reading parts, a summary, a playground and a graded lab. Each section ends with
 a quiz, and `sections/final-domain-quiz.yaml` covers the whole domain.
 

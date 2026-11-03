@@ -9,7 +9,7 @@ Mutual TLS proves who the caller is. It does not decide what the caller may do. 
 
 This module explains how the sidecar evaluates these policies, how a caller is named by its identity, how request attributes such as the HTTP method narrow a rule, and how the order of evaluation decides the result.
 
-The module has two parts. The first part explains the policy structure, the actions and the evaluation order. The second part explains identities, request conditions and troubleshooting. A graded lab follows, and the summary closes the module.
+The module has four parts. The first part explains the policy structure, the actions and the evaluation order. The second part explains identities, request conditions and troubleshooting. A graded lab follows the second part. The third part lists the source, port and path fields, and the fourth part builds deny and default deny patterns. The summary closes the module.
 
 ## Learning objectives
 

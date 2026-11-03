@@ -9,7 +9,7 @@ Clients that reach a service from outside the cluster expect HTTPS (Hypertext Tr
 
 This module explains how a Gateway terminates TLS: which fields of a listener control it, how the certificate is stored in a Secret, how a route attaches to the listener and how the controller reports problems. The module uses Envoy Gateway as the implementation, but the fields belong to the Gateway API and are the same for other implementations.
 
-The module has two parts. The first part explains the listener, the TLS modes, the Secret format and the route. The second part shows how to test a Gateway from inside the cluster, how to read its status and how to find the usual faults. A graded lab follows, and the summary closes the module.
+The module has four parts. The first part explains the listener, the TLS modes, the Secret format and the route. The second part shows how to test a Gateway from inside the cluster, how to read its status and how to find the usual faults. A graded lab follows the second part. The third part reads the status conditions of the Gateway and its listeners, and the fourth part limits which routes and namespaces a listener accepts. The summary closes the module.
 
 ## Learning objectives
 

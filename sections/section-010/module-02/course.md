@@ -7,7 +7,7 @@ exam_objectives:
 
 A default deny policy closes a namespace. The allow rules that open it again decide how much protection you keep. A rule that names too much, for example a whole namespace when one pod is enough, brings back the exposure that you wanted to remove. This module teaches the three kinds of peers, the exact meaning of a rule with several parts, the port fields, and the egress rules that a pod needs to keep resolving names.
 
-The module has two parts. The first part covers peers: the pod selector, the namespace selector, the IP block and the way they combine inside one rule. The second part covers ports, port ranges, egress to the cluster DNS service and the limits of the NetworkPolicy API.
+The module has four parts. The first part covers peers: the pod selector, the namespace selector, the IP block and the way they combine inside one rule. The second part covers ports, port ranges, egress to the cluster DNS service and the limits of the NetworkPolicy API. The third part shows common namespace patterns, and the fourth part designs the policies of a multi-tier application.
 
 ## Learning objectives
 
@@ -59,7 +59,7 @@ CIDR (Classless Inter-Domain Routing) notation writes an address range as an add
 
 ## How the module is organised
 
-The first part builds the peer rules, with the focus on the one detail that changes the meaning of a policy: whether two selectors sit in one list entry or in two. The second part adds ports and then closes egress for `shuttle` while keeping DNS working. A graded lab follows the second part, and a summary closes the module.
+The first part builds the peer rules, with the focus on the one detail that changes the meaning of a policy: whether two selectors sit in one list entry or in two. The second part adds ports and then closes egress for `shuttle` while keeping DNS working. A graded lab follows the second part. The third part shows common namespace patterns, and the fourth part designs the policies of a multi-tier application. A summary closes the module.
 
 ## What you will have built at the end
 

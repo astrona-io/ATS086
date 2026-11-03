@@ -299,3 +299,267 @@ questions:
     explanation: That is the AUDIT action.
   correct_option: c
   explanation: The order is CUSTOM, DENY, then ALLOW.
+- id: ats086-final-q13
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: "Name the Cilium resource for a policy that applies to every namespace"
+  source_readings:
+    - sections/section-010/module-03/course-01-ciliumnetworkpolicy-structure.md
+  prompt: "Which Cilium resource kind applies one policy to endpoints in every namespace?"
+  options:
+    - id: a
+      text: "CiliumNetworkPolicy with the namespace set to all"
+      explanation: "A CiliumNetworkPolicy is namespaced and applies to the endpoints of its own namespace."
+    - id: b
+      text: "CiliumClusterwideNetworkPolicy"
+      explanation: "Correct. A CiliumClusterwideNetworkPolicy has no namespace and selects endpoints in all namespaces."
+    - id: c
+      text: "CiliumNodeConfig"
+      explanation: "This resource changes agent settings on nodes. It is not a policy."
+    - id: d
+      text: "NetworkPolicy with an empty namespaceSelector"
+      explanation: "A Kubernetes NetworkPolicy is namespaced and applies only to pods in its own namespace."
+  correct_option: b
+  explanation: "A CiliumClusterwideNetworkPolicy has no namespace and selects endpoints in all namespaces."
+- id: ats086-final-q14
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: "Explain the precedence of deny rules in Cilium"
+  source_readings:
+    - sections/section-010/module-03/course-02-entities-cidr-deny-and-clusterwide-policies.md
+  prompt: "A CiliumNetworkPolicy has an egress allow rule and an egressDeny rule that both match a request. What happens?"
+  options:
+    - id: a
+      text: "The request is allowed, because the allow rule is listed first."
+      explanation: "The order of the rules does not matter."
+    - id: b
+      text: "The request is allowed, because allow rules take precedence."
+      explanation: "Deny rules win in Cilium."
+    - id: c
+      text: "The agent rejects the policy as invalid."
+      explanation: "A policy can hold both kinds of rule."
+    - id: d
+      text: "The request is denied, because deny rules take precedence over allow rules."
+      explanation: "Correct. Cilium evaluates deny rules before allow rules."
+  correct_option: d
+  explanation: "Cilium evaluates deny rules before allow rules."
+- id: ats086-final-q15
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: "Filter dropped flows in Hubble"
+  source_readings:
+    - sections/section-010/module-04/course-02-hubble-flows-and-verdicts.md
+  prompt: "Which command lists flows that a policy dropped?"
+  options:
+    - id: a
+      text: "hubble status --dropped"
+      explanation: "The status command shows the health of Hubble, not flows."
+    - id: b
+      text: "kubectl get flows --dropped"
+      explanation: "kubectl has no flows resource."
+    - id: c
+      text: "hubble observe --verdict FORWARDED"
+      explanation: "This lists the flows that were allowed."
+    - id: d
+      text: "hubble observe --verdict DROPPED"
+      explanation: "Correct. The verdict filter picks flows by the decision that Cilium made."
+  correct_option: d
+  explanation: "The verdict filter picks flows by the decision that Cilium made."
+- id: ats086-final-q16
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: "Explain audit mode"
+  source_readings:
+    - sections/section-010/module-04/course-03-monitor-audit-mode-and-metrics.md
+  prompt: "What does audit mode do for an endpoint?"
+  options:
+    - id: a
+      text: "It drops all traffic and records it"
+      explanation: "That would be enforcement."
+    - id: b
+      text: "It does not drop traffic that a policy would deny, and it records the flow with an audit verdict"
+      explanation: "Correct. Audit mode lets an administrator test a policy without cutting connections."
+    - id: c
+      text: "It disables Hubble for the endpoint"
+      explanation: "Audit mode adds records, it does not remove them."
+    - id: d
+      text: "It deletes the policies of the endpoint"
+      explanation: "Policies stay in place."
+  correct_option: b
+  explanation: "Audit mode lets an administrator test a policy without cutting connections."
+- id: ats086-final-q17
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: "Name the WireGuard interface"
+  source_readings:
+    - sections/section-020/module-03/course-01-reading-status-and-peers.md
+  prompt: "What is the name of the WireGuard interface that the Cilium agent creates on a node?"
+  options:
+    - id: a
+      text: "wg-cilium"
+      explanation: "This is not the interface name that Cilium uses."
+    - id: b
+      text: "cilium_wg0"
+      explanation: "Correct. The agent creates the interface `cilium_wg0` on each node."
+    - id: c
+      text: "eth0"
+      explanation: "This is the normal node interface."
+    - id: d
+      text: "cilium_vxlan"
+      explanation: "This is the VXLAN tunnel device."
+  correct_option: b
+  explanation: "The agent creates the interface `cilium_wg0` on each node."
+- id: ats086-final-q18
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: "Read a capture as proof of encryption"
+  source_readings:
+    - sections/section-020/module-03/course-02-capturing-packets-to-prove-encryption.md
+  prompt: "A capture on the node interface shows UDP packets to the WireGuard port and no readable HTTP text. What does it show?"
+  options:
+    - id: a
+      text: "The traffic is not routed"
+      explanation: "The packets leave the node, so they are routed."
+    - id: b
+      text: "A policy dropped the traffic"
+      explanation: "A drop does not produce encrypted packets."
+    - id: c
+      text: "Hubble is disabled"
+      explanation: "Hubble does not change what the capture shows."
+    - id: d
+      text: "The traffic between the nodes is encrypted"
+      explanation: "Correct. WireGuard wraps pod packets in encrypted UDP packets, so the payload is not readable."
+  correct_option: d
+  explanation: "WireGuard wraps pod packets in encrypted UDP packets, so the payload is not readable."
+- id: ats086-final-q19
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: "Choose the redirect filter"
+  source_readings:
+    - sections/section-030/module-03/course-01-two-listeners-and-a-redirect.md
+  prompt: "Which HTTPRoute filter sends HTTP clients to HTTPS?"
+  options:
+    - id: a
+      text: "URLRewrite with scheme https"
+      explanation: "A rewrite changes the request to the backend and does not tell the client to go elsewhere."
+    - id: b
+      text: "RequestHeaderModifier"
+      explanation: "This changes headers only."
+    - id: c
+      text: "RequestMirror"
+      explanation: "This copies requests to another backend."
+    - id: d
+      text: "RequestRedirect with scheme https"
+      explanation: "Correct. The filter RequestRedirect answers with a redirect status and a Location header."
+  correct_option: d
+  explanation: "The filter RequestRedirect answers with a redirect status and a Location header."
+- id: ats086-final-q20
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: "Attach a route to one listener"
+  source_readings:
+    - sections/section-030/module-03/course-01-two-listeners-and-a-redirect.md
+  prompt: "How does an HTTPRoute attach only to the listener called `http`?"
+  options:
+    - id: a
+      text: "With a `hostnames` entry named http"
+      explanation: "Host names match requests, not listeners."
+    - id: b
+      text: "With a `parentRefs` entry that sets `sectionName: http`"
+      explanation: "Correct. The field sectionName names the listener in the parent Gateway."
+    - id: c
+      text: "With an annotation on the Gateway"
+      explanation: "Attachment uses parentRefs."
+    - id: d
+      text: "It cannot, a route attaches to all listeners"
+      explanation: "sectionName selects one listener."
+  correct_option: b
+  explanation: "The field sectionName names the listener in the parent Gateway."
+- id: ats086-final-q21
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: "Locate the token in a pod"
+  source_readings:
+    - sections/section-040/module-03/course-01-serviceaccounts-and-the-token-a-pod-receives.md
+  prompt: "Where does a pod find its ServiceAccount token by default?"
+  options:
+    - id: a
+      text: "In the environment variable KUBE_TOKEN"
+      explanation: "Kubernetes sets no such variable."
+    - id: b
+      text: "In a file under /var/run/secrets/kubernetes.io/serviceaccount"
+      explanation: "Correct. The kubelet mounts a projected volume with the token, the CA certificate and the namespace."
+    - id: c
+      text: "In the node file /etc/token"
+      explanation: "The token is mounted into the pod."
+    - id: d
+      text: "In the image"
+      explanation: "The kubelet mounts it at start."
+  correct_option: b
+  explanation: "The kubelet mounts a projected volume with the token, the CA certificate and the namespace."
+- id: ats086-final-q22
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: "Describe the token"
+  source_readings:
+    - sections/section-040/module-03/course-01-serviceaccounts-and-the-token-a-pod-receives.md
+  prompt: "Which statement about the token of a current Kubernetes cluster is correct?"
+  options:
+    - id: a
+      text: "It never expires"
+      explanation: "Projected tokens have a lifetime."
+    - id: b
+      text: "It is stored in a Secret for every ServiceAccount"
+      explanation: "Current clusters do not create these Secrets."
+    - id: c
+      text: "It works for every cluster"
+      explanation: "The token has an audience."
+    - id: d
+      text: "It is bound to the pod and expires"
+      explanation: "Correct. The kubelet requests a bound token and refreshes it before it expires."
+  correct_option: d
+  explanation: "The kubelet requests a bound token and refreshes it before it expires."
+- id: ats086-final-q23
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: "Name the parts of a JWT"
+  source_readings:
+    - sections/section-040/module-04/course-01-what-a-jwt-contains.md
+  prompt: "Which parts make up a JWT?"
+  options:
+    - id: a
+      text: "A key, a value and a lock"
+      explanation: "These are not the parts."
+    - id: b
+      text: "A certificate and a private key"
+      explanation: "A JWT carries claims and a signature."
+    - id: c
+      text: "A user name and a password"
+      explanation: "A JWT is not a login pair."
+    - id: d
+      text: "A header, a payload and a signature"
+      explanation: "Correct. The three parts are encoded and joined by dots."
+  correct_option: d
+  explanation: "The three parts are encoded and joined by dots."
+- id: ats086-final-q24
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: "State the effect of RequestAuthentication alone"
+  source_readings:
+    - sections/section-040/module-04/course-02-requestauthentication.md
+  prompt: "A RequestAuthentication exists and a request has no token. What happens?"
+  options:
+    - id: a
+      text: "It is rejected with 401"
+      explanation: "401 is for a token that is present and invalid."
+    - id: b
+      text: "The request passes this check and another policy must reject it"
+      explanation: "Correct. RequestAuthentication rejects invalid tokens and lets requests without a token through."
+    - id: c
+      text: "It is rejected with 404"
+      explanation: "404 means not found."
+    - id: d
+      text: "The pod restarts"
+      explanation: "The pod is not affected."
+  correct_option: b
+  explanation: "RequestAuthentication rejects invalid tokens and lets requests without a token through."

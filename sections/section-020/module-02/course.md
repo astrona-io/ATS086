@@ -7,7 +7,7 @@ exam_objectives:
 
 The pod encryption option protects traffic between pods. It does not protect traffic that starts or ends at the node itself. A pod that calls a service on the host network, a node that calls a pod and two nodes that talk to each other still use plain packets. This module closes that gap, and it also covers the second encryption method in Cilium, IPsec (Internet Protocol Security).
 
-The module has two parts. The first part explains node-to-node encryption with WireGuard, its scope and its limits. The second part explains IPsec: how the keys are stored in a Secret, how the agents use them, how a key is rotated and how to see the encrypted packets. A graded lab follows, and the summary closes the module.
+The module has four parts. The first part explains node-to-node encryption with WireGuard, its scope and its limits. The second part explains IPsec: how the keys are stored in a Secret, how the agents use them, how a key is rotated and how to see the encrypted packets. A graded lab follows the second part. The third part compares the encryption approaches, and the fourth part follows traffic that passes through a Service. The summary closes the module.
 
 ## Learning objectives
 

@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Pod Identity With ServiceAccount Tokens And RBAC (PLAYGROUND). UNTESTED: static checks only. Ungraded sandbox: no task, no submit.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-playground-040-03
+  docs:
+    guide: docs/overview.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+bootstrap:
+  init:
+  - name: seed
+    description: "Two-node kind cluster with the default network plugin, the ServiceAccounts `shuttle` and `scout` in `starfleet`, one client pod for each, and the empty namespace `outpost`. No Role or RoleBinding exists."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false

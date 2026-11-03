@@ -9,7 +9,7 @@ Inside a cluster, any pod can send a request to any other pod unless something s
 
 In Istio, the sidecar proxy next to each pod does this work, so the application needs no change. This module explains where the identity of a workload comes from, how the sidecars set up mTLS and how a PeerAuthentication resource decides whether plain connections are still accepted.
 
-The module has two parts. The first part explains sidecar injection, the workload identity and the certificates. The second part explains the PeerAuthentication modes, their scopes and how to verify the result. A graded lab follows, and the summary closes the module.
+The module has four parts. The first part explains sidecar injection, the workload identity and the certificates. The second part explains the PeerAuthentication modes, their scopes and how to verify the result. A graded lab follows the second part. The third part compares ambient mode and ztunnel with sidecars, and the fourth part covers probes, port exclusions and clients outside the mesh. The summary closes the module.
 
 ## Learning objectives
 

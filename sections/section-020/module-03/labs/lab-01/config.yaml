@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Enable WireGuard Strict Mode (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-lab-020-03-01
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      disableDefaultCNI: true
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: install-stack-and-seed
+    description: "Two-node kind cluster with Cilium as the only network plugin, plus the `probe` Service and the `shuttle` pod on different nodes. Encryption is off."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: wireguard-enabled
+    description: "Every Cilium agent reports Wireguard encryption"
+    type: file
+    source: validation/validate-wireguard-enabled.sh
+    hint: "Enable encryption with type wireguard in the Helm release and restart the agents."
+  - name: strict-mode-values
+    description: "The Helm release has strict mode enabled for 10.244.0.0/16"
+    type: file
+    source: validation/validate-strict-mode-values.sh
+    hint: "Set encryption.strictMode.enabled=true and encryption.strictMode.cidr=10.244.0.0/16."
+  - name: shuttle-reaches-probe
+    description: "shuttle still receives HTTP 200 from probe"
+    type: file
+    source: validation/validate-shuttle-reaches-probe.sh
+    hint: "If the request fails, check that every agent has its peers and restart the agents."
+  - name: agents-ready
+    description: "Every Cilium agent pod is ready after the change"
+    type: file
+    source: validation/validate-agents-ready.sh
+    hint: "Wait for the rollout of the DaemonSet to finish."
+teardown:
+  keepCluster: false

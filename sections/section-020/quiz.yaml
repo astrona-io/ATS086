@@ -242,3 +242,140 @@ questions:
     correct_option: a
     explanation: "Key IDs run from 1 to 15 and wrap around."
 
+  - id: ats086-020-q11
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Name the WireGuard interface"
+    source_readings:
+      - sections/section-020/module-03/course-01-reading-status-and-peers.md
+    prompt: "What is the name of the WireGuard interface that the Cilium agent creates on a node?"
+    options:
+      - id: a
+        text: "cilium_wg0"
+        explanation: "Correct. The agent creates the interface `cilium_wg0` on each node."
+      - id: b
+        text: "wg-cilium"
+        explanation: "This is not the interface name that Cilium uses."
+      - id: c
+        text: "eth0"
+        explanation: "This is the normal node interface."
+      - id: d
+        text: "cilium_vxlan"
+        explanation: "This is the VXLAN tunnel device."
+    correct_option: a
+    explanation: "The agent creates the interface `cilium_wg0` on each node."
+
+  - id: ats086-020-q12
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Read a capture as proof of encryption"
+    source_readings:
+      - sections/section-020/module-03/course-02-capturing-packets-to-prove-encryption.md
+    prompt: "A capture on the node interface shows UDP packets to the WireGuard port and no readable HTTP text. What does it show?"
+    options:
+      - id: a
+        text: "The traffic is not routed"
+        explanation: "The packets leave the node, so they are routed."
+      - id: b
+        text: "The traffic between the nodes is encrypted"
+        explanation: "Correct. WireGuard wraps pod packets in encrypted UDP packets, so the payload is not readable."
+      - id: c
+        text: "A policy dropped the traffic"
+        explanation: "A drop does not produce encrypted packets."
+      - id: d
+        text: "Hubble is disabled"
+        explanation: "Hubble does not change what the capture shows."
+    correct_option: b
+    explanation: "WireGuard wraps pod packets in encrypted UDP packets, so the payload is not readable."
+
+  - id: ats086-020-q13
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Choose where to capture"
+    source_readings:
+      - sections/section-020/module-03/course-02-capturing-packets-to-prove-encryption.md
+    prompt: "Where must a capture run to see the encrypted packets and the plain packets of the same flow?"
+    options:
+      - id: a
+        text: "Only in the pod"
+        explanation: "The pod sees only plain packets."
+      - id: b
+        text: "Only on the API server"
+        explanation: "The API server does not carry pod traffic."
+      - id: c
+        text: "On the node, on the physical interface and on the WireGuard interface"
+        explanation: "Correct. The physical interface carries the encrypted packets and the WireGuard interface carries the plain ones."
+      - id: d
+        text: "In CoreDNS"
+        explanation: "CoreDNS does not carry the traffic of other pods."
+    correct_option: c
+    explanation: "The physical interface carries the encrypted packets and the WireGuard interface carries the plain ones."
+
+  - id: ats086-020-q14
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain strict mode"
+    source_readings:
+      - sections/section-020/module-03/course-03-strict-mode.md
+    prompt: "What does strict mode do in Cilium WireGuard encryption?"
+    options:
+      - id: a
+        text: "It encrypts the traffic of the node itself only"
+        explanation: "Strict mode concerns pod traffic that must be encrypted."
+      - id: b
+        text: "It turns off WireGuard"
+        explanation: "Strict mode needs WireGuard."
+      - id: c
+        text: "It rotates all keys every minute"
+        explanation: "Strict mode does not rotate keys."
+      - id: d
+        text: "It drops traffic between pods in the set range when it is not encrypted"
+        explanation: "Correct. Without strict mode, traffic can fall back to plain text while a tunnel is not ready."
+    correct_option: d
+    explanation: "Without strict mode, traffic can fall back to plain text while a tunnel is not ready."
+
+  - id: ats086-020-q15
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain the MTU change"
+    source_readings:
+      - sections/section-020/module-03/course-04-keys-packet-size-and-failure-signs.md
+    prompt: "Why does the pod MTU become smaller when WireGuard is on?"
+    options:
+      - id: a
+        text: "WireGuard adds a header to each packet, so the payload must be smaller"
+        explanation: "Correct. The extra header uses part of the link MTU."
+      - id: b
+        text: "WireGuard compresses packets"
+        explanation: "WireGuard does not compress."
+      - id: c
+        text: "The kernel limits packets to 576 bytes"
+        explanation: "This is not the limit."
+      - id: d
+        text: "Strict mode lowers the MTU"
+        explanation: "The header of the tunnel is the reason."
+    correct_option: a
+    explanation: "The extra header uses part of the link MTU."
+
+  - id: ats086-020-q16
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Name a sign of a failed tunnel"
+    source_readings:
+      - sections/section-020/module-03/course-04-keys-packet-size-and-failure-signs.md
+    prompt: "Which sign points to a WireGuard problem between two nodes?"
+    options:
+      - id: a
+        text: "The pods restart every hour"
+        explanation: "Restarts are not a tunnel sign."
+      - id: b
+        text: "Pod traffic between the nodes times out while the pods are healthy"
+        explanation: "Correct. With strict mode on, traffic without a working tunnel is dropped, so it times out."
+      - id: c
+        text: "kubectl get nodes shows the nodes"
+        explanation: "This does not test the tunnel."
+      - id: d
+        text: "Hubble is installed"
+        explanation: "Hubble does not indicate a failed tunnel."
+    correct_option: b
+    explanation: "With strict mode on, traffic without a working tunnel is dropped, so it times out."

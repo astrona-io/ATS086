@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Cilium Policies: Layer 7, Entities And DNS (PLAYGROUND). UNTESTED: static checks only. Ungraded sandbox: no task, no submit.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-playground-010-03
+  docs:
+    guide: docs/overview.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      disableDefaultCNI: true
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: install-stack-and-seed
+    description: "Two-node kind cluster with Cilium as the only network plugin, plus the `probe` Service, the `shuttle` pod and the `drifter` pod. No policy exists."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false

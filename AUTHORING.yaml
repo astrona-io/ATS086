@@ -30,11 +30,19 @@ sections:
   - id: module-01
     title: "The NetworkPolicy Model And Default Deny"
     lab: "Isolate A Namespace With Default Deny"
-    parts: 2
+    parts: 4
   - id: module-02
     title: "Selecting Peers And Ports"
     lab: "Restrict Egress To A Port And DNS"
-    parts: 2
+    parts: 4
+  - id: module-03
+    title: "Cilium Network Policies And Layer 7 Rules"
+    lab: "Allow One HTTP Path With CiliumNetworkPolicy"
+    parts: 4
+  - id: module-04
+    title: "Observing And Troubleshooting Policy"
+    lab: "Find And Fix A Broken NetworkPolicy"
+    parts: 4
 - id: section-020
   title: "Implementing Node and Pod Level Encryption"
   curriculum_item: "Implementing Node and Pod Level Encryption"
@@ -44,11 +52,15 @@ sections:
   - id: module-01
     title: "Transparent Encryption With WireGuard"
     lab: "Enable WireGuard Pod Traffic Encryption"
-    parts: 2
+    parts: 4
   - id: module-02
     title: "Node Encryption And IPsec"
     lab: "Enable Node-To-Node Encryption"
-    parts: 2
+    parts: 4
+  - id: module-03
+    title: "Verifying And Hardening Encryption"
+    lab: "Enable WireGuard Strict Mode"
+    parts: 4
 - id: section-030
   title: "Managing TLS Certificates for Gateway API"
   curriculum_item: "Managing TLS Certificates for Gateway API"
@@ -58,11 +70,15 @@ sections:
   - id: module-01
     title: "TLS Termination On A Gateway Listener"
     lab: "Terminate TLS On A Gateway"
-    parts: 2
+    parts: 4
   - id: module-02
     title: "Issuing Gateway Certificates With cert-manager"
     lab: "Issue A Gateway Certificate With cert-manager"
-    parts: 2
+    parts: 4
+  - id: module-03
+    title: "HTTPS Redirects, Several Hostnames And Certificate Checks"
+    lab: "Redirect HTTP To HTTPS On A Gateway"
+    parts: 4
 - id: section-040
   title: "Implementing Pod-level Authentication and Authorization"
   curriculum_item: "Implementing Pod-level Authentication and Authorization"
@@ -72,8 +88,16 @@ sections:
   - id: module-01
     title: "Pod Identity And Mutual TLS"
     lab: "Require Strict Mutual TLS"
-    parts: 2
+    parts: 4
   - id: module-02
     title: "Authorizing Pod Requests"
     lab: "Allow One Workload Identity"
-    parts: 2
+    parts: 4
+  - id: module-03
+    title: "Pod Identity With ServiceAccount Tokens And RBAC"
+    lab: "Grant Least-Privilege Pod Access"
+    parts: 4
+  - id: module-04
+    title: "End-User Authentication With JWT"
+    lab: "Require A Valid JWT On A Workload"
+    parts: 4

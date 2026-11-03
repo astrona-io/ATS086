@@ -9,7 +9,7 @@ Pod traffic in a Kubernetes cluster is not encrypted by default. When a pod on o
 
 Transparent encryption moves this protection into the network plugin. The plugin encrypts packets between nodes without any change in the application, and decrypts them on the other node. The application sees the same plain connection as before. This module explains how Cilium does it with WireGuard, a kernel-level virtual private network (VPN) protocol.
 
-The module has two parts. The first part explains what WireGuard is, how the Cilium agents build a mesh of tunnels and which traffic they cover. The second part enables it, reads the status and checks the result in the datapath. A graded lab follows, and the summary closes the module.
+The module has four parts. The first part explains what WireGuard is, how the Cilium agents build a mesh of tunnels and which traffic they cover. The second part enables it, reads the status and checks the result in the datapath. A graded lab follows the second part. The third part covers keys and session keys, and the fourth part shows how encryption and network policy work together. The summary closes the module.
 
 ## Learning objectives
 

@@ -9,7 +9,7 @@ A certificate in a Secret works until it expires. Creating certificates by hand,
 
 This module explains how cert-manager works with the Gateway API. It covers the resources that describe an issuer and a certificate, the annotation that makes cert-manager create certificates for the listeners of a Gateway and the grant that lets a Gateway use a Secret from another namespace. It also covers how to follow a failed request through the chain of objects.
 
-The module has two parts. The first part explains issuers, certificates and the Gateway annotation. The second part explains cross-namespace references, renewal and troubleshooting. A graded lab follows, and the summary closes the module.
+The module has four parts. The first part explains issuers, certificates and the Gateway annotation. The second part explains cross-namespace references, renewal and troubleshooting. A graded lab follows the second part. The third part covers ACME and Let's Encrypt with Gateway API, and the fourth part covers certificate properties and renewal tuning. The summary closes the module.
 
 ## Learning objectives
 

@@ -49,7 +49,7 @@ Both commands print `200`. The option `-m 5` limits each request to five seconds
 
 ## How the module is organised
 
-The first part explains the model: what a policy selects, what the fields mean and who enforces them. The second part builds default deny policies and the allow rules that open a narrow path through them. A graded lab follows the second part, and a summary closes the module.
+The first two parts explain the model and build default deny policies with the narrow allow rules that open a path through them. A graded lab follows the second part. The third part shows how labels decide which policy applies, and the fourth part tests allowed, blocked and refused connections. A summary closes the module.
 
 ## Words used in this module
 
