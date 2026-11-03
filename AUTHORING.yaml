@@ -1,0 +1,79 @@
+version: 1
+approval: Maintainer lifted the reading-only limit for ATS086 on 2026-11-03. Playgrounds, graded labs, capstones and quizzes are in scope.
+course:
+  id: ATS086
+  certification:
+    name: Certified Kubernetes Network Engineer
+    code: CKNE
+    provider: CNCF / Linux Foundation
+    domain: Network Security and Policy
+    weight: 25
+    competencies:
+    - Securing Traffic with Network Policies
+    - Implementing Node and Pod Level Encryption
+    - Managing TLS Certificates for Gateway API
+    - Implementing Pod-level Authentication and Authorization
+defaults:
+  playground: true
+  module_lab: true
+  capstone: true
+  section_quiz: true
+  final_quiz: true
+assessment_format: YAML question banks, one quiz.yaml per section plus sections/final-domain-quiz.yaml
+sections:
+- id: section-010
+  title: "Securing Traffic with Network Policies"
+  curriculum_item: "Securing Traffic with Network Policies"
+  capstone: true
+  section_quiz: true
+  modules:
+  - id: module-01
+    title: "The NetworkPolicy Model And Default Deny"
+    lab: "Isolate A Namespace With Default Deny"
+    parts: 2
+  - id: module-02
+    title: "Selecting Peers And Ports"
+    lab: "Restrict Egress To A Port And DNS"
+    parts: 2
+- id: section-020
+  title: "Implementing Node and Pod Level Encryption"
+  curriculum_item: "Implementing Node and Pod Level Encryption"
+  capstone: true
+  section_quiz: true
+  modules:
+  - id: module-01
+    title: "Transparent Encryption With WireGuard"
+    lab: "Enable WireGuard Pod Traffic Encryption"
+    parts: 2
+  - id: module-02
+    title: "Node Encryption And IPsec"
+    lab: "Enable Node-To-Node Encryption"
+    parts: 2
+- id: section-030
+  title: "Managing TLS Certificates for Gateway API"
+  curriculum_item: "Managing TLS Certificates for Gateway API"
+  capstone: true
+  section_quiz: true
+  modules:
+  - id: module-01
+    title: "TLS Termination On A Gateway Listener"
+    lab: "Terminate TLS On A Gateway"
+    parts: 2
+  - id: module-02
+    title: "Issuing Gateway Certificates With cert-manager"
+    lab: "Issue A Gateway Certificate With cert-manager"
+    parts: 2
+- id: section-040
+  title: "Implementing Pod-level Authentication and Authorization"
+  curriculum_item: "Implementing Pod-level Authentication and Authorization"
+  capstone: true
+  section_quiz: true
+  modules:
+  - id: module-01
+    title: "Pod Identity And Mutual TLS"
+    lab: "Require Strict Mutual TLS"
+    parts: 2
+  - id: module-02
+    title: "Authorizing Pod Requests"
+    lab: "Allow One Workload Identity"
+    parts: 2

@@ -1,0 +1,243 @@
+# Knowledge check for section-040. Listed in astrona.yaml as a `type: quiz` entry after the capstone lab.
+schema_version: 1
+kind: question_bank
+id: ats086-040
+course_id: ATS086
+exam_code: CKNE
+status: draft
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-040
+  title: "Implementing Pod-level Authentication and Authorization"
+questions:
+  - id: ats086-040-q01
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Explain sidecar injection"
+    source_readings:
+      - sections/section-040/module-01/course-01-sidecars-identity-and-certificates.md
+    prompt: "A namespace is labeled `istio-injection=enabled` after its pods are running. What happens to the running pods?"
+    options:
+      - id: a
+        text: "They are restarted with a sidecar at once."
+        explanation: "Istio does not restart pods on its own."
+      - id: b
+        text: "Nothing. Injection happens at pod creation, so the pods must be recreated."
+        explanation: "Correct. The webhook changes pod specifications only when pods are created."
+      - id: c
+        text: "They receive a sidecar without a restart."
+        explanation: "A container cannot be added to a running pod this way."
+      - id: d
+        text: "They are deleted."
+        explanation: "Labels do not delete pods."
+    correct_option: b
+    explanation: "The webhook changes pod specifications only when pods are created."
+
+  - id: ats086-040-q02
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Describe workload identity"
+    source_readings:
+      - sections/section-040/module-01/course-01-sidecars-identity-and-certificates.md
+    prompt: "Where does the identity in a workload certificate come from?"
+    options:
+      - id: a
+        text: "The pod name."
+        explanation: "Pod names change and are not used."
+      - id: b
+        text: "The node name."
+        explanation: "The node is not part of the identity."
+      - id: c
+        text: "The service account and namespace of the pod, written as a SPIFFE name."
+        explanation: "Correct. istiod checks the service account token and signs a certificate with this name."
+      - id: d
+        text: "The image name."
+        explanation: "The image is not part of the identity."
+    correct_option: c
+    explanation: "istiod checks the service account token and signs a certificate with this name."
+
+  - id: ats086-040-q03
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Follow certificate delivery"
+    source_readings:
+      - sections/section-040/module-01/course-01-sidecars-identity-and-certificates.md
+    prompt: "How does the proxy in a pod get its certificate?"
+    options:
+      - id: a
+        text: "Kubernetes mounts it from a Secret that an admin created."
+        explanation: "The certificates are issued per pod by istiod."
+      - id: b
+        text: "The proxy creates a self-signed certificate."
+        explanation: "Peers would not trust it."
+      - id: c
+        text: "The image contains it."
+        explanation: "Certificates are short-lived and issued at run time."
+      - id: d
+        text: "The agent sends a signing request with the service account token to istiod, which signs it, and delivers the result over SDS."
+        explanation: "Correct. The private key stays in the pod."
+    correct_option: d
+    explanation: "The private key stays in the pod."
+
+  - id: ats086-040-q04
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Choose the PeerAuthentication mode"
+    source_readings:
+      - sections/section-040/module-01/course-02-peerauthentication-modes-and-verification.md
+    prompt: "A namespace must refuse every plain connection. Which mode does it use?"
+    options:
+      - id: a
+        text: "`STRICT`."
+        explanation: "Correct. Only mutual TLS is accepted."
+      - id: b
+        text: "`PERMISSIVE`."
+        explanation: "It accepts both mutual TLS and plain traffic."
+      - id: c
+        text: "`DISABLE`."
+        explanation: "It turns incoming mutual TLS off."
+      - id: d
+        text: "`UNSET`."
+        explanation: "It inherits the mode from a wider scope."
+    correct_option: a
+    explanation: "Only mutual TLS is accepted."
+
+  - id: ats086-040-q05
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Predict the result of strict mode"
+    source_readings:
+      - sections/section-040/module-01/course-02-peerauthentication-modes-and-verification.md
+    prompt: "Strict mode is on in `starfleet`. A pod without a sidecar calls a Service there. What does the caller see?"
+    options:
+      - id: a
+        text: "HTTP 403."
+        explanation: "A 403 comes from authorization, which runs after mutual TLS."
+      - id: b
+        text: "HTTP 200."
+        explanation: "Plain connections are refused."
+      - id: c
+        text: "A connection failure, because the sidecar refuses the plain connection."
+        explanation: "Correct. There is no HTTP response, so `curl` reports status 000."
+      - id: d
+        text: "HTTP 404."
+        explanation: "The route exists."
+    correct_option: c
+    explanation: "There is no HTTP response, so `curl` reports status 000."
+
+  - id: ats086-040-q06
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Resolve policy scope"
+    source_readings:
+      - sections/section-040/module-01/course-02-peerauthentication-modes-and-verification.md
+    prompt: "The mesh has a PERMISSIVE policy in `istio-system`, and `starfleet` has a STRICT policy without a selector. Which mode applies to a workload in `starfleet`?"
+    options:
+      - id: a
+        text: "`PERMISSIVE`, because the mesh policy wins."
+        explanation: "The most specific scope wins."
+      - id: b
+        text: "Both, as a union."
+        explanation: "Only one mode applies."
+      - id: c
+        text: "`DISABLE`, because they conflict."
+        explanation: "Conflicts are resolved by scope."
+      - id: d
+        text: "`STRICT`, because the narrower scope wins."
+        explanation: "Correct. A namespace policy overrides the mesh policy."
+    correct_option: d
+    explanation: "A namespace policy overrides the mesh policy."
+
+  - id: ats086-040-q07
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "State what authorization adds"
+    source_readings:
+      - sections/section-040/module-02/course-01-authorization-policy-structure-and-evaluation.md
+    prompt: "Mutual TLS is on. Why is an AuthorizationPolicy still useful?"
+    options:
+      - id: a
+        text: "It encrypts the traffic a second time."
+        explanation: "Encryption is done by mutual TLS."
+      - id: b
+        text: "Mutual TLS proves who the caller is, and the policy decides what that caller may do."
+        explanation: "Correct. Without a policy, any verified caller may call everything."
+      - id: c
+        text: "It issues certificates."
+        explanation: "istiod issues them."
+      - id: d
+        text: "It injects sidecars."
+        explanation: "The webhook does that."
+    correct_option: b
+    explanation: "Without a policy, any verified caller may call everything."
+
+  - id: ats086-040-q08
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Understand ALLOW semantics"
+    source_readings:
+      - sections/section-040/module-02/course-01-authorization-policy-structure-and-evaluation.md
+    prompt: "One ALLOW policy applies to a workload and lists only `shuttle`. What happens to a request from `scout`?"
+    options:
+      - id: a
+        text: "It is denied, because no ALLOW rule matches it."
+        explanation: "Correct. With any ALLOW policy present, unmatched requests are denied."
+      - id: b
+        text: "It is allowed, because the policy does not name it."
+        explanation: "The default changes when an ALLOW policy exists."
+      - id: c
+        text: "It is audited and allowed."
+        explanation: "That is the AUDIT action."
+      - id: d
+        text: "It is delayed."
+        explanation: "Policies do not delay requests."
+    correct_option: a
+    explanation: "With any ALLOW policy present, unmatched requests are denied."
+
+  - id: ats086-040-q09
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Apply the evaluation order"
+    source_readings:
+      - sections/section-040/module-02/course-01-authorization-policy-structure-and-evaluation.md
+    prompt: "A DENY policy matches a request and an ALLOW policy also matches it. What is the result?"
+    options:
+      - id: a
+        text: "The request is allowed, because ALLOW wins."
+        explanation: "DENY wins."
+      - id: b
+        text: "The newer policy wins."
+        explanation: "Age is not used."
+      - id: c
+        text: "The request is denied, because DENY is evaluated before ALLOW."
+        explanation: "Correct. The order is CUSTOM, DENY, then ALLOW."
+      - id: d
+        text: "The request is audited only."
+        explanation: "That is the AUDIT action."
+    correct_option: c
+    explanation: "The order is CUSTOM, DENY, then ALLOW."
+
+  - id: ats086-040-q10
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Write a precise rule"
+    source_readings:
+      - sections/section-040/module-02/course-02-identities-conditions-and-troubleshooting.md
+    prompt: "A rule must allow only `GET` requests from `shuttle`. How are the principal and the method written?"
+    options:
+      - id: a
+        text: "In two rules, one for each."
+        explanation: "Rules are combined with OR, which allows more than intended."
+      - id: b
+        text: "In one rule: the principal under `from.source` and the method under `to.operation`."
+        explanation: "Correct. Fields inside one rule are combined with AND."
+      - id: c
+        text: "As two policies with the action ALLOW."
+        explanation: "They are also combined with OR."
+      - id: d
+        text: "In a `when` condition on the pod name."
+        explanation: "The pod name is not the identity."
+    correct_option: b
+    explanation: "Fields inside one rule are combined with AND."
+

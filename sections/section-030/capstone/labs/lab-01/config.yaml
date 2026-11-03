@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Gateway Certificate Capstone (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-lab-030-cap
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+bootstrap:
+  init:
+  - name: install-stack-and-seed
+    description: "Kind cluster with Envoy Gateway v1.9.3, cert-manager v1.21.3, GatewayClass eg, ClusterIssuer starfleet-ca, namespaces starfleet and vault, the probe Service and the shuttle client pod."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: certificate-ready-in-vault
+    description: "A ready Certificate in vault issues bridge-tls from starfleet-ca"
+    type: file
+    source: validation/validate-certificate-ready-in-vault.sh
+    hint: "Create the Certificate in the namespace vault with secretName bridge-tls and the ClusterIssuer starfleet-ca."
+  - name: reference-grant
+    description: "A ReferenceGrant in vault lets Gateways from starfleet use Secrets"
+    type: file
+    source: validation/validate-reference-grant.sh
+    hint: "The grant lives in vault. from names Gateway in starfleet and to names Secret."
+  - name: gateway-resolves-secret-in-vault
+    description: "The Gateway uses the Secret in vault and is programmed"
+    type: file
+    source: validation/validate-gateway-resolves-secret-in-vault.sh
+    hint: "Set namespace: vault in certificateRefs and read the listener conditions."
+  - name: https-with-ca-issuer
+    description: "shuttle reaches probe over HTTPS and the certificate comes from starfleet-ca"
+    type: file
+    source: validation/validate-https-with-ca-issuer.sh
+    hint: "Create the HTTPRoute bridge and test with curl --resolve and -v."
+teardown:
+  keepCluster: false

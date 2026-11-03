@@ -223,13 +223,9 @@ The outline is a starting point. Split broad objectives into several modules
 when writing content. Keep every objective covered and update the manifest and
 curriculum map together.
 
-### Preparation status
+### Playground and graded lab scope
 
-This is the first preparation commit. The introduction and section files are
-placeholders. Technical sections carry `draft: true` until their material is
-written and reviewed. There are no runnable playgrounds, graded labs, quizzes,
-or tested reference solutions yet. Do not claim that any environment has been
-installed or verified.
+The maintainer lifted the reading-only limit on 2026-11-03. Labs, playgrounds, capstones and quizzes are in scope. Each module has a landing page, two parts, a `# Summary` page, one playground and one graded lab. Each section has a capstone lab and a `quiz.yaml`; the course has `sections/final-domain-quiz.yaml`. Technical pages carry `draft: true` until review. Labs and playgrounds are UNTESTED: only static checks (`astrona validate`, `bash -n`, a YAML parse) were run. Do not claim that any environment runs until it has been run.
 
 CKNE is under development. Its published domains are provisional. Recheck the development page before building content, and keep this course outside the 16 current Golden Kubestronaut requirements.
 
@@ -265,7 +261,7 @@ documentation resources. Never invent a quiz answer or command output.
 ### Running things when environments exist
 
 These are the naming conventions for future environments, not runnable examples
-in this preparation commit:
+until they have been run:
 
 - Playground: `ats-086-playground-<section>-<module>`.
 - Lab: `ats-086-lab-<section>-<module>-<lab>`.
@@ -297,5 +293,8 @@ author research; learner pages follow the shared rules for outside links.
 Plan the domain, refine its outline, build one module at a time, then write and
 check its labs, playground, quiz and assessment. The `astrona-course-*` skills
 may support these jobs when installed. Preparation does not imply they have
-been run. Keep lessons and environments as placeholders until the maintainer
-starts content authoring.
+been run. The first full build was written on 2026-11-03.
+
+### Build notes
+
+Each section has two modules. Sections 010, 020 and 030 use a two-node kind cluster (`kindest/node:v1.35.0`) with Cilium as the network plugin (section 030 adds Envoy Gateway and cert-manager). Section 040 uses Istio on a kind cluster. Exact versions and checksums are in each `bootstrap/setup.sh`. Labs and playgrounds are UNTESTED.

@@ -1,0 +1,301 @@
+# Final domain knowledge check across all four sections.
+schema_version: 1
+kind: question_bank
+id: ats086-final
+course_id: ATS086
+exam_code: CKNE
+status: draft
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: domain
+  id: network-security-and-policy
+  title: "Network Security and Policy"
+questions:
+- id: ats086-final-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: State what a pod that no policy selects accepts
+  source_readings:
+  - sections/section-010/module-01/course-01-what-a-networkpolicy-selects.md
+  prompt: A pod in a namespace has no NetworkPolicy that selects it. Which traffic
+    does it accept?
+  options:
+  - id: a
+    text: All ingress traffic and it can send all egress traffic.
+    explanation: Correct. A pod is isolated only for the directions that a selecting
+      policy lists. With no policy it is open in both directions.
+  - id: b
+    text: No traffic, because Kubernetes denies by default.
+    explanation: Kubernetes allows all pod traffic by default.
+  - id: c
+    text: Only traffic from its own namespace.
+    explanation: Without a policy, namespaces are not a boundary.
+  - id: d
+    text: Only traffic on ports declared as containerPort.
+    explanation: Declared ports do not restrict traffic.
+  correct_option: a
+  explanation: A pod is isolated only for the directions that a selecting policy lists.
+    With no policy it is open in both directions.
+- id: ats086-final-q02
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Diagnose a blocked connection
+  source_readings:
+  - sections/section-010/module-01/course-02-default-deny-and-allow-rules.md
+  prompt: A client request to a Service times out after you applied a policy. Which
+    check comes first?
+  options:
+  - id: a
+    text: Check that the Service has endpoints and that the pods are ready.
+    explanation: Correct. A Service with no endpoints and a pod that is not ready
+      also cause timeouts, and neither involves policy.
+  - id: b
+    text: Delete all policies in the namespace.
+    explanation: This removes the protection and does not find the cause.
+  - id: c
+    text: Restart the network plugin on every node.
+    explanation: A restart does not explain a timeout.
+  - id: d
+    text: Change the policy to use `ipBlock` with the Service cluster IP.
+    explanation: Rules name pods, and this does not test the cause.
+  correct_option: a
+  explanation: A Service with no endpoints and a pod that is not ready also cause
+    timeouts, and neither involves policy.
+- id: ats086-final-q03
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Use ipBlock correctly
+  source_readings:
+  - sections/section-010/module-02/course-01-peers-pods-namespaces-and-ip-blocks.md
+  prompt: For which peers is an `ipBlock` meant?
+  options:
+  - id: a
+    text: Pods that run on one node, selected by their current IP address.
+    explanation: Pod addresses are not stable.
+  - id: b
+    text: Peers outside the cluster, such as an external database, because pod IP
+      addresses change.
+    explanation: Correct. `ipBlock` matches fixed address ranges, so it suits cluster-external
+      peers.
+  - id: c
+    text: Namespaces, selected by their label.
+    explanation: "`namespaceSelector` does that."
+  - id: d
+    text: Services of type ClusterIP.
+    explanation: Rules name the backend pods, not the Service address.
+  correct_option: b
+  explanation: "`ipBlock` matches fixed address ranges, so it suits cluster-external
+    peers."
+- id: ats086-final-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: State what pod traffic looks like without encryption
+  source_readings:
+  - sections/section-020/module-01/course-01-how-wireguard-encryption-works.md
+  prompt: Without transparent encryption, how does a packet from a pod on one node
+    to a pod on another node cross the node network?
+  options:
+  - id: a
+    text: Encrypted by the kubelet.
+    explanation: The kubelet does not encrypt pod traffic.
+  - id: b
+    text: Encrypted by the API server.
+    explanation: The API server is not in the data path.
+  - id: c
+    text: In plain form, readable by anyone who can capture traffic on the network.
+    explanation: Correct. The network plugin adds no protection by default.
+  - id: d
+    text: Encrypted with the Service account token.
+    explanation: Tokens do not protect packets.
+  correct_option: c
+  explanation: The network plugin adds no protection by default.
+- id: ats086-final-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Read the status line
+  source_readings:
+  - sections/section-020/module-01/course-01-how-wireguard-encryption-works.md
+  - sections/section-020/module-01/course-02-inspecting-and-troubleshooting-the-tunnel.md
+  prompt: A cluster has three nodes with WireGuard enabled. What peer count does an
+    agent report?
+  options:
+  - id: a
+    text: 3, one for each node.
+    explanation: The node does not peer with itself.
+  - id: b
+    text: The number of pods on the node.
+    explanation: Peers are nodes, not pods.
+  - id: c
+    text: 1, because only the control plane is a peer.
+    explanation: Every other node is a peer.
+  - id: d
+    text: 2, because the count is the number of nodes minus one.
+    explanation: Correct. Each node has one peer for every other node.
+  correct_option: d
+  explanation: Each node has one peer for every other node.
+- id: ats086-final-q06
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Create the IPsec key Secret
+  source_readings:
+  - sections/section-020/module-02/course-02-ipsec-keys-and-rotation.md
+  prompt: Where must the Secret `cilium-ipsec-keys` be created?
+  options:
+  - id: a
+    text: In the same namespace as Cilium, usually `kube-system`.
+    explanation: Correct. The agents mount the Secret, so it must be in their namespace.
+  - id: b
+    text: In the `default` namespace.
+    explanation: The agents cannot mount a Secret from another namespace.
+  - id: c
+    text: In every application namespace.
+    explanation: One Secret in the Cilium namespace is enough.
+  - id: d
+    text: In `kube-public`.
+    explanation: The agents do not read that namespace.
+  correct_option: a
+  explanation: The agents mount the Secret, so it must be in their namespace.
+- id: ats086-final-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Choose the listener TLS mode
+  source_readings:
+  - sections/section-030/module-01/course-01-gateway-listeners-and-tls-termination.md
+  prompt: A proxy must read the HTTP path to route requests. Which TLS mode does the
+    listener use?
+  options:
+  - id: a
+    text: "`Terminate`, because the proxy ends the TLS session and can read the HTTP
+      request."
+    explanation: Correct. Only a terminated session lets the proxy read HTTP.
+  - id: b
+    text: "`Passthrough`, because it forwards the encrypted stream."
+    explanation: The proxy cannot read HTTP in a passed stream.
+  - id: c
+    text: "`Offload`, because it hands TLS to the node."
+    explanation: No such mode exists.
+  - id: d
+    text: "`Mutual`, because it checks the client."
+    explanation: That is not a mode name.
+  correct_option: a
+  explanation: Only a terminated session lets the proxy read HTTP.
+- id: ats086-final-q08
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Explain the cross-namespace rule
+  source_readings:
+  - sections/section-030/module-02/course-02-cross-namespace-references-renewal-and-troubleshooting.md
+  prompt: A Gateway in `starfleet` references a Secret in `vault`. The listener condition
+    shows `RefNotPermitted`. What fixes it?
+  options:
+  - id: a
+    text: A ReferenceGrant in `vault` that allows Gateways from `starfleet` to refer
+      to Secrets.
+    explanation: Correct. The owner of the target namespace must grant the reference.
+  - id: b
+    text: A ReferenceGrant in `starfleet` that allows Secrets from `vault`.
+    explanation: The grant belongs in the target namespace.
+  - id: c
+    text: A ClusterRole that lets the Gateway read Secrets.
+    explanation: The check is not about RBAC.
+  - id: d
+    text: Copying the Secret into `kube-system`.
+    explanation: The reference still points at `vault`.
+  correct_option: a
+  explanation: The owner of the target namespace must grant the reference.
+- id: ats086-final-q09
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Use the Gateway annotation
+  source_readings:
+  - sections/section-030/module-02/course-01-issuers-certificates-and-the-gateway-annotation.md
+  prompt: What must a listener have so that the annotation `cert-manager.io/cluster-issuer`
+    makes cert-manager create a Certificate for it?
+  options:
+  - id: a
+    text: 'A hostname, `tls.mode: Terminate` and a `certificateRefs` entry that names
+      the Secret.'
+    explanation: Correct. cert-manager builds the Certificate from the hostname and
+      the Secret name.
+  - id: b
+    text: Only the port 443.
+    explanation: The Certificate needs a name and a Secret name.
+  - id: c
+    text: A route with the same name.
+    explanation: Routes are not part of the rule.
+  - id: d
+    text: A ReferenceGrant.
+    explanation: A grant is for cross-namespace references.
+  correct_option: a
+  explanation: cert-manager builds the Certificate from the hostname and the Secret
+    name.
+- id: ats086-final-q10
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Describe workload identity
+  source_readings:
+  - sections/section-040/module-01/course-01-sidecars-identity-and-certificates.md
+  prompt: Where does the identity in a workload certificate come from?
+  options:
+  - id: a
+    text: The pod name.
+    explanation: Pod names change and are not used.
+  - id: b
+    text: The node name.
+    explanation: The node is not part of the identity.
+  - id: c
+    text: The service account and namespace of the pod, written as a SPIFFE name.
+    explanation: Correct. istiod checks the service account token and signs a certificate
+      with this name.
+  - id: d
+    text: The image name.
+    explanation: The image is not part of the identity.
+  correct_option: c
+  explanation: istiod checks the service account token and signs a certificate with
+    this name.
+- id: ats086-final-q11
+  type: single_choice
+  difficulty: beginner
+  learning_objective: State what authorization adds
+  source_readings:
+  - sections/section-040/module-02/course-01-authorization-policy-structure-and-evaluation.md
+  prompt: Mutual TLS is on. Why is an AuthorizationPolicy still useful?
+  options:
+  - id: a
+    text: It encrypts the traffic a second time.
+    explanation: Encryption is done by mutual TLS.
+  - id: b
+    text: Mutual TLS proves who the caller is, and the policy decides what that caller
+      may do.
+    explanation: Correct. Without a policy, any verified caller may call everything.
+  - id: c
+    text: It issues certificates.
+    explanation: istiod issues them.
+  - id: d
+    text: It injects sidecars.
+    explanation: The webhook does that.
+  correct_option: b
+  explanation: Without a policy, any verified caller may call everything.
+- id: ats086-final-q12
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Apply the evaluation order
+  source_readings:
+  - sections/section-040/module-02/course-01-authorization-policy-structure-and-evaluation.md
+  prompt: A DENY policy matches a request and an ALLOW policy also matches it. What
+    is the result?
+  options:
+  - id: a
+    text: The request is allowed, because ALLOW wins.
+    explanation: DENY wins.
+  - id: b
+    text: The newer policy wins.
+    explanation: Age is not used.
+  - id: c
+    text: The request is denied, because DENY is evaluated before ALLOW.
+    explanation: Correct. The order is CUSTOM, DENY, then ALLOW.
+  - id: d
+    text: The request is audited only.
+    explanation: That is the AUDIT action.
+  correct_option: c
+  explanation: The order is CUSTOM, DENY, then ALLOW.

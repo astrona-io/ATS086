@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Enable Node-To-Node Encryption (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-lab-020-02-01
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      disableDefaultCNI: true
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: install-stack-and-seed
+    description: "Two-node kind cluster with Cilium 1.20.2 and WireGuard pod encryption, plus the `probe` Service and the `shuttle` pod, scheduled on different nodes."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: node-encryption-enabled
+    description: "The Cilium ConfigMap enables node encryption"
+    type: file
+    source: validation/validate-node-encryption-enabled.sh
+    hint: "Upgrade the release with encryption.nodeEncryption=true."
+  - name: wireguard-still-enabled
+    description: "WireGuard pod encryption stays enabled"
+    type: file
+    source: validation/validate-wireguard-still-enabled.sh
+    hint: "Keep the existing values with --reuse-values."
+  - name: agents-report-wireguard
+    description: "Every Cilium agent reports Wireguard encryption"
+    type: file
+    source: validation/validate-agents-report-wireguard.sh
+    hint: "Wait for the DaemonSet rollout and restart it if needed."
+  - name: cross-node-traffic-works
+    description: "shuttle reaches probe on another node"
+    type: file
+    source: validation/validate-cross-node-traffic-works.sh
+    hint: "The request must still return HTTP 200."
+teardown:
+  keepCluster: false
