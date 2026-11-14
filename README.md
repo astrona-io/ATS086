@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="https://astrona.io/courses/certified-kubernetes-network-engineer-ckne">
+    <img src="https://astrona.io/courses/certified-kubernetes-network-engineer-ckne/domains/ATS086.svg" alt="ATS086: Network Security and Policy, part of the Certified Kubernetes Network Engineer course on Astrona" width="100%">
+  </a>
+</p>
+
 # ATS086 — CKNE: Network Security and Policy
 
 Course for the **Network Security and Policy** domain of **Certified Kubernetes Network Engineer (CKNE)**.
