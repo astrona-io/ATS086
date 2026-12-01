@@ -16,7 +16,7 @@ training:
 modules:
 - id: module-intro
   title: Introduction
-  description: Planned introduction and authoring status.
+  description: How the course works, how to get your machine ready and how the course is made.
   content:
   - type: reading
     title: Introduction
@@ -31,30 +31,30 @@ modules:
     title: How This Course Is Made
     path: sections/intro/30-how-this-course-is-made.md
 - id: module-010
-  title: "Securing Traffic with Network Policies"
-  description: "Explains how NetworkPolicy isolates pods, how default deny and allow rules work, how peers and ports are selected and how egress and DNS rules are written."
+  title: Securing Traffic with Network Policies
+  description: Explains how NetworkPolicy isolates pods, default deny, peers, ports, egress and DNS rules, port ranges and IP exceptions, what NetworkPolicy cannot do and ClusterNetworkPolicy, then CiliumNetworkPolicy with Layer 7, DNS-name and deny rules, enforcement modes, audit mode and troubleshooting with Hubble and the Hubble UI.
   status: alpha
   content:
   - type: reading
-    title: "Securing Traffic with Network Policies"
+    title: Securing Traffic with Network Policies
     path: sections/section-010/00-introduction.md
   - type: reading
-    title: "The NetworkPolicy Model And Default Deny"
+    title: The NetworkPolicy Model And Default Deny
     path: sections/section-010/module-10/course-000.md
   - type: reading
-    title: "What A NetworkPolicy Selects And Allows"
+    title: What A NetworkPolicy Selects And Allows
     path: sections/section-010/module-10/course-010-what-a-networkpolicy-selects.md
   - type: reading
-    title: "Default Deny And Allow Rules"
+    title: Default Deny And Allow Rules
     path: sections/section-010/module-10/course-020-default-deny-and-allow-rules.md
   - type: reading
-    title: "Isolate A Namespace With Default Deny - Task"
+    title: Isolate A Namespace With Default Deny — Task
     path: sections/section-010/module-10/labs/lab-01/question.md
   - type: lab
-    title: "Isolate A Namespace With Default Deny"
+    title: Isolate A Namespace With Default Deny
     path: sections/section-010/module-10/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 25m
+    estimated_duration: 15m
     topic: network-security-and-policy
     task_kind: build
     tags:
@@ -66,40 +66,48 @@ modules:
     - podselector
     - cilium
     learning_goals:
-    - "Create a default deny ingress policy for a namespace"
-    - "Allow one client to reach one server on one port"
-    - "Verify that a client in another namespace is blocked"
+    - Create a default deny ingress policy for a namespace
+    - Allow one client to reach one server on one port
+    - Verify that a client in another namespace is blocked
     resources:
-    - name: "Kubernetes network policies"
+    - name: Kubernetes network policies
       url: https://kubernetes.io/docs/concepts/services-networking/network-policies/
-    - name: "Declare network policy"
+    - name: Declare network policy
       url: https://kubernetes.io/docs/tasks/administer-cluster/declare-network-policy/
   - type: reading
-    title: "Labels Decide Which Policy Applies"
+    title: Isolate A Namespace With Default Deny — Solution
+    path: sections/section-010/module-10/labs/lab-01/solution.md
+  - type: reading
+    title: Labels Decide Which Policy Applies
     path: sections/section-010/module-10/course-030-labels-decide-which-policy-applies.md
   - type: reading
-    title: "Testing Allowed, Blocked And Refused"
+    title: Testing Allowed, Blocked And Refused
     path: sections/section-010/module-10/course-040-testing-allowed-blocked-and-refused.md
   - type: reading
-    title: "Summary"
+    title: Summary
     path: sections/section-010/module-10/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: The NetworkPolicy Model And Default Deny'
+    path: sections/section-010/module-10/quiz.yaml
+    question_count: 10
+    pass_score: 70
   - type: reading
-    title: "Selecting Peers And Ports"
+    title: Selecting Peers And Ports
     path: sections/section-010/module-20/course-000.md
   - type: reading
-    title: "Peers: Pods, Namespaces And IP Blocks"
+    title: 'Peers: Pods, Namespaces And IP Blocks'
     path: sections/section-010/module-20/course-010-peers-pods-namespaces-and-ip-blocks.md
   - type: reading
-    title: "Ports, Egress And DNS"
+    title: Ports, Egress And DNS
     path: sections/section-010/module-20/course-020-ports-egress-and-dns.md
   - type: reading
-    title: "Restrict Egress To A Port And DNS - Task"
+    title: Limit Egress And Keep DNS Working — Task
     path: sections/section-010/module-20/labs/lab-01/question.md
   - type: lab
-    title: "Restrict Egress To A Port And DNS"
+    title: Limit Egress And Keep DNS Working
     path: sections/section-010/module-20/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 15m
     topic: network-security-and-policy
     task_kind: build
     tags:
@@ -111,43 +119,110 @@ modules:
     - namespaceselector
     - cilium
     learning_goals:
-    - "Write an egress policy that allows one backend on one port"
-    - "Allow the cluster DNS pods on UDP and TCP port 53"
-    - "Verify that a second backend in the same namespace is blocked"
+    - Write an egress policy that allows one backend on one port
+    - Allow the cluster DNS pods on UDP and TCP port 53
+    - Verify that a second backend in the same namespace is blocked
     resources:
-    - name: "Kubernetes network policies"
+    - name: Kubernetes network policies
       url: https://kubernetes.io/docs/concepts/services-networking/network-policies/
-    - name: "Declare network policy"
+    - name: Declare network policy
       url: https://kubernetes.io/docs/tasks/administer-cluster/declare-network-policy/
   - type: reading
-    title: "Common Namespace Patterns"
+    title: Limit Egress And Keep DNS Working — Solution
+    path: sections/section-010/module-20/labs/lab-01/solution.md
+  - type: reading
+    title: Common Namespace Patterns
     path: sections/section-010/module-20/course-030-common-namespace-patterns.md
   - type: reading
-    title: "Designing Policies For A Multi-Tier Application"
+    title: Allow One Pod From One Namespace — Task
+    path: sections/section-010/module-20/labs/lab-02/question.md
+  - type: lab
+    title: Allow One Pod From One Namespace
+    path: sections/section-010/module-20/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 15m
+    topic: network-security-and-policy
+    task_kind: build
+    tags:
+    - ckne
+    - network-security-and-policy
+    - networkpolicy
+    - namespaceselector
+    - podselector
+    - ingress
+    - cilium
+    learning_goals:
+    - Select a namespace by its name label
+    - Combine a namespace and a pod selector in one peer
+    - Verify that other pods and namespaces are blocked
+    resources:
+    - name: Kubernetes network policies
+      url: https://kubernetes.io/docs/concepts/services-networking/network-policies/
+    - name: Declare network policy
+      url: https://kubernetes.io/docs/tasks/administer-cluster/declare-network-policy/
+  - type: reading
+    title: Allow One Pod From One Namespace — Solution
+    path: sections/section-010/module-20/labs/lab-02/solution.md
+  - type: reading
+    title: Designing Policies For A Multi-Tier Application
     path: sections/section-010/module-20/course-040-designing-policies-for-a-multi-tier-application.md
   - type: reading
-    title: "Summary"
+    title: Summary
     path: sections/section-010/module-20/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Selecting Peers And Ports'
+    path: sections/section-010/module-20/quiz.yaml
+    question_count: 9
+    pass_score: 70
   - type: reading
-    title: "Cilium Network Policies And Layer 7 Rules"
+    title: Cilium Network Policies And Layer 7 Rules
     path: sections/section-010/module-30/course-000.md
   - type: reading
-    title: "CiliumNetworkPolicy Structure"
+    title: CiliumNetworkPolicy Structure
     path: sections/section-010/module-30/course-010-ciliumnetworkpolicy-structure.md
   - type: reading
-    title: "Entities, CIDR, Deny Rules And Clusterwide Policies"
+    title: Entities, CIDR, Deny Rules And Clusterwide Policies
     path: sections/section-010/module-30/course-020-entities-cidr-deny-and-clusterwide-policies.md
   - type: reading
-    title: "Layer 7 HTTP Rules"
+    title: Lock Down A Namespace With A Clusterwide Deny Policy — Task
+    path: sections/section-010/module-30/labs/lab-02/question.md
+  - type: lab
+    title: Lock Down A Namespace With A Clusterwide Deny Policy
+    path: sections/section-010/module-30/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 15m
+    topic: network-security-and-policy
+    task_kind: build
+    tags:
+    - ckne
+    - network-security-and-policy
+    - ciliumclusterwidenetworkpolicy
+    - deny-rules
+    - entities
+    - cilium
+    learning_goals:
+    - Write a CiliumClusterwideNetworkPolicy that selects one namespace
+    - Block one namespace with ingressDeny and keep the rest of the cluster allowed
+    - Block egress to the world entity with egressDeny
+    resources:
+    - name: 'Cilium policy language: deny policies'
+      url: https://docs.cilium.io/en/stable/security/policy/language/
+    - name: Cilium policy enforcement
+      url: https://docs.cilium.io/en/stable/security/policy/intro/
+  - type: reading
+    title: Lock Down A Namespace With A Clusterwide Deny Policy — Solution
+    path: sections/section-010/module-30/labs/lab-02/solution.md
+  - type: reading
+    title: Layer 7 HTTP Rules
     path: sections/section-010/module-30/course-030-layer-7-http-rules.md
   - type: reading
-    title: "Allow One HTTP Path With CiliumNetworkPolicy - Task"
+    title: Allow One HTTP Path With CiliumNetworkPolicy — Task
     path: sections/section-010/module-30/labs/lab-01/question.md
   - type: lab
-    title: "Allow One HTTP Path With CiliumNetworkPolicy"
+    title: Allow One HTTP Path With CiliumNetworkPolicy
     path: sections/section-010/module-30/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 25m
+    estimated_duration: 15m
     topic: network-security-and-policy
     task_kind: build
     tags:
@@ -160,43 +235,159 @@ modules:
     - cilium
     - hubble
     learning_goals:
-    - "Write a CiliumNetworkPolicy with an HTTP rule"
-    - "Allow only GET on one path from one client"
-    - "Verify that other paths and other clients are denied"
+    - Write a CiliumNetworkPolicy with an HTTP rule for one method and path
+    - Tell a layer 7 denial (HTTP 403) from a layer 4 drop (timeout)
+    - Keep clients of another namespace blocked
     resources:
-    - name: "Cilium network policy"
+    - name: Cilium network policy
       url: https://docs.cilium.io/en/stable/security/policy/
-    - name: "Layer 7 policy"
+    - name: Layer 7 policy
       url: https://docs.cilium.io/en/stable/security/policy/language/
   - type: reading
-    title: "DNS And FQDN Policies"
+    title: Allow One HTTP Path With CiliumNetworkPolicy — Solution
+    path: sections/section-010/module-30/labs/lab-01/solution.md
+  - type: reading
+    title: DNS And FQDN Policies
     path: sections/section-010/module-30/course-040-dns-and-fqdn-policies.md
   - type: reading
-    title: "Summary"
-    path: sections/section-010/module-30/course-100-summary.md
+    title: Allow Egress By DNS Name And Entities — Task
+    path: sections/section-010/module-30/labs/lab-03/question.md
+  - type: lab
+    title: Allow Egress By DNS Name And Entities
+    path: sections/section-010/module-30/labs/lab-03
+    difficulty: intermediate
+    estimated_duration: 20m
+    topic: network-security-and-policy
+    task_kind: build
+    tags:
+    - ckne
+    - network-security-and-policy
+    - ciliumnetworkpolicy
+    - fqdn
+    - dns
+    - entities
+    - cilium
+    learning_goals:
+    - Allow egress to a DNS name with toFQDNs and a DNS proxy rule
+    - Allow the kube-apiserver and host entities
+    - Read the names and addresses Cilium learned from DNS
+    resources:
+    - name: Cilium DNS based policies
+      url: https://docs.cilium.io/en/stable/security/policy/language/
+    - name: Cilium policy language
+      url: https://docs.cilium.io/en/stable/security/policy/
   - type: reading
-    title: "Observing And Troubleshooting Policy"
+    title: Allow Egress By DNS Name And Entities — Solution
+    path: sections/section-010/module-30/labs/lab-03/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-30/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Cilium Network Policies And Layer 7 Rules'
+    path: sections/section-010/module-30/quiz.yaml
+    question_count: 12
+    pass_score: 70
+  - type: reading
+    title: Observing And Troubleshooting Policy
     path: sections/section-010/module-40/course-000.md
   - type: reading
-    title: "Enforcement Modes, Endpoints And Identities"
+    title: Enforcement Modes, Endpoints And Identities
     path: sections/section-010/module-40/course-010-enforcement-modes-endpoints-and-identities.md
   - type: reading
-    title: "Hubble Flows And Verdicts"
+    title: Restore Default Policy Enforcement — Task
+    path: sections/section-010/module-40/labs/lab-03/question.md
+  - type: lab
+    title: Restore Default Policy Enforcement
+    path: sections/section-010/module-40/labs/lab-03
+    difficulty: intermediate
+    estimated_duration: 15m
+    topic: network-security-and-policy
+    task_kind: troubleshooting
+    tags:
+    - ckne
+    - network-security-and-policy
+    - enforcement-mode
+    - troubleshooting
+    - cilium
+    learning_goals:
+    - Read the policy enforcement mode from cilium-config
+    - Change the mode to default and restart the Cilium agents
+    - Prove that the existing policy is enforced again
+    resources:
+    - name: Cilium policy enforcement modes
+      url: https://docs.cilium.io/en/stable/security/policy/intro/
+  - type: reading
+    title: Restore Default Policy Enforcement — Solution
+    path: sections/section-010/module-40/labs/lab-03/solution.md
+  - type: reading
+    title: Hubble Flows And Verdicts
     path: sections/section-010/module-40/course-020-hubble-flows-and-verdicts.md
   - type: reading
-    title: "Monitor, Audit Mode And Metrics"
+    title: Find A Dropped Flow With Hubble — Task
+    path: sections/section-010/module-40/labs/lab-02/question.md
+  - type: lab
+    title: Find A Dropped Flow With Hubble
+    path: sections/section-010/module-40/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 15m
+    topic: network-security-and-policy
+    task_kind: troubleshooting
+    tags:
+    - ckne
+    - network-security-and-policy
+    - hubble
+    - troubleshooting
+    - cilium
+    learning_goals:
+    - Find dropped flows with hubble observe and its filters
+    - Save a policy-verdict flow as JSON evidence
+    - Allow a second client without opening the pod to everyone
+    resources:
+    - name: Hubble observability
+      url: https://docs.cilium.io/en/stable/observability/hubble/
+  - type: reading
+    title: Find A Dropped Flow With Hubble — Solution
+    path: sections/section-010/module-40/labs/lab-02/solution.md
+  - type: reading
+    title: Monitor, Audit Mode And Metrics
     path: sections/section-010/module-40/course-030-monitor-audit-mode-and-metrics.md
   - type: reading
-    title: "A Troubleshooting Method"
+    title: Test A Policy In Audit Mode — Task
+    path: sections/section-010/module-40/labs/lab-04/question.md
+  - type: lab
+    title: Test A Policy In Audit Mode
+    path: sections/section-010/module-40/labs/lab-04
+    difficulty: advanced
+    estimated_duration: 15m
+    topic: network-security-and-policy
+    task_kind: troubleshooting
+    tags:
+    - ckne
+    - network-security-and-policy
+    - audit-mode
+    - hubble
+    - cilium
+    learning_goals:
+    - Enable policy audit mode for one endpoint
+    - Apply a policy and read the AUDIT flows it would drop
+    - Keep audit mode off for the rest of the cluster
+    resources:
+    - name: Cilium policy audit mode
+      url: https://docs.cilium.io/en/stable/security/policy-creation/
+  - type: reading
+    title: Test A Policy In Audit Mode — Solution
+    path: sections/section-010/module-40/labs/lab-04/solution.md
+  - type: reading
+    title: A Troubleshooting Method
     path: sections/section-010/module-40/course-040-a-troubleshooting-method.md
   - type: reading
-    title: "Find And Fix A Broken NetworkPolicy - Task"
+    title: Find And Fix A Broken NetworkPolicy — Task
     path: sections/section-010/module-40/labs/lab-01/question.md
   - type: lab
-    title: "Find And Fix A Broken NetworkPolicy"
+    title: Find And Fix A Broken NetworkPolicy
     path: sections/section-010/module-40/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 15m
     topic: network-security-and-policy
     task_kind: troubleshooting
     tags:
@@ -209,25 +400,86 @@ modules:
     - labels
     - cilium
     learning_goals:
-    - "Find the reason a policy drops a connection"
-    - "Correct the selector and port of an allow policy"
-    - "Keep the default deny policy in place while fixing"
+    - Find the reason a policy drops a connection with Hubble
+    - Correct the selector and port of an allow policy
+    - Keep the default deny policy in place while fixing
     resources:
-    - name: "Kubernetes network policies"
+    - name: Kubernetes network policies
       url: https://kubernetes.io/docs/concepts/services-networking/network-policies/
-    - name: "Hubble observability"
+    - name: Hubble observability
       url: https://docs.cilium.io/en/stable/observability/hubble/
   - type: reading
-    title: "Summary"
-    path: sections/section-010/module-40/course-100-summary.md
+    title: Find And Fix A Broken NetworkPolicy — Solution
+    path: sections/section-010/module-40/labs/lab-01/solution.md
   - type: reading
-    title: "Network Policy Capstone - Task"
+    title: Summary
+    path: sections/section-010/module-40/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Observing And Troubleshooting Policy'
+    path: sections/section-010/module-40/quiz.yaml
+    question_count: 13
+    pass_score: 70
+  - type: reading
+    title: Edge Cases And Cluster-Wide Policies
+    path: sections/section-010/module-50/course-000.md
+  - type: reading
+    title: Pod Lifecycle, Host Network And Existing Connections
+    path: sections/section-010/module-50/course-010-pod-lifecycle-host-network-and-existing-connections.md
+  - type: reading
+    title: Port Ranges, Named Ports And IP Exceptions
+    path: sections/section-010/module-50/course-020-port-ranges-named-ports-and-ip-exceptions.md
+  - type: reading
+    title: Use Port Ranges, Named Ports And IP Exceptions — Task
+    path: sections/section-010/module-50/labs/lab-01/question.md
+  - type: lab
+    title: Use Port Ranges, Named Ports And IP Exceptions
+    path: sections/section-010/module-50/labs/lab-01
+    difficulty: advanced
+    estimated_duration: 20m
+    topic: network-security-and-policy
+    task_kind: build
+    tags:
+    - ckne
+    - network-security-and-policy
+    - networkpolicy
+    - egress
+    - endport
+    - ipblock
+    - cilium
+    learning_goals:
+    - Allow a range of ports with endPort
+    - Allow a named port of the destination pods
+    - Allow outside addresses on one port with ipBlock except
+    resources:
+    - name: Kubernetes network policies
+      url: https://kubernetes.io/docs/concepts/services-networking/network-policies/
+    - name: Declare network policy
+      url: https://kubernetes.io/docs/tasks/administer-cluster/declare-network-policy/
+  - type: reading
+    title: Use Port Ranges, Named Ports And IP Exceptions — Solution
+    path: sections/section-010/module-50/labs/lab-01/solution.md
+  - type: reading
+    title: What NetworkPolicy Cannot Do
+    path: sections/section-010/module-50/course-030-what-networkpolicy-cannot-do.md
+  - type: reading
+    title: Cluster-Wide Rules With ClusterNetworkPolicy
+    path: sections/section-010/module-50/course-040-cluster-wide-rules-with-clusternetworkpolicy.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-50/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Edge Cases And Cluster-Wide Policies'
+    path: sections/section-010/module-50/quiz.yaml
+    question_count: 11
+    pass_score: 70
+  - type: reading
+    title: 'Capstone: Lock Down A Namespace — Task'
     path: sections/section-010/capstone/labs/lab-01/question.md
   - type: lab
-    title: "Network Policy Capstone"
+    title: 'Capstone: Lock Down A Namespace'
     path: sections/section-010/capstone/labs/lab-01
     difficulty: advanced
-    estimated_duration: 60m
+    estimated_duration: 20m
     topic: network-security-and-policy
     task_kind: build
     tags:
@@ -240,43 +492,42 @@ modules:
     - namespaceselector
     - cilium
     learning_goals:
-    - "Close a namespace in both directions with a default deny policy"
-    - "Allow one client in the namespace and one labeled client in another namespace"
-    - "Verify the blocked paths from real clients"
+    - Close a namespace in both directions with a default deny policy
+    - Allow one client in the namespace and one labeled client in another namespace
+    - Verify the blocked paths from real clients
     resources:
-    - name: "Kubernetes network policies"
+    - name: Kubernetes network policies
       url: https://kubernetes.io/docs/concepts/services-networking/network-policies/
-    - name: "Declare network policy"
+    - name: Declare network policy
       url: https://kubernetes.io/docs/tasks/administer-cluster/declare-network-policy/
-  - type: quiz
-    title: "Knowledge Check: Securing Traffic with Network Policies"
-    path: sections/section-010/quiz.yaml
-    pass_score: 70
+  - type: reading
+    title: 'Capstone: Lock Down A Namespace — Solution'
+    path: sections/section-010/capstone/labs/lab-01/solution.md
 - id: module-020
-  title: "Implementing Node and Pod Level Encryption"
-  description: "Explains transparent encryption in Cilium: WireGuard for pod traffic, node-to-node encryption and IPsec with its keys and rotation."
+  title: Implementing Node and Pod Level Encryption
+  description: 'Explains transparent encryption in Cilium: WireGuard for pod traffic, node-to-node encryption, IPsec with its keys and rotation, strict mode, and how to prove encryption with tcpdump on the node.'
   status: alpha
   content:
   - type: reading
-    title: "Implementing Node and Pod Level Encryption"
+    title: Implementing Node and Pod Level Encryption
     path: sections/section-020/00-introduction.md
   - type: reading
-    title: "Transparent Encryption With WireGuard"
+    title: Transparent Encryption With WireGuard
     path: sections/section-020/module-10/course-000.md
   - type: reading
-    title: "How WireGuard Encryption Works In Cilium"
+    title: How WireGuard Encryption Works In Cilium
     path: sections/section-020/module-10/course-010-how-wireguard-encryption-works.md
   - type: reading
-    title: "Inspecting And Troubleshooting The Tunnel"
+    title: Inspecting And Troubleshooting The Tunnel
     path: sections/section-020/module-10/course-020-inspecting-and-troubleshooting-the-tunnel.md
   - type: reading
-    title: "Enable WireGuard Pod Traffic Encryption - Task"
+    title: Enable WireGuard Pod Traffic Encryption — Task
     path: sections/section-020/module-10/labs/lab-01/question.md
   - type: lab
-    title: "Enable WireGuard Pod Traffic Encryption"
+    title: Enable WireGuard Pod Traffic Encryption
     path: sections/section-020/module-10/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 12m
     topic: network-security-and-policy
     task_kind: build
     tags:
@@ -287,40 +538,46 @@ modules:
     - encryption
     - pod-traffic
     learning_goals:
-    - "Enable WireGuard encryption with a Helm upgrade"
-    - "Make every Cilium agent run the new configuration"
-    - "Verify the status line and cross-node traffic"
+    - Enable WireGuard encryption with a Helm upgrade
+    - Make every Cilium agent run the new configuration
+    - Check that every node publishes a WireGuard public key
+    - Verify that traffic between pods on different nodes still works through the tunnel
     resources:
-    - name: "Cilium transparent encryption with WireGuard"
+    - name: Cilium transparent encryption with WireGuard
       url: https://docs.cilium.io/en/stable/security/network/encryption-wireguard/
-    - name: "Cilium transparent encryption with IPsec"
+    - name: Cilium transparent encryption with IPsec
       url: https://docs.cilium.io/en/stable/security/network/encryption-ipsec/
   - type: reading
-    title: "Key Management And Session Keys"
+    title: Enable WireGuard Pod Traffic Encryption — Solution
+    path: sections/section-020/module-10/labs/lab-01/solution.md
+  - type: reading
+    title: Key Management And Session Keys
     path: sections/section-020/module-10/course-030-key-management-and-session-keys.md
   - type: reading
-    title: "Encryption And Network Policy Together"
+    title: Encryption And Network Policy Together
     path: sections/section-020/module-10/course-040-encryption-and-network-policy-together.md
   - type: reading
-    title: "Summary"
+    title: Summary
     path: sections/section-020/module-10/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Transparent Encryption With WireGuard'
+    path: sections/section-020/module-10/quiz.yaml
+    question_count: 9
+    pass_score: 70
   - type: reading
-    title: "Node Encryption And IPsec"
+    title: Node Encryption And IPsec
     path: sections/section-020/module-20/course-000.md
   - type: reading
-    title: "Node-To-Node Encryption With WireGuard"
+    title: Node-To-Node Encryption With WireGuard
     path: sections/section-020/module-20/course-010-node-to-node-encryption.md
   - type: reading
-    title: "IPsec Encryption, Keys And Rotation"
-    path: sections/section-020/module-20/course-020-ipsec-keys-and-rotation.md
-  - type: reading
-    title: "Enable Node-To-Node Encryption - Task"
+    title: Add Node-To-Node Encryption To WireGuard — Task
     path: sections/section-020/module-20/labs/lab-01/question.md
   - type: lab
-    title: "Enable Node-To-Node Encryption"
+    title: Add Node-To-Node Encryption To WireGuard
     path: sections/section-020/module-20/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 12m
     topic: network-security-and-policy
     task_kind: build
     tags:
@@ -331,43 +588,142 @@ modules:
     - node-encryption
     - ipsec
     learning_goals:
-    - "Add node-to-node encryption to an existing WireGuard setup"
-    - "Keep pod encryption enabled"
-    - "Verify the ConfigMap, the agents and the traffic"
+    - Add node-to-node encryption to an existing WireGuard setup
+    - Make every Cilium agent load node encryption
+    - Explain why the control-plane node opts out
+    - Keep pod encryption and cross-node traffic working
     resources:
-    - name: "Cilium transparent encryption with WireGuard"
+    - name: Cilium transparent encryption with WireGuard
       url: https://docs.cilium.io/en/stable/security/network/encryption-wireguard/
-    - name: "Cilium transparent encryption with IPsec"
+    - name: Cilium transparent encryption with IPsec
       url: https://docs.cilium.io/en/stable/security/network/encryption-ipsec/
   - type: reading
-    title: "Choosing An Encryption Approach"
+    title: Add Node-To-Node Encryption To WireGuard — Solution
+    path: sections/section-020/module-20/labs/lab-01/solution.md
+  - type: reading
+    title: IPsec Encryption, Keys And Rotation
+    path: sections/section-020/module-20/course-020-ipsec-keys-and-rotation.md
+  - type: reading
+    title: Enable IPsec Encryption — Task
+    path: sections/section-020/module-20/labs/lab-02/question.md
+  - type: lab
+    title: Enable IPsec Encryption
+    path: sections/section-020/module-20/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 15m
+    topic: network-security-and-policy
+    task_kind: build
+    tags:
+    - ckne
+    - network-security-and-policy
+    - cilium
+    - ipsec
+    - encryption
+    - secrets
+    learning_goals:
+    - Create the IPsec key Secret cilium-ipsec-keys in the right format
+    - Enable IPsec encryption with a Helm upgrade
+    - Make every Cilium agent run IPsec
+    - Verify that traffic between nodes is ESP
+    resources:
+    - name: Cilium transparent encryption with IPsec
+      url: https://docs.cilium.io/en/stable/security/network/encryption-ipsec/
+    - name: Cilium transparent encryption
+      url: https://docs.cilium.io/en/stable/security/network/encryption/
+  - type: reading
+    title: Enable IPsec Encryption — Solution
+    path: sections/section-020/module-20/labs/lab-02/solution.md
+  - type: reading
+    title: Rotate The IPsec Key — Task
+    path: sections/section-020/module-20/labs/lab-03/question.md
+  - type: lab
+    title: Rotate The IPsec Key
+    path: sections/section-020/module-20/labs/lab-03
+    difficulty: intermediate
+    estimated_duration: 12m
+    topic: network-security-and-policy
+    task_kind: build
+    tags:
+    - ckne
+    - network-security-and-policy
+    - cilium
+    - ipsec
+    - key-rotation
+    - secrets
+    learning_goals:
+    - Rotate the IPsec key with the next key ID
+    - Verify the new SPI on every node
+    - Keep traffic between nodes working during the rotation
+    resources:
+    - name: Cilium transparent encryption with IPsec
+      url: https://docs.cilium.io/en/stable/security/network/encryption-ipsec/
+  - type: reading
+    title: Rotate The IPsec Key — Solution
+    path: sections/section-020/module-20/labs/lab-03/solution.md
+  - type: reading
+    title: Choosing An Encryption Approach
     path: sections/section-020/module-20/course-030-choosing-an-encryption-approach.md
   - type: reading
-    title: "Encryption And The Service Path"
+    title: Encryption And The Service Path
     path: sections/section-020/module-20/course-040-encryption-and-the-service-path.md
   - type: reading
-    title: "Summary"
+    title: Summary
     path: sections/section-020/module-20/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Node Encryption And IPsec'
+    path: sections/section-020/module-20/quiz.yaml
+    question_count: 9
+    pass_score: 70
   - type: reading
-    title: "Verifying And Hardening Encryption"
+    title: Verifying And Hardening Encryption
     path: sections/section-020/module-30/course-000.md
   - type: reading
-    title: "Reading Status And Peers"
+    title: Reading Status And Peers
     path: sections/section-020/module-30/course-010-reading-status-and-peers.md
   - type: reading
-    title: "Capturing Packets To Prove Encryption"
+    title: Capturing Packets To Prove Encryption
     path: sections/section-020/module-30/course-020-capturing-packets-to-prove-encryption.md
   - type: reading
-    title: "Strict Mode"
+    title: Prove Encryption With tcpdump — Task
+    path: sections/section-020/module-30/labs/lab-02/question.md
+  - type: lab
+    title: Prove Encryption With tcpdump
+    path: sections/section-020/module-30/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 18m
+    topic: network-security-and-policy
+    task_kind: build
+    tags:
+    - ckne
+    - network-security-and-policy
+    - cilium
+    - wireguard
+    - tcpdump
+    - encryption
+    - troubleshooting
+    learning_goals:
+    - Capture WireGuard traffic on the node with tcpdump
+    - Find a flow that crosses the node network in plain form
+    - Read a value from the plain payload
+    resources:
+    - name: Cilium transparent encryption with WireGuard
+      url: https://docs.cilium.io/en/stable/security/network/encryption-wireguard/
+    - name: tcpdump manual page
+      url: https://www.tcpdump.org/manpages/tcpdump.1.html
+  - type: reading
+    title: Prove Encryption With tcpdump — Solution
+    path: sections/section-020/module-30/labs/lab-02/solution.md
+  - type: reading
+    title: Strict Mode
     path: sections/section-020/module-30/course-030-strict-mode.md
   - type: reading
-    title: "Enable WireGuard Strict Mode - Task"
+    title: Enforce Strict Egress Encryption — Task
     path: sections/section-020/module-30/labs/lab-01/question.md
   - type: lab
-    title: "Enable WireGuard Strict Mode"
+    title: Enforce Strict Egress Encryption
     path: sections/section-020/module-30/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 15m
     topic: network-security-and-policy
     task_kind: build
     tags:
@@ -380,28 +736,37 @@ modules:
     - helm
     - nodes
     learning_goals:
-    - "Enable WireGuard with strict mode in Cilium"
-    - "Set the strict mode address range"
-    - "Verify that pods still communicate"
+    - Enable WireGuard with strict egress mode in Cilium
+    - Set the strict mode CIDR and allow remote node identities
+    - Check that every agent loaded strict mode
+    - Verify that pods still communicate
     resources:
-    - name: "Cilium transparent encryption"
+    - name: Cilium transparent encryption
       url: https://docs.cilium.io/en/stable/security/network/encryption/
-    - name: "WireGuard transparent encryption"
+    - name: Cilium transparent encryption with WireGuard
       url: https://docs.cilium.io/en/stable/security/network/encryption-wireguard/
   - type: reading
-    title: "Keys, Packet Size And Failure Signs"
+    title: Enforce Strict Egress Encryption — Solution
+    path: sections/section-020/module-30/labs/lab-01/solution.md
+  - type: reading
+    title: Keys, Packet Size And Failure Signs
     path: sections/section-020/module-30/course-040-keys-packet-size-and-failure-signs.md
   - type: reading
-    title: "Summary"
+    title: Summary
     path: sections/section-020/module-30/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Verifying And Hardening Encryption'
+    path: sections/section-020/module-30/quiz.yaml
+    question_count: 10
+    pass_score: 70
   - type: reading
-    title: "Encryption Capstone - Task"
+    title: Encrypt And Harden Cluster Traffic — Task
     path: sections/section-020/capstone/labs/lab-01/question.md
   - type: lab
-    title: "Encryption Capstone"
+    title: Encrypt And Harden Cluster Traffic
     path: sections/section-020/capstone/labs/lab-01
     difficulty: advanced
-    estimated_duration: 45m
+    estimated_duration: 20m
     topic: network-security-and-policy
     task_kind: build
     tags:
@@ -412,43 +777,42 @@ modules:
     - encryption
     - node-encryption
     learning_goals:
-    - "Enable WireGuard pod encryption and node-to-node encryption in one upgrade"
-    - "Check that every node publishes a public key"
-    - "Verify cross-node traffic"
+    - Enable WireGuard pod encryption, node-to-node encryption and strict egress mode in one upgrade
+    - Make every Cilium agent run the new configuration
+    - Verify that cross-node traffic is encrypted
     resources:
-    - name: "Cilium transparent encryption with WireGuard"
+    - name: Cilium transparent encryption with WireGuard
       url: https://docs.cilium.io/en/stable/security/network/encryption-wireguard/
-    - name: "Cilium transparent encryption with IPsec"
+    - name: Cilium transparent encryption with IPsec
       url: https://docs.cilium.io/en/stable/security/network/encryption-ipsec/
-  - type: quiz
-    title: "Knowledge Check: Implementing Node and Pod Level Encryption"
-    path: sections/section-020/quiz.yaml
-    pass_score: 70
+  - type: reading
+    title: Encrypt And Harden Cluster Traffic — Solution
+    path: sections/section-020/capstone/labs/lab-01/solution.md
 - id: module-030
-  title: "Managing TLS Certificates for Gateway API"
-  description: "Explains TLS termination on Gateway API listeners, certificate Secrets, cert-manager issuers and certificates, the Gateway annotation, ReferenceGrant and renewal."
+  title: Managing TLS Certificates for Gateway API
+  description: Explains TLS termination on Gateway API listeners, certificate Secrets, cert-manager issuers and certificates, the Gateway annotation, ReferenceGrant, renewal, redirects and several certificates, BackendTLSPolicy, TLS passthrough with TLSRoute and client certificates on the Gateway.
   status: alpha
   content:
   - type: reading
-    title: "Managing TLS Certificates for Gateway API"
+    title: Managing TLS Certificates for Gateway API
     path: sections/section-030/00-introduction.md
   - type: reading
-    title: "Terminating TLS On A Gateway"
+    title: Terminate TLS On A Gateway
     path: sections/section-030/module-10/course-000.md
   - type: reading
-    title: "Gateway Listeners And TLS Termination"
+    title: Gateway Listeners And TLS Termination
     path: sections/section-030/module-10/course-010-gateway-listeners-and-tls-termination.md
   - type: reading
-    title: "Testing And Troubleshooting A Listener"
+    title: Testing And Troubleshooting A Listener
     path: sections/section-030/module-10/course-020-testing-and-troubleshooting-a-listener.md
   - type: reading
-    title: "Terminate TLS On A Gateway - Task"
+    title: Terminate TLS On A Gateway — Task
     path: sections/section-030/module-10/labs/lab-01/question.md
   - type: lab
-    title: "Terminate TLS On A Gateway"
+    title: Terminate TLS On A Gateway
     path: sections/section-030/module-10/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 12m
     topic: network-security-and-policy
     task_kind: build
     tags:
@@ -459,40 +823,48 @@ modules:
     - envoy-gateway
     - httproute
     learning_goals:
-    - "Create an HTTPS listener that terminates TLS with a Secret"
-    - "Attach an HTTPRoute to the listener"
-    - "Verify the Gateway status and an HTTPS request"
+    - Create an HTTPS listener that terminates TLS with a Secret
+    - Attach an HTTPRoute to the listener
+    - Verify the Gateway status and an HTTPS request with curl --cacert and --resolve
     resources:
-    - name: "Gateway API TLS"
+    - name: Gateway API TLS
       url: https://gateway-api.sigs.k8s.io/guides/tls/
-    - name: "cert-manager Gateway API support"
+    - name: cert-manager Gateway API support
       url: https://cert-manager.io/docs/usage/gateway/
   - type: reading
-    title: "Gateway And Listener Status Conditions"
+    title: Terminate TLS On A Gateway — Solution
+    path: sections/section-030/module-10/labs/lab-01/solution.md
+  - type: reading
+    title: Gateway And Listener Status Conditions
     path: sections/section-030/module-10/course-030-gateway-and-listener-status-conditions.md
   - type: reading
-    title: "Allowed Routes And Namespaces"
+    title: Allowed Routes And Namespaces
     path: sections/section-030/module-10/course-040-allowed-routes-and-namespaces.md
   - type: reading
-    title: "Summary"
+    title: Summary
     path: sections/section-030/module-10/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Terminate TLS On A Gateway'
+    path: sections/section-030/module-10/quiz.yaml
+    question_count: 5
+    pass_score: 70
   - type: reading
-    title: "Issuing Gateway Certificates With cert-manager"
+    title: Issue Gateway Certificates With cert-manager
     path: sections/section-030/module-20/course-000.md
   - type: reading
-    title: "Issuers, Certificates And The Gateway Annotation"
+    title: Issuers, Certificates And The Gateway Annotation
     path: sections/section-030/module-20/course-010-issuers-certificates-and-the-gateway-annotation.md
   - type: reading
-    title: "Cross-Namespace References, Renewal And Troubleshooting"
+    title: Cross-Namespace References, Renewal And Troubleshooting
     path: sections/section-030/module-20/course-020-cross-namespace-references-renewal-and-troubleshooting.md
   - type: reading
-    title: "Issue A Gateway Certificate With cert-manager - Task"
+    title: Issue A Gateway Certificate With cert-manager — Task
     path: sections/section-030/module-20/labs/lab-01/question.md
   - type: lab
-    title: "Issue A Gateway Certificate With cert-manager"
+    title: Issue A Gateway Certificate With cert-manager
     path: sections/section-030/module-20/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 35m
+    estimated_duration: 12m
     topic: network-security-and-policy
     task_kind: build
     tags:
@@ -503,37 +875,45 @@ modules:
     - tls
     - clusterissuer
     learning_goals:
-    - "Annotate a Gateway so that cert-manager issues its certificate"
-    - "Follow the Certificate to the Secret"
-    - "Verify the issuer in an HTTPS request"
+    - Annotate a Gateway so that cert-manager issues its certificate
+    - Follow the Certificate to the Secret
+    - Verify the issuer in an HTTPS request
     resources:
-    - name: "Gateway API TLS"
+    - name: Gateway API TLS
       url: https://gateway-api.sigs.k8s.io/guides/tls/
-    - name: "cert-manager Gateway API support"
+    - name: cert-manager Gateway API support
       url: https://cert-manager.io/docs/usage/gateway/
   - type: reading
-    title: "ACME And Let's Encrypt With Gateway API"
+    title: Issue A Gateway Certificate With cert-manager — Solution
+    path: sections/section-030/module-20/labs/lab-01/solution.md
+  - type: reading
+    title: ACME And Let's Encrypt With Gateway API
     path: sections/section-030/module-20/course-030-acme-and-lets-encrypt.md
   - type: reading
-    title: "Certificate Properties And Renewal Tuning"
+    title: Certificate Properties And Renewal Tuning
     path: sections/section-030/module-20/course-040-certificate-properties-and-renewal-tuning.md
   - type: reading
-    title: "Summary"
+    title: Summary
     path: sections/section-030/module-20/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Issue Gateway Certificates With cert-manager'
+    path: sections/section-030/module-20/quiz.yaml
+    question_count: 5
+    pass_score: 70
   - type: reading
-    title: "HTTPS Redirects, Several Hostnames And Certificate Checks"
+    title: Redirects And Several Certificates
     path: sections/section-030/module-30/course-000.md
   - type: reading
-    title: "Two Listeners And A Redirect"
+    title: Two Listeners And A Redirect
     path: sections/section-030/module-30/course-010-two-listeners-and-a-redirect.md
   - type: reading
-    title: "Redirect HTTP To HTTPS On A Gateway - Task"
+    title: Redirect HTTP To HTTPS On A Gateway — Task
     path: sections/section-030/module-30/labs/lab-01/question.md
   - type: lab
-    title: "Redirect HTTP To HTTPS On A Gateway"
+    title: Redirect HTTP To HTTPS On A Gateway
     path: sections/section-030/module-30/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 10m
     topic: network-security-and-policy
     task_kind: build
     tags:
@@ -546,34 +926,146 @@ modules:
     - tls
     - envoy-gateway
     learning_goals:
-    - "Add an HTTP listener to a Gateway"
-    - "Create an HTTPRoute that redirects to HTTPS"
-    - "Verify the redirect and that HTTPS still works"
+    - Add an HTTP listener to a Gateway
+    - Create an HTTPRoute that redirects to HTTPS
+    - Verify the redirect and that HTTPS still works
     resources:
-    - name: "Gateway API HTTP redirects"
+    - name: Gateway API HTTP redirects
       url: https://gateway-api.sigs.k8s.io/guides/http-redirect-rewrite/
-    - name: "Gateway API TLS"
+    - name: Gateway API TLS
       url: https://gateway-api.sigs.k8s.io/guides/tls/
   - type: reading
-    title: "Redirect Options And Status Codes"
+    title: Redirect HTTP To HTTPS On A Gateway — Solution
+    path: sections/section-030/module-30/labs/lab-01/solution.md
+  - type: reading
+    title: Redirect Options And Status Codes
     path: sections/section-030/module-30/course-020-redirect-options-and-status-codes.md
   - type: reading
-    title: "Several Hostnames And Certificates"
+    title: Several Hostnames And Certificates
     path: sections/section-030/module-30/course-030-several-hostnames-and-certificates.md
   - type: reading
-    title: "Checking The Served Certificate"
+    title: Checking The Served Certificate
     path: sections/section-030/module-30/course-040-checking-the-served-certificate.md
   - type: reading
-    title: "Summary"
+    title: Summary
     path: sections/section-030/module-30/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Redirects And Several Certificates'
+    path: sections/section-030/module-30/quiz.yaml
+    question_count: 6
+    pass_score: 70
   - type: reading
-    title: "Gateway Certificate Capstone - Task"
+    title: Backend TLS, Passthrough And Client Certificates
+    path: sections/section-030/module-40/course-000.md
+  - type: reading
+    title: Backend TLS With BackendTLSPolicy
+    path: sections/section-030/module-40/course-010-backend-tls-with-backendtlspolicy.md
+  - type: reading
+    title: Validate A Backend Certificate With BackendTLSPolicy — Task
+    path: sections/section-030/module-40/labs/lab-01/question.md
+  - type: lab
+    title: Validate A Backend Certificate With BackendTLSPolicy
+    path: sections/section-030/module-40/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 15m
+    topic: network-security-and-policy
+    task_kind: build
+    tags:
+    - ckne
+    - network-security-and-policy
+    - gateway-api
+    - tls
+    - envoy-gateway
+    learning_goals:
+    - Store a backend CA in a ConfigMap
+    - Create a BackendTLSPolicy for one Service port
+    - Verify that the proxy talks TLS to the backend
+    resources:
+    - name: Gateway API TLS
+      url: https://gateway-api.sigs.k8s.io/guides/tls/
+    - name: Envoy Gateway backend TLS
+      url: https://gateway.envoyproxy.io/docs/tasks/security/backend-tls/
+  - type: reading
+    title: Validate A Backend Certificate With BackendTLSPolicy — Solution
+    path: sections/section-030/module-40/labs/lab-01/solution.md
+  - type: reading
+    title: TLS Passthrough With TLSRoute
+    path: sections/section-030/module-40/course-020-tls-passthrough-with-tlsroute.md
+  - type: reading
+    title: Pass TLS Through To A Backend With TLSRoute — Task
+    path: sections/section-030/module-40/labs/lab-02/question.md
+  - type: lab
+    title: Pass TLS Through To A Backend With TLSRoute
+    path: sections/section-030/module-40/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 12m
+    topic: network-security-and-policy
+    task_kind: build
+    tags:
+    - ckne
+    - network-security-and-policy
+    - gateway-api
+    - tls
+    - envoy-gateway
+    learning_goals:
+    - Add a TLS listener in Passthrough mode
+    - Route by SNI host name with a TLSRoute
+    - Verify that the client sees the backend certificate
+    resources:
+    - name: Gateway API TLS
+      url: https://gateway-api.sigs.k8s.io/guides/tls/
+    - name: Envoy Gateway TLS passthrough
+      url: https://gateway.envoyproxy.io/docs/tasks/security/tls-passthrough/
+  - type: reading
+    title: Pass TLS Through To A Backend With TLSRoute — Solution
+    path: sections/section-030/module-40/labs/lab-02/solution.md
+  - type: reading
+    title: Client Certificates At The Gateway
+    path: sections/section-030/module-40/course-030-client-certificates-at-the-gateway.md
+  - type: reading
+    title: Require Client Certificates At The Gateway — Task
+    path: sections/section-030/module-40/labs/lab-03/question.md
+  - type: lab
+    title: Require Client Certificates At The Gateway
+    path: sections/section-030/module-40/labs/lab-03
+    difficulty: intermediate
+    estimated_duration: 12m
+    topic: network-security-and-policy
+    task_kind: build
+    tags:
+    - ckne
+    - network-security-and-policy
+    - gateway-api
+    - tls
+    - envoy-gateway
+    learning_goals:
+    - Validate client certificates at the Gateway with spec.tls.frontend
+    - Choose the validation mode
+    - Verify requests with and without a client certificate
+    resources:
+    - name: Gateway API TLS
+      url: https://gateway-api.sigs.k8s.io/guides/tls/
+    - name: Envoy Gateway mutual TLS
+      url: https://gateway.envoyproxy.io/docs/tasks/security/mutual-tls/
+  - type: reading
+    title: Require Client Certificates At The Gateway — Solution
+    path: sections/section-030/module-40/labs/lab-03/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-030/module-40/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Backend TLS, Passthrough And Client Certificates'
+    path: sections/section-030/module-40/quiz.yaml
+    question_count: 7
+    pass_score: 70
+  - type: reading
+    title: Gateway Certificate Capstone — Task
     path: sections/section-030/capstone/labs/lab-01/question.md
   - type: lab
-    title: "Gateway Certificate Capstone"
+    title: Gateway Certificate Capstone
     path: sections/section-030/capstone/labs/lab-01
     difficulty: advanced
-    estimated_duration: 50m
+    estimated_duration: 20m
     topic: network-security-and-policy
     task_kind: build
     tags:
@@ -584,43 +1076,42 @@ modules:
     - referencegrant
     - tls
     learning_goals:
-    - "Issue a certificate in a separate namespace"
-    - "Grant a Gateway access to the Secret"
-    - "Verify the HTTPS request and the issuer"
+    - Issue a certificate in a separate namespace
+    - Grant a Gateway access to the Secret with a ReferenceGrant
+    - Verify the HTTPS request and the issuer
     resources:
-    - name: "Gateway API TLS"
+    - name: Gateway API TLS
       url: https://gateway-api.sigs.k8s.io/guides/tls/
-    - name: "cert-manager Gateway API support"
+    - name: cert-manager Gateway API support
       url: https://cert-manager.io/docs/usage/gateway/
-  - type: quiz
-    title: "Knowledge Check: Managing TLS Certificates for Gateway API"
-    path: sections/section-030/quiz.yaml
-    pass_score: 70
+  - type: reading
+    title: Gateway Certificate Capstone — Solution
+    path: sections/section-030/capstone/labs/lab-01/solution.md
 - id: module-040
-  title: "Implementing Pod-level Authentication and Authorization"
-  description: "Explains workload identity, sidecar mutual TLS, PeerAuthentication modes and scopes, and AuthorizationPolicy rules, actions and evaluation order."
+  title: Implementing Pod-level Authentication and Authorization
+  description: Explains workload identity and SPIFFE, sidecar mutual TLS, PeerAuthentication modes and scopes, DestinationRule TLS modes, AuthorizationPolicy rules, actions and evaluation order, ServiceAccount tokens with RBAC, and JWT checks with RequestAuthentication.
   status: alpha
   content:
   - type: reading
-    title: "Implementing Pod-level Authentication and Authorization"
+    title: Implementing Pod-level Authentication and Authorization
     path: sections/section-040/00-introduction.md
   - type: reading
-    title: "Mutual TLS Between Workloads"
+    title: Mutual TLS Between Workloads
     path: sections/section-040/module-10/course-000.md
   - type: reading
-    title: "Sidecars, Identity And Certificates"
+    title: Sidecars, Identity And Certificates
     path: sections/section-040/module-10/course-010-sidecars-identity-and-certificates.md
   - type: reading
-    title: "PeerAuthentication Modes And Verification"
+    title: PeerAuthentication Modes And Verification
     path: sections/section-040/module-10/course-020-peerauthentication-modes-and-verification.md
   - type: reading
-    title: "Require Strict Mutual TLS - Task"
+    title: Require Strict Mutual TLS — Task
     path: sections/section-040/module-10/labs/lab-01/question.md
   - type: lab
-    title: "Require Strict Mutual TLS"
+    title: Require Strict Mutual TLS
     path: sections/section-040/module-10/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 25m
+    estimated_duration: 15m
     topic: network-security-and-policy
     task_kind: build
     tags:
@@ -631,40 +1122,77 @@ modules:
     - peerauthentication
     - sidecar
     learning_goals:
-    - "Require strict mutual TLS for a namespace"
-    - "Check that a mesh client still works"
-    - "Check that a plain client is refused"
+    - Require strict mutual TLS for a namespace
+    - Add a sidecar to a client so it keeps working
+    - Check that a plain client has its connection reset
     resources:
-    - name: "Istio mutual TLS"
+    - name: Istio mutual TLS
       url: https://istio.io/latest/docs/tasks/security/authentication/authn-policy/
-    - name: "Istio authorization"
+    - name: Istio authorization
       url: https://istio.io/latest/docs/tasks/security/authorization/authz-http/
   - type: reading
-    title: "Ambient Mode And Ztunnel Identity"
+    title: Require Strict Mutual TLS — Solution
+    path: sections/section-040/module-10/labs/lab-01/solution.md
+  - type: reading
+    title: Repair Mutual TLS And Open A Metrics Port — Task
+    path: sections/section-040/module-10/labs/lab-02/question.md
+  - type: lab
+    title: Repair Mutual TLS And Open A Metrics Port
+    path: sections/section-040/module-10/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 20m
+    topic: network-security-and-policy
+    task_kind: build
+    tags:
+    - ckne
+    - network-security-and-policy
+    - istio
+    - mtls
+    - peerauthentication
+    - sidecar
+    learning_goals:
+    - Set a DestinationRule to ISTIO_MUTUAL toward a strict server
+    - Open one port to plain clients with portLevelMtls
+    - Check that the application port still refuses plain clients
+    resources:
+    - name: Istio mutual TLS
+      url: https://istio.io/latest/docs/tasks/security/authentication/authn-policy/
+    - name: Istio authorization
+      url: https://istio.io/latest/docs/tasks/security/authorization/authz-http/
+  - type: reading
+    title: Repair Mutual TLS And Open A Metrics Port — Solution
+    path: sections/section-040/module-10/labs/lab-02/solution.md
+  - type: reading
+    title: Ambient Mode, SPIRE And Cilium
     path: sections/section-040/module-10/course-030-ambient-mode-and-ztunnel-identity.md
   - type: reading
-    title: "Probes, Exclusions And Non-Mesh Clients"
+    title: Probes, Exclusions And Non-Mesh Clients
     path: sections/section-040/module-10/course-040-probes-exclusions-and-non-mesh-clients.md
   - type: reading
-    title: "Summary"
+    title: Summary
     path: sections/section-040/module-10/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Mutual TLS Between Workloads'
+    path: sections/section-040/module-10/quiz.yaml
+    question_count: 9
+    pass_score: 70
   - type: reading
-    title: "Authorizing Workload Identity"
+    title: Authorizing Workload Identity
     path: sections/section-040/module-20/course-000.md
   - type: reading
-    title: "Authorization Policy Structure And Evaluation"
+    title: Authorization Policy Structure And Evaluation
     path: sections/section-040/module-20/course-010-authorization-policy-structure-and-evaluation.md
   - type: reading
-    title: "Identities, Conditions And Troubleshooting"
+    title: Identities, Conditions And Troubleshooting
     path: sections/section-040/module-20/course-020-identities-conditions-and-troubleshooting.md
   - type: reading
-    title: "Allow One Workload Identity - Task"
+    title: Allow One Workload Identity — Task
     path: sections/section-040/module-20/labs/lab-01/question.md
   - type: lab
-    title: "Allow One Workload Identity"
+    title: Allow One Workload Identity
     path: sections/section-040/module-20/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 25m
+    estimated_duration: 15m
     topic: network-security-and-policy
     task_kind: build
     tags:
@@ -675,43 +1203,80 @@ modules:
     - principal
     - sidecar
     learning_goals:
-    - "Write an ALLOW policy for one principal"
-    - "Check that the named caller succeeds"
-    - "Check that another caller receives 403"
+    - Write an ALLOW policy for one principal
+    - Check that the named caller gets 200
+    - Check that another caller gets 403
     resources:
-    - name: "Istio mutual TLS"
+    - name: Istio mutual TLS
       url: https://istio.io/latest/docs/tasks/security/authentication/authn-policy/
-    - name: "Istio authorization"
+    - name: Istio authorization
       url: https://istio.io/latest/docs/tasks/security/authorization/authz-http/
   - type: reading
-    title: "Sources, Ports And Paths"
+    title: Allow One Workload Identity — Solution
+    path: sections/section-040/module-20/labs/lab-01/solution.md
+  - type: reading
+    title: Sources, Ports And Paths
     path: sections/section-040/module-20/course-030-sources-ports-and-paths.md
   - type: reading
-    title: "Deny And Default Deny Patterns"
+    title: Deny And Default Deny Patterns
     path: sections/section-040/module-20/course-040-deny-and-default-deny-patterns.md
   - type: reading
-    title: "Summary"
-    path: sections/section-040/module-20/course-100-summary.md
+    title: Deny Writes And Guard A Path — Task
+    path: sections/section-040/module-20/labs/lab-02/question.md
+  - type: lab
+    title: Deny Writes And Guard A Path
+    path: sections/section-040/module-20/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 20m
+    topic: network-security-and-policy
+    task_kind: build
+    tags:
+    - ckne
+    - network-security-and-policy
+    - istio
+    - authorizationpolicy
+    - principal
+    - sidecar
+    learning_goals:
+    - Deny write methods with a DENY policy
+    - Allow reads by namespace, method and path
+    - Guard one path with a when condition on a request header
+    resources:
+    - name: Istio mutual TLS
+      url: https://istio.io/latest/docs/tasks/security/authentication/authn-policy/
+    - name: Istio authorization
+      url: https://istio.io/latest/docs/tasks/security/authorization/authz-http/
   - type: reading
-    title: "Pod Identity With ServiceAccount Tokens And RBAC"
+    title: Deny Writes And Guard A Path — Solution
+    path: sections/section-040/module-20/labs/lab-02/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-040/module-20/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Authorizing Workload Identity'
+    path: sections/section-040/module-20/quiz.yaml
+    question_count: 9
+    pass_score: 70
+  - type: reading
+    title: Pod Identity With ServiceAccount Tokens And RBAC
     path: sections/section-040/module-30/course-000.md
   - type: reading
-    title: "ServiceAccounts And The Token A Pod Receives"
+    title: ServiceAccounts And The Token A Pod Receives
     path: sections/section-040/module-30/course-010-serviceaccounts-and-the-token-a-pod-receives.md
   - type: reading
-    title: "Calling The API Server From A Pod"
+    title: Calling The API Server From A Pod
     path: sections/section-040/module-30/course-020-calling-the-api-server-from-a-pod.md
   - type: reading
-    title: "Roles And RoleBindings"
+    title: Roles And RoleBindings
     path: sections/section-040/module-30/course-030-roles-and-rolebindings.md
   - type: reading
-    title: "Grant Least-Privilege Pod Access - Task"
+    title: Grant Least-Privilege Pod Access — Task
     path: sections/section-040/module-30/labs/lab-01/question.md
   - type: lab
-    title: "Grant Least-Privilege Pod Access"
+    title: Grant Least-Privilege Pod Access
     path: sections/section-040/module-30/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 15m
     topic: network-security-and-policy
     task_kind: build
     tags:
@@ -724,40 +1289,48 @@ modules:
     - kubernetes-api
     - least-privilege
     learning_goals:
-    - "Create a Role with the least verbs needed"
-    - "Bind the Role to a ServiceAccount"
-    - "Verify the allowed and denied calls from pods"
+    - Create a Role with the least verbs needed
+    - Bind the Role to one ServiceAccount
+    - Verify the allowed and denied calls from pods
     resources:
-    - name: "Using RBAC authorization"
+    - name: Using RBAC authorization
       url: https://kubernetes.io/docs/reference/access-authn-authz/rbac/
-    - name: "Configure service accounts for pods"
+    - name: Configure service accounts for pods
       url: https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/
   - type: reading
-    title: "Limiting Tokens: Automount, Audience And Lifetime"
+    title: Grant Least-Privilege Pod Access — Solution
+    path: sections/section-040/module-30/labs/lab-01/solution.md
+  - type: reading
+    title: 'Limiting Tokens: Automount, Audience And Lifetime'
     path: sections/section-040/module-30/course-040-limiting-tokens-automount-audience-and-lifetime.md
   - type: reading
-    title: "Summary"
+    title: Summary
     path: sections/section-040/module-30/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: Pod Identity With ServiceAccount Tokens And RBAC'
+    path: sections/section-040/module-30/quiz.yaml
+    question_count: 7
+    pass_score: 70
   - type: reading
-    title: "End-User Authentication With JWT"
+    title: End-User Authentication With JWT
     path: sections/section-040/module-40/course-000.md
   - type: reading
-    title: "What A JWT Contains"
+    title: What A JWT Contains
     path: sections/section-040/module-40/course-010-what-a-jwt-contains.md
   - type: reading
-    title: "RequestAuthentication"
+    title: RequestAuthentication
     path: sections/section-040/module-40/course-020-requestauthentication.md
   - type: reading
-    title: "Requiring A Token With AuthorizationPolicy"
+    title: Requiring A Token With AuthorizationPolicy
     path: sections/section-040/module-40/course-030-requiring-a-token-with-authorizationpolicy.md
   - type: reading
-    title: "Require A Valid JWT On A Workload - Task"
+    title: Require A Valid JWT On A Workload — Task
     path: sections/section-040/module-40/labs/lab-01/question.md
   - type: lab
-    title: "Require A Valid JWT On A Workload"
+    title: Require A Valid JWT On A Workload
     path: sections/section-040/module-40/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 20m
     topic: network-security-and-policy
     task_kind: build
     tags:
@@ -770,28 +1343,36 @@ modules:
     - jwks
     - end-user-authentication
     learning_goals:
-    - "Create a RequestAuthentication for a JWT issuer"
-    - "Require a request principal with an AuthorizationPolicy"
-    - "Verify the 200, 403 and 401 results"
+    - Create a RequestAuthentication for a JWT issuer
+    - Require a request principal with an AuthorizationPolicy
+    - Verify the 200, 403 and 401 results
     resources:
-    - name: "Istio authentication"
+    - name: Istio authentication
       url: https://istio.io/latest/docs/concepts/security/#authentication
-    - name: "Istio authorization"
+    - name: Istio authorization
       url: https://istio.io/latest/docs/concepts/security/#authorization
   - type: reading
-    title: "Reading Failures: 401 And 403"
+    title: Require A Valid JWT On A Workload — Solution
+    path: sections/section-040/module-40/labs/lab-01/solution.md
+  - type: reading
+    title: 'Reading Failures: 401 And 403'
     path: sections/section-040/module-40/course-040-reading-failures-401-and-403.md
   - type: reading
-    title: "Summary"
+    title: Summary
     path: sections/section-040/module-40/course-100-summary.md
+  - type: quiz
+    title: 'Knowledge Check: End-User Authentication With JWT'
+    path: sections/section-040/module-40/quiz.yaml
+    question_count: 6
+    pass_score: 70
   - type: reading
-    title: "Workload Identity Capstone - Task"
+    title: Workload Identity Capstone — Task
     path: sections/section-040/capstone/labs/lab-01/question.md
   - type: lab
-    title: "Workload Identity Capstone"
+    title: Workload Identity Capstone
     path: sections/section-040/capstone/labs/lab-01
     difficulty: advanced
-    estimated_duration: 45m
+    estimated_duration: 20m
     topic: network-security-and-policy
     task_kind: build
     tags:
@@ -801,19 +1382,19 @@ modules:
     - mtls
     - authorizationpolicy
     learning_goals:
-    - "Require strict mutual TLS"
-    - "Allow one identity with one method"
-    - "Verify every caller and method"
+    - Require strict mutual TLS
+    - Allow one identity with one method
+    - Verify every caller and method
     resources:
-    - name: "Istio mutual TLS"
+    - name: Istio mutual TLS
       url: https://istio.io/latest/docs/tasks/security/authentication/authn-policy/
-    - name: "Istio authorization"
+    - name: Istio authorization
       url: https://istio.io/latest/docs/tasks/security/authorization/authz-http/
+  - type: reading
+    title: Workload Identity Capstone — Solution
+    path: sections/section-040/capstone/labs/lab-01/solution.md
   - type: quiz
-    title: "Knowledge Check: Implementing Pod-level Authentication and Authorization"
-    path: sections/section-040/quiz.yaml
-    pass_score: 70
-  - type: quiz
-    title: "Final Knowledge Check: Network Security and Policy"
+    title: 'Final Knowledge Check: Network Security and Policy'
     path: sections/final-domain-quiz.yaml
+    question_count: 24
     pass_score: 70

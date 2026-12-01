@@ -4,24 +4,55 @@
   </a>
 </p>
 
-# ATS086 — CKNE: Network Security and Policy
+# Certified Kubernetes Network Engineer (CKNE) - Network Security and Policy (ATS086)
 
-Course for the **Network Security and Policy** domain of **Certified Kubernetes Network Engineer (CKNE)**.
-The published domain weight is **25%**. This repository belongs to
-the [ATP017 training path](https://github.com/astrona-io/ATP017).
+Learn to control, encrypt and authenticate the traffic inside a Kubernetes cluster. This course covers the Network Security and Policy domain of the Certified Kubernetes Network Engineer (CKNE) exam, which is 25% of the score.
 
-**Status:** Under development; curriculum is provisional. Reading, playgrounds,
-graded labs, capstones and quizzes are written. All labs and playgrounds are
-**UNTESTED**: they passed static checks only.
+You read how each control works, try it in your own playground, and then prove it in a graded lab. Take the course on [Astrona](https://astrona.io/courses/certified-kubernetes-network-engineer-ckne).
 
-Each of the four sections has two to four modules and a capstone lab. Each module has
-reading parts, a summary, a playground and a graded lab. Each section ends with
-a quiz, and `sections/final-domain-quiz.yaml` covers the whole domain.
+## What you will learn
 
-See [CURRICULUM.md](CURRICULUM.md) for the objective map,
-[astrona.yaml](astrona.yaml) for the course manifest, and
-[CLAUDE.md](CLAUDE.md) for writing and environment rules.
+**Network policies.** Isolate pods with NetworkPolicy and CiliumNetworkPolicy, write Layer 7 and DNS-name rules, and find dropped flows with Hubble and the Hubble UI.
 
-Curriculum source: [official CKNE page](https://training.linuxfoundation.org/kubernetes-network-engineer-program/), checked 2026-10-10.
-License: [Apache-2.0](LICENSE). Curriculum objectives retain attribution to
-The Linux Foundation and CNCF; see [CNCF curriculum licensing](https://github.com/cncf/curriculum).
+- The NetworkPolicy Model And Default Deny
+- Selecting Peers And Ports
+- Cilium Network Policies And Layer 7 Rules
+- Observing And Troubleshooting Policy
+- Edge Cases And Cluster-Wide Policies
+
+**Node and pod encryption.** Encrypt traffic between nodes with Cilium WireGuard and IPsec, rotate keys, and prove the result on the wire.
+
+- Transparent Encryption With WireGuard
+- Node Encryption And IPsec
+- Verifying And Hardening Encryption
+
+**TLS for Gateway API.** Terminate, issue, pass through and verify certificates on a Gateway with Envoy Gateway and cert-manager.
+
+- Terminate TLS On A Gateway
+- Issue Gateway Certificates With cert-manager
+- Redirects And Several Certificates
+- Backend TLS, Passthrough And Client Certificates
+
+**Pod authentication and authorization.** Give workloads an identity with Istio mutual TLS, authorize them, and check ServiceAccount tokens and JWTs.
+
+- Mutual TLS Between Workloads
+- Authorizing Workload Identity
+- Pod Identity With ServiceAccount Tokens And RBAC
+- End-User Authentication With JWT
+
+## How the course works
+
+- **Reading pages** explain one idea at a time, with real commands and output.
+- **Playgrounds** are private, ungraded environments for following along. They run on kind (Kubernetes in Docker) with Kubernetes v1.37.
+- **Labs** give you an exam-style task in a fresh environment and grade the result.
+- **Knowledge checks** close each module with a short quiz.
+
+You start playgrounds and labs with the `astrona` CLI, and work in a browser workspace with a terminal ready to use. Environments that run Cilium also open the Hubble UI in a browser tab.
+
+## Contributing
+
+Found a mistake or want to improve something? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+Created by Astrona.io. Course content is licensed under [CC BY-NC-SA 4.0](LICENSE-CONTENT), and code under [AGPL v3](LICENSE). See [NOTICE](NOTICE) for details.
