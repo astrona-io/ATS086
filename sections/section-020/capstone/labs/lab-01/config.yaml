@@ -65,10 +65,10 @@ validation:
     type: file
     source: validation/validate-wireguard-agents.sh
     points: 1
-  - name: node-encryption
-    description: The ConfigMap cilium-config has encrypt-node set to true, every running agent loaded it, and the worker reports NodeEncryption Enabled
+  - name: strict-ingress
+    description: The ConfigMap cilium-config has enable-encryption-strict-mode-ingress set to true, and every running agent loaded strict ingress mode
     type: file
-    source: validation/validate-node-encryption.sh
+    source: validation/validate-strict-ingress.sh
     points: 1
   - name: strict-egress
     description: Every running agent loaded strict egress mode for 10.244.0.0/16 with remote node identities allowed

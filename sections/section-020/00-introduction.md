@@ -11,7 +11,7 @@ Encryption is easy to switch on and easy to get wrong. Some traffic is not cover
 The section moves from pod traffic to node traffic and then to proof:
 
 - **Transparent Encryption With WireGuard.** How Cilium creates a WireGuard key pair on every node and shares the public keys, which traffic the tunnel covers and which it does not, how to read the encryption status of each agent, and how encryption and network policy work together.
-- **Node Encryption And IPsec.** Extend WireGuard to traffic between the nodes themselves, and see why the control-plane node opts out. Set up IPsec with a key Secret, rotate the key without downtime, and choose between WireGuard, IPsec and a service mesh.
+- **Strict Ingress And IPsec.** See which flows WireGuard covers in tunnel mode, and drop plain pod traffic on the receiving node with strict ingress mode. Set up IPsec with a key Secret, rotate the key without downtime, and choose between WireGuard, IPsec and a service mesh.
 - **Verifying And Hardening Encryption.** Read what each agent loaded, prove encryption on the wire with `tcpdump`, find traffic that still crosses the network in plain form, and drop unencrypted pod traffic with strict mode.
 
 ## How this section works
@@ -26,6 +26,6 @@ You will be able to:
 
 - enable WireGuard encryption with Helm values and confirm on every agent that it runs, with its interface, port and peers;
 - explain which traffic WireGuard encrypts, and why traffic between pods on the same node is not encrypted;
-- add node-to-node encryption and explain why the control-plane node opts out;
+- explain which flows WireGuard covers in tunnel mode, and enable strict ingress mode;
 - create the IPsec key Secret and rotate the key with the next key ID;
 - prove encryption with `tcpdump` on the node, and enable strict mode so that unencrypted pod traffic is dropped.

@@ -13,9 +13,9 @@ kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg encrypt stat
 
 The agents report `Disabled`, and the pods run on different nodes.
 
-## Step 2: write the values (checks `wireguard-agents`, `node-encryption` and `strict-egress`)
+## Step 2: write the values (checks `wireguard-agents`, `strict-ingress` and `strict-egress`)
 
-All three settings go in one values file. `nodeEncryption` and strict egress mode both need WireGuard. The cluster uses tunnel mode, so strict mode needs `allowRemoteNodeIdentities: true`.
+All three settings go in one values file. Strict ingress mode needs WireGuard. Do not add `nodeEncryption`: it is deprecated upstream, and in Cilium 1.21.0-pre.4 it makes the agents crash. The cluster uses tunnel mode, so strict mode needs `allowRemoteNodeIdentities: true`.
 
 Save this as `values-cilium.yaml`:
 
@@ -23,8 +23,9 @@ Save this as `values-cilium.yaml`:
 encryption:
   enabled: true
   type: wireguard
-  nodeEncryption: true
   strictMode:
+    ingress:
+      enabled: true
     egress:
       enabled: true
       cidr: 10.244.0.0/16
@@ -36,10 +37,10 @@ Upgrade the release and keep the other values:
 ```sh
 helm repo add cilium https://helm.cilium.io
 helm upgrade cilium cilium/cilium --version 1.21.0-pre.4 --namespace kube-system --reuse-values --values values-cilium.yaml --wait --timeout 300s
-kubectl -n kube-system get configmap cilium-config -o yaml | grep -E 'enable-wireguard|encrypt-node|strict'
+kubectl -n kube-system get configmap cilium-config -o yaml | grep -E 'enable-wireguard|strict'
 ```
 
-## Step 3: restart the agents (checks `wireguard-agents`, `node-encryption` and `strict-egress`)
+## Step 3: restart the agents (checks `wireguard-agents`, `strict-ingress` and `strict-egress`)
 
 ```sh
 kubectl -n kube-system rollout restart daemonset/cilium
@@ -51,12 +52,12 @@ Check what every agent loaded and reports:
 ```sh
 for pod in $(kubectl -n kube-system get pods -l k8s-app=cilium -o name); do
   kubectl -n kube-system exec "$pod" -c cilium-agent -- cilium-dbg status | grep Encryption
-  kubectl -n kube-system exec "$pod" -c cilium-agent -- cilium-dbg config -r -o json | grep -E 'EncryptNode|StrictEgress|StrictModeEgress'
+  kubectl -n kube-system exec "$pod" -c cilium-agent -- cilium-dbg config -r -o json | grep -E 'StrictModeIngress|StrictEgress|StrictModeEgress'
 done
 kubectl get ciliumnodes -o custom-columns='NAME:.metadata.name,KEY:.metadata.annotations.network\.cilium\.io/wg-pub-key'
 ```
 
-Each status line names `Wireguard` with one peer. The worker shows `NodeEncryption: Enabled` and the control-plane node `OptedOut`. Every agent shows `EncryptNode` and `EnableEncryptionStrictModeEgress` as `true`. Each `CiliumNode` key matches the public key in the status of its agent.
+Each status line names `Wireguard` with one peer. Every agent shows `EnableEncryptionStrictModeIngress` and `EnableEncryptionStrictModeEgress` as `true`. Each `CiliumNode` key matches the public key in the status of its agent.
 
 ## Step 4: test the traffic (check `traffic-encrypted`)
 
@@ -79,6 +80,6 @@ When `astrona submit --watch` shows every check passing, stop it and run `astron
 > [!WARNING]
 > Do not use `encryption.strictMode.enabled`. The keys live under `encryption.strictMode.egress`, and the old keys are ignored.
 >
-> Do not expect `NodeEncryption: Enabled` on the control-plane node. It opts out on purpose; do not remove its label.
+> Do not mix up the two strict modes. Egress mode needs a CIDR and works on the sending node; ingress mode has only `enabled` and works on the receiving node.
 >
 > Do not stop after the Helm upgrade. The agents load every one of these settings only when they start.

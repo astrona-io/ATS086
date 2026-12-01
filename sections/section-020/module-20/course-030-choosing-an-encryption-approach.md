@@ -22,7 +22,7 @@ Both encrypt packets between nodes without changes to the application. The diffe
 | Key management | Automatic: each node creates its own key pair | A pre-shared key in a Secret, rotated by an administrator |
 | Kernel | Linux 5.6 or newer, or the module installed | Standard kernel IPsec support |
 | Algorithm | A fixed, modern set | Chosen in the key line, for example AES-GCM |
-| Node traffic | Can be added with `encryption.nodeEncryption` | Not covered by that option |
+| Strict ingress mode | Supported | Not supported |
 | Operations | Few settings | A key Secret and a rotation procedure |
 
 A cluster with no special compliance rule usually chooses WireGuard, because there is no key to create or rotate. A cluster that must show a named, approved algorithm, for example under FIPS (Federal Information Processing Standards), usually chooses IPsec.
@@ -53,12 +53,12 @@ Mesh mTLS proves the identity of both workloads, and policy can use that identit
 
 - "Without changing applications" and "automatic keys" point to WireGuard.
 - "Approved algorithm", "FIPS" or "pre-shared key" point to IPsec.
-- "Also encrypt traffic between nodes" points to WireGuard with node encryption.
+- "Drop plain pod traffic that arrives at a node" points to WireGuard with strict ingress mode.
 - "Prove the identity of the caller" means encryption between nodes is not enough. The answer includes mTLS and policy.
 
 ## Common pitfalls
 
 > [!WARNING]
 > - **Choosing by speed only.** The compliance rule or the key operations often decide before performance does.
-> - **Claiming that node encryption proves identity.** It hides traffic on the wire. It does not say who sent it.
+> - **Claiming that encryption between nodes proves identity.** It hides traffic on the wire. It does not say who sent it.
 > - **Enabling two layers without a reason.** Encryption in the plugin and in a mesh together double the work for every packet.

@@ -60,23 +60,18 @@ testing:
     source: testing/wait-solved.sh
 validation:
   scripts:
-  - name: node-encryption-config
-    description: The Helm release cilium keeps WireGuard and sets encryption.nodeEncryption=true, and the ConfigMap cilium-config has encrypt-node and enable-wireguard set to true
+  - name: strict-ingress-config
+    description: The Helm release cilium keeps WireGuard and sets encryption.strictMode.ingress.enabled=true, and the ConfigMap cilium-config has enable-encryption-strict-mode-ingress and enable-wireguard set to true
     type: file
-    source: validation/validate-node-encryption-config.sh
+    source: validation/validate-strict-ingress-config.sh
     points: 1
-  - name: agents-node-encryption
-    description: "Every running agent loaded node encryption: the worker reports NodeEncryption Enabled and the control-plane node reports OptedOut"
+  - name: agents-strict-ingress
+    description: Every running Cilium agent loaded strict ingress mode
     type: file
-    source: validation/validate-agents-node-encryption.sh
-    points: 1
-  - name: opted-out-node
-    description: The ConfigMap node-encryption-report names, in the key opted-out, the node whose agent reports NodeEncryption OptedOut
-    type: file
-    source: validation/validate-opted-out-node.sh
+    source: validation/validate-agents-strict-ingress.sh
     points: 1
   - name: pod-encryption-kept
-    description: Every agent still runs WireGuard with one peer, and shuttle reaches probe on the other node through cilium_wg0
+    description: Strict ingress mode is on, every agent still runs WireGuard with one peer, and shuttle reaches probe on the other node through cilium_wg0
     type: file
     source: validation/validate-pod-encryption-kept.sh
     points: 1

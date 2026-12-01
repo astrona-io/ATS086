@@ -1,2 +1,4 @@
 encryption:
-  nodeEncryption: true
+  strictMode:
+    ingress:
+      enabled: true

@@ -34,11 +34,6 @@ def node_names():
     return sorted(item['metadata']['name'] for item in json.loads(kubectl('get', 'nodes', '-o', 'json'))['items'])
 
 
-def control_plane_nodes():
-    items = json.loads(kubectl('get', 'nodes', '-l', 'node-role.kubernetes.io/control-plane', '-o', 'json'))['items']
-    return {item['metadata']['name'] for item in items}
-
-
 def agents():
     """Map every node to its ready Cilium agent pod."""
     pods = json.loads(kubectl('-n', SYSTEM, 'get', 'pods', '-l', 'k8s-app=cilium', '-o', 'json'))['items']
@@ -75,13 +70,6 @@ def encrypt_status(pod):
         match = re.search(pattern, text, re.M)
         found[key] = match.group(1) if match else None
     return found
-
-
-def status_line(pod):
-    for line in agent_run(pod, 'cilium-dbg', 'status').splitlines():
-        if line.startswith('Encryption:'):
-            return line
-    raise AssertionError('cilium-dbg status in ' + pod + ' has no Encryption line')
 
 
 def runtime(pod):
@@ -192,13 +180,12 @@ def expect_spi_on_nodes(key_id):
 if wants('wireguard-agents'):
     expect_wireguard_agents()
     expect_public_keys()
-if wants('node-encryption'):
-    assert cilium_config().get('encrypt-node') == 'true', 'The ConfigMap cilium-config must have encrypt-node set to true'
-    control_plane = control_plane_nodes()
+if wants('strict-ingress'):
+    data = cilium_config()
+    assert data.get('enable-encryption-strict-mode-ingress') == 'true', 'The ConfigMap cilium-config must have enable-encryption-strict-mode-ingress set to true'
+    assert data.get('encrypt-node') != 'true', 'Do not enable node encryption; it is deprecated and not part of the task'
     for node, pod in agents().items():
-        assert runtime(pod).get('EncryptNode') is True, f'The agent on {node} did not load encrypt-node=true; restart the agents'
-        if node not in control_plane:
-            assert 'NodeEncryption: Enabled' in status_line(pod), f'The agent on {node} must report NodeEncryption: Enabled'
+        assert runtime(pod).get('EnableEncryptionStrictModeIngress') is True, f'The agent on {node} did not load strict ingress mode; restart the agents'
 if wants('strict-egress'):
     for node, pod in agents().items():
         loaded = runtime(pod)

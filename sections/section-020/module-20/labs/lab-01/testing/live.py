@@ -34,11 +34,6 @@ def node_names():
     return sorted(item['metadata']['name'] for item in json.loads(kubectl('get', 'nodes', '-o', 'json'))['items'])
 
 
-def control_plane_nodes():
-    items = json.loads(kubectl('get', 'nodes', '-l', 'node-role.kubernetes.io/control-plane', '-o', 'json'))['items']
-    return {item['metadata']['name'] for item in items}
-
-
 def agents():
     """Map every node to its ready Cilium agent pod."""
     pods = json.loads(kubectl('-n', SYSTEM, 'get', 'pods', '-l', 'k8s-app=cilium', '-o', 'json'))['items']
@@ -75,13 +70,6 @@ def encrypt_status(pod):
         match = re.search(pattern, text, re.M)
         found[key] = match.group(1) if match else None
     return found
-
-
-def status_line(pod):
-    for line in agent_run(pod, 'cilium-dbg', 'status').splitlines():
-        if line.startswith('Encryption:'):
-            return line
-    raise AssertionError('cilium-dbg status in ' + pod + ' has no Encryption line')
 
 
 def runtime(pod):
@@ -189,38 +177,23 @@ def expect_spi_on_nodes(key_id):
 
 
 
-def expect_node_encryption_running():
-    control_plane = control_plane_nodes()
-    opted_out = []
-    for node, pod in agents().items():
-        assert runtime(pod).get('EncryptNode') is True, f'The agent on {node} did not load encrypt-node=true; restart the agents'
-        line = status_line(pod)
-        state = re.search(r'NodeEncryption: (\w+)', line)
-        assert state, f'The agent on {node} reports no node encryption state: {line}'
-        expected = 'OptedOut' if node in control_plane else 'Enabled'
-        assert state.group(1) == expected, f'The agent on {node} reports NodeEncryption {state.group(1)}, expected {expected}'
-        if state.group(1) == 'OptedOut':
-            opted_out.append(node)
-    return opted_out
-
-
-if wants('node-encryption-config'):
-    values = helm_values()
-    assert is_true(value(values, 'encryption.nodeEncryption')), 'Set encryption.nodeEncryption=true in the Helm release cilium'
-    assert is_true(value(values, 'encryption.enabled')) and value(values, 'encryption.type') == 'wireguard', 'Keep encryption.enabled=true and encryption.type=wireguard (use --reuse-values)'
+def expect_strict_ingress_config():
     data = cilium_config()
-    assert data.get('encrypt-node') == 'true', 'The ConfigMap cilium-config must have encrypt-node set to true'
+    assert data.get('enable-encryption-strict-mode-ingress') == 'true', 'The ConfigMap cilium-config must have enable-encryption-strict-mode-ingress set to true'
     assert data.get('enable-wireguard') == 'true', 'The ConfigMap cilium-config must keep enable-wireguard set to true'
-if wants('agents-node-encryption'):
-    expect_node_encryption_running()
-if wants('opted-out-node'):
-    report = command(['kubectl', '-n', NAMESPACE, 'get', 'configmap', 'node-encryption-report', '-o', 'json'], success=False)
-    assert report.returncode == 0, 'Create the ConfigMap node-encryption-report in ' + NAMESPACE
-    recorded = (json.loads(report.stdout).get('data') or {}).get('opted-out', '').strip()
-    assert recorded, 'The ConfigMap node-encryption-report needs the key opted-out'
-    opted_out = expect_node_encryption_running()
-    assert [recorded] == opted_out, 'opted-out must name the node whose agent reports NodeEncryption OptedOut'
+    assert data.get('encrypt-node') != 'true', 'Do not enable node encryption; it is deprecated and not part of the task'
+
+
+if wants('strict-ingress-config'):
+    values = helm_values()
+    assert is_true(value(values, 'encryption.strictMode.ingress.enabled')), 'Set encryption.strictMode.ingress.enabled=true in the Helm release cilium'
+    assert is_true(value(values, 'encryption.enabled')) and value(values, 'encryption.type') == 'wireguard', 'Keep encryption.enabled=true and encryption.type=wireguard (use --reuse-values)'
+    expect_strict_ingress_config()
+if wants('agents-strict-ingress'):
+    expect_strict_ingress_config()
+    for node, pod in agents().items():
+        assert runtime(pod).get('EnableEncryptionStrictModeIngress') is True, f'The agent on {node} did not load strict ingress mode; restart the agents'
 if wants('pod-encryption-kept'):
-    assert cilium_config().get('encrypt-node') == 'true', 'Enable node encryption first'
+    expect_strict_ingress_config()
     expect_wireguard_agents()
     expect_traffic_through_wireguard()

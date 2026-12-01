@@ -16,7 +16,7 @@ The Helm values are under `encryption.strictMode.egress`:
 
 The chart writes these ConfigMap keys: `enable-encryption-strict-mode-egress`, `encryption-strict-egress-cidr` and `encryption-strict-egress-allow-remote-node-identities`.
 
-Older guides use `encryption.strictMode.enabled` and `encryption.strictMode.cidr` without `egress`. The Cilium 1.20 chart ignores these keys without any error, so strict mode stays off.
+Older guides use `encryption.strictMode.enabled` and `encryption.strictMode.cidr` without `egress`. The Cilium 1.21 chart ignores these keys without any error, so strict mode stays off.
 
 ## Strict ingress mode
 

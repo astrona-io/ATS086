@@ -40,12 +40,9 @@ A packet to a pod on the same node does not go through the tunnel. It never leav
 By default, WireGuard in Cilium encrypts traffic between Cilium-managed pods on different nodes. It does not encrypt these flows:
 
 - traffic between pods on the same node;
-- traffic from a node to a pod, from a pod to a node, or between two nodes;
-- traffic from pods that use the host network (`hostNetwork: true`), because they share the address of the node.
+- traffic to a node address, for example between two nodes, or between two pods that use the host network (`hostNetwork: true`), because they share the address of the node.
 
-Traffic that involves the node itself has its own setting, called node encryption.
-
-In the default tunnel routing mode, Cilium wraps pod traffic between nodes in VXLAN. VXLAN puts the original packet inside a UDP datagram on port 8472. With WireGuard on, the pod traffic goes through `cilium_wg0` instead and leaves the node as WireGuard UDP on port 51871. In native routing mode, there is no VXLAN wrapper, and pod traffic between nodes is only encrypted.
+In the default tunnel routing mode, Cilium wraps pod traffic between nodes in VXLAN. VXLAN puts the original packet inside a UDP datagram on port 8472. With WireGuard on, the datapath of Cilium 1.21.0-pre.4 sends every VXLAN packet through `cilium_wg0`, and it leaves the node as WireGuard UDP on port 51871. Traffic from a node or a host-network pod to a pod on another node travels in the tunnel, so it is encrypted too. In native routing mode, there is no VXLAN wrapper, and pod traffic between nodes is only encrypted. Module 20 shows the coverage in detail.
 
 ## Enable it
 
@@ -99,4 +96,4 @@ Trust comes from the Kubernetes API. The other agents trust a key because they r
 > - **Setting only `encryption.type=wireguard`.** Without `encryption.enabled=true`, nothing changes.
 > - **Expecting the agents to pick up the new ConfigMap value on their own.** Restart the DaemonSet `cilium`.
 > - **Treating the peer count as the number of pods.** It counts the other nodes.
-> - **Assuming pod encryption covers the nodes.** Traffic to and from the node itself stays plain until you enable node encryption.
+> - **Assuming pod encryption covers the nodes.** Traffic to a node address does not use the tunnel and stays plain.

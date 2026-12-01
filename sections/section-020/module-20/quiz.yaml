@@ -10,7 +10,7 @@ provenance: Original practice material written for this course; not official exa
 scope:
   type: section
   id: section-020
-  title: Node Encryption And IPsec
+  title: Strict Ingress And IPsec
 placement:
   position: after
   reading: sections/section-020/module-20/course-100-summary.md
@@ -18,47 +18,47 @@ questions:
 - id: ats086-020-q07
   type: single_choice
   difficulty: beginner
-  learning_objective: Name the Helm value for node encryption
+  learning_objective: Name the Helm value for strict ingress mode
   source_readings:
-  - sections/section-020/module-20/course-010-node-to-node-encryption.md
-  prompt: Which Helm value adds node-to-node encryption to WireGuard?
+  - sections/section-020/module-20/course-010-coverage-and-strict-ingress.md
+  prompt: Which Helm value makes Cilium drop pod traffic that arrives at a node without passing through the WireGuard tunnel?
   options:
   - id: a
-    text: '`encryption.nodeEncryption=true`'
-    explanation: Correct. It is set together with `encryption.enabled=true` and `encryption.type=wireguard`.
+    text: '`encryption.strictMode.ingress.enabled=true`'
+    explanation: Correct. The chart writes `enable-encryption-strict-mode-ingress` to `cilium-config`.
   - id: b
-    text: '`encryption.nodes=true`'
-    explanation: No such value exists.
+    text: '`encryption.strictMode.egress.enabled=true`'
+    explanation: Strict egress mode works on traffic that leaves a node.
   - id: c
-    text: '`wireguard.nodeMode=all`'
-    explanation: No such value exists.
+    text: '`encryption.nodeEncryption=true`'
+    explanation: Node encryption adds node addresses to the tunnel. It does not drop plain traffic, and it is deprecated upstream.
   - id: d
-    text: '`nodeEncryption.enabled=true`'
-    explanation: The value lives under `encryption`.
+    text: '`wireguard.strictIngress=true`'
+    explanation: No such value exists.
   correct_option: a
-  explanation: It is set together with `encryption.enabled=true` and `encryption.type=wireguard`.
+  explanation: '`encryption.strictMode.ingress.enabled=true` turns on strict ingress mode. It needs WireGuard.'
 - id: ats086-020-q08
   type: single_choice
-  difficulty: advanced
-  learning_objective: Explain the control-plane opt-out
+  difficulty: intermediate
+  learning_objective: Explain why node encryption is not used
   source_readings:
-  - sections/section-020/module-20/course-010-node-to-node-encryption.md
-  prompt: Why does Cilium opt control-plane nodes out of node-to-node encryption by default?
+  - sections/section-020/module-20/course-010-coverage-and-strict-ingress.md
+  prompt: A colleague wants to add `encryption.nodeEncryption=true` to a WireGuard cluster that runs Cilium 1.21. What is the status of this option upstream?
   options:
   - id: a
-    text: Control-plane nodes have no kernel support for WireGuard.
-    explanation: The reason is the start-up dependency, not the kernel.
+    text: It became the default in Cilium 1.21.
+    explanation: Its default is `false`, and it is deprecated.
   - id: b
-    text: The agents need the API server to read the keys, so the tunnel to the control plane cannot be required to reach it.
-    explanation: Correct. The key distribution uses the API server, so a tunnel to it would depend on itself.
+    text: It is deprecated, and its removal is targeted for Cilium v1.22.
+    explanation: Correct. Upstream Cilium deprecated WireGuard node encryption.
   - id: c
-    text: Control-plane nodes run no pods.
-    explanation: They can run pods, and that is not the reason.
+    text: It replaces strict ingress mode.
+    explanation: The two options do different things, and node encryption is deprecated.
   - id: d
-    text: The API server encrypts its own traffic.
-    explanation: The opt-out does not depend on that.
+    text: It is required for pod encryption in tunnel mode.
+    explanation: Pod encryption works without it.
   correct_option: b
-  explanation: The key distribution uses the API server, so a tunnel to it would depend on itself.
+  explanation: Upstream Cilium deprecated WireGuard node encryption and targets its removal for v1.22.
 - id: ats086-020-q09
   type: single_choice
   difficulty: intermediate
@@ -106,25 +106,25 @@ questions:
 - id: ats086-020-q20
   type: single_choice
   difficulty: intermediate
-  learning_objective: Read the node encryption state of an agent
+  learning_objective: Check that every agent loaded strict ingress mode
   source_readings:
-  - sections/section-020/module-20/course-010-node-to-node-encryption.md
-  prompt: 'Node-to-node encryption is on in a two-node cluster. The `Encryption:` line of `cilium-dbg status` on the control-plane node shows `NodeEncryption: OptedOut`. What does this mean?'
+  - sections/section-020/module-20/course-010-coverage-and-strict-ingress.md
+  prompt: After a Helm upgrade, `cilium-config` has `enable-encryption-strict-mode-ingress` set to `true`, but `cilium-dbg config -r -o json` on one agent shows `EnableEncryptionStrictModeIngress` as `false`. What is the most likely cause?
   options:
   - id: a
-    text: The agent failed to load the setting and must be restarted.
-    explanation: A missed setting shows `Disabled`, not `OptedOut`.
+    text: The WireGuard port is blocked.
+    explanation: A blocked port breaks the tunnel. It does not change the loaded configuration.
   - id: b
-    text: The node carries an opt-out label, so its node traffic stays plain by design.
-    explanation: Correct. Control-plane nodes opt out by default.
+    text: The node is a control-plane node, so it opts out.
+    explanation: Strict ingress mode has no control-plane opt-out.
   - id: c
-    text: Pod traffic on this node is no longer encrypted.
-    explanation: The opt-out concerns node traffic; pod traffic stays encrypted.
+    text: The cluster uses tunnel mode, which strict ingress mode does not support.
+    explanation: Strict ingress mode works in tunnel mode and in native routing mode.
   - id: d
-    text: The node uses IPsec instead of WireGuard.
-    explanation: Node encryption is a WireGuard option, and the mode does not change per node.
-  correct_option: b
-  explanation: Nodes that match `node-encryption-opt-out-labels`, by default `node-role.kubernetes.io/control-plane`, report `OptedOut` and keep their node traffic plain.
+    text: The agent has not restarted since the upgrade.
+    explanation: Correct. The agent keeps the configuration it loaded at start.
+  correct_option: d
+  explanation: The agents read `cilium-config` at start, so restart them after the upgrade.
 - id: ats086-020-q21
   type: single_choice
   difficulty: intermediate

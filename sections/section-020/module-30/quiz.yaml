@@ -153,11 +153,11 @@ questions:
   learning_objective: Set the strict egress Helm values
   source_readings:
   - sections/section-020/module-30/course-030-strict-mode.md
-  prompt: Which Helm values turn on strict egress mode for the pod range `10.244.0.0/16` in Cilium 1.20?
+  prompt: Which Helm values turn on strict egress mode for the pod range `10.244.0.0/16` in Cilium 1.21?
   options:
   - id: a
     text: '`encryption.strictMode.enabled=true` and `encryption.strictMode.cidr=10.244.0.0/16`'
-    explanation: These older keys are ignored by the Cilium 1.20 chart.
+    explanation: These older keys are ignored by the Cilium 1.21 chart.
   - id: b
     text: '`encryption.strictMode.egress.enabled=true` and `encryption.strictMode.egress.cidr=10.244.0.0/16`'
     explanation: Correct. The keys live under `encryption.strictMode.egress`.
@@ -168,7 +168,7 @@ questions:
     text: '`encryption.nodeEncryption=strict`'
     explanation: Node encryption is a boolean and does not drop traffic.
   correct_option: b
-  explanation: In Cilium 1.20, strict egress mode is set under `encryption.strictMode.egress` with `enabled`, `cidr` and `allowRemoteNodeIdentities`.
+  explanation: In Cilium 1.21, strict egress mode is set under `encryption.strictMode.egress` with `enabled`, `cidr` and `allowRemoteNodeIdentities`.
 - id: ats086-020-q26
   type: single_choice
   difficulty: advanced
@@ -212,7 +212,7 @@ questions:
     text: Strict mode drops the traffic.
     explanation: Dropped traffic would not appear on `eth0`.
   correct_option: b
-  explanation: With pod encryption alone, Cilium does not encrypt traffic between two node addresses, so it crosses the network as plain TCP. Node encryption closes this gap.
+  explanation: With pod encryption alone, Cilium does not encrypt traffic between two node addresses, so it crosses the network as plain TCP.
 - id: ats086-020-q28
   type: single_choice
   difficulty: intermediate

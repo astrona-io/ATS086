@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reference solution: add node encryption to WireGuard with a Helm upgrade, restart the agents and record the opted-out node.
+# Reference solution: enable strict ingress mode with a Helm upgrade, then restart the agents.
 set -euo pipefail
 context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-086-lab-020-02-01}"
 if [[ "$(kubectl config current-context)" != "$context" ]]; then
@@ -17,6 +17,3 @@ CHECKSUM
 helm upgrade cilium "$charts/cilium.tgz" --namespace kube-system --reuse-values --values "$solution_directory/values-cilium.yaml" --wait --timeout 300s
 kubectl -n kube-system rollout restart daemonset/cilium
 kubectl -n kube-system rollout status daemonset/cilium --timeout=300s
-# The control-plane node opts out of node encryption; record its name.
-control_plane="$(kubectl get nodes -l node-role.kubernetes.io/control-plane -o jsonpath='{.items[0].metadata.name}')"
-sed "s/CONTROL_PLANE_NODE/$control_plane/" "$solution_directory/configmap-node-encryption-report.yaml" | kubectl apply -f -

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 360" width="840" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">Which traffic WireGuard encrypts in VXLAN tunnel mode</title>
+  <desc id="desc">Pod to pod on the same node is never encrypted. Pod to pod across nodes is encrypted. Node or host-network pod to a pod on another node travels in the VXLAN tunnel, which goes through WireGuard, so it is encrypted. Traffic to a node address does not use the tunnel and stays plain. Strict ingress mode drops plain pod traffic that arrives from another node.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .sep { stroke: #d5dae1; stroke-width: 1; }
+  </style>
+
+  <text class="label" x="40" y="36">Flow</text>
+  <text class="label" x="560" y="36">WireGuard, VXLAN tunnel</text>
+  <path class="sep" d="M30 48 H810"/>
+
+  <text x="40" y="84">Pod to pod, same node</text>
+  <rect class="drop" x="560" y="62" width="230" height="34" rx="6"/><text class="bad" x="675" y="84" text-anchor="middle">plain</text>
+
+  <text x="40" y="144">Pod to pod, two nodes</text>
+  <rect class="ok" x="560" y="122" width="230" height="34" rx="6"/><text class="good" x="675" y="144" text-anchor="middle">encrypted</text>
+
+  <text x="40" y="196">Node or host-network pod</text>
+  <text x="40" y="216">to a pod on another node</text>
+  <rect class="ok" x="560" y="182" width="230" height="34" rx="6"/><text class="good" x="675" y="204" text-anchor="middle">encrypted (in the tunnel)</text>
+
+  <text x="40" y="256">To a node address, for example</text>
+  <text x="40" y="276">node to node</text>
+  <rect class="drop" x="560" y="242" width="230" height="34" rx="6"/><text class="bad" x="675" y="264" text-anchor="middle">plain (no tunnel)</text>
+
+  <path class="sep" d="M30 300 H810"/>
+  <text class="code" x="40" y="334">encryption.strictMode.ingress.enabled=true drops plain pod traffic from other nodes</text>
+</svg>

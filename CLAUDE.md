@@ -369,6 +369,19 @@ are in each `bootstrap/setup.sh`.
 Pin new tools the same way and never invent a version: copy a pin the repo
 already has, or verify it upstream.
 
+Do not teach or lab WireGuard node encryption (`encryption.nodeEncryption`).
+Upstream Cilium deprecated it and targets its removal for v1.22, and in
+`1.21.0-pre.4` an agent with WireGuard and `encrypt-node` enabled panics on
+start (`pkg/wireguard/agent/cell.go` writes into a nil `NodeDefines` map when
+`EncryptNode` is set). Reading pages mention the deprecation in a short note
+only; quizzes may ask about the deprecation but not how to enable it. Section
+020 teaches pod-to-pod WireGuard plus strict mode instead:
+`encryption.strictMode.ingress.enabled` and `encryption.strictMode.egress.*`,
+which do not set `EncryptNode`. Graders reject `encrypt-node: "true"`. In
+tunnel mode WireGuard also encrypts node or host-network traffic to a remote
+pod (it goes through the overlay), while traffic between node addresses stays
+plain; module 30 lab 02 relies on that.
+
 Every environment that runs Cilium enables Hubble Relay and Hubble UI in
 `bootstrap/values.yaml` and opens the UI as a browser tab: a
 `runtime.portForwards` entry `hubble-ui` (`svc/hubble-ui` in `kube-system`,

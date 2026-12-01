@@ -59,7 +59,7 @@ kubectl -n kube-system exec "$AGENT" -c cilium-agent -- timeout 15 tcpdump -n -A
 
 If a host-network client calls `beacon` during the capture, the output contains its HTTP request in plain text: the request line, the `Host` header and every other header. Both addresses are node addresses, not pod addresses. That tells you which client sends it.
 
-This is the gap that node encryption closes. With `encryption.nodeEncryption=true`, traffic between node addresses goes through `cilium_wg0` too and leaves as UDP on port 51871.
+WireGuard pod encryption does not close this gap. The option `encryption.nodeEncryption` that once covered it is deprecated upstream and not used in this course (module 20 explains why). Protect such traffic in the application, for example with TLS.
 
 ## Read a capture correctly
 

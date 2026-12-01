@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reference solution: enable WireGuard, node encryption and strict egress mode in one Helm upgrade, then restart the agents.
+# Reference solution: enable WireGuard, strict ingress mode and strict egress mode in one Helm upgrade, then restart the agents.
 set -euo pipefail
 context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-086-lab-020-cap}"
 if [[ "$(kubectl config current-context)" != "$context" ]]; then

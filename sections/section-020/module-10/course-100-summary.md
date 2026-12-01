@@ -4,7 +4,7 @@ By default, traffic between pods on different nodes crosses the node network in 
 
 WireGuard is a VPN protocol in the Linux kernel with fixed cryptography. When it is on, each Cilium agent creates the interface `cilium_wg0` and a key pair. The private key stays in a file on the node. The public key goes into the annotation `network.cilium.io/wg-pub-key` on the `CiliumNode` of that node. Each agent reads the keys of the other nodes and adds one peer per remote node, with the pod addresses of that node as allowed IPs. Encrypted traffic travels as UDP on port 51871. The handshake replaces the session keys about every two minutes.
 
-The datapath sends packets for pods on other nodes through `cilium_wg0`. Traffic that stays on one node is not encrypted. Traffic to or from the node itself, and traffic of host-network pods, is not covered by pod encryption.
+The datapath sends packets for pods on other nodes through `cilium_wg0`. Traffic that stays on one node is not encrypted. In VXLAN tunnel mode, traffic from a node or a host-network pod to a pod on another node travels in the tunnel and is encrypted too. Traffic to a node address is not covered by pod encryption.
 
 Two Helm values turn WireGuard on: `encryption.enabled=true` and `encryption.type=wireguard`. The chart sets `enable-wireguard` in the ConfigMap `cilium-config`, and the agents read it only at start, so restart the DaemonSet `cilium`. To prove the result, check every agent with `cilium-dbg encrypt status`, compare the public keys with the `CiliumNode` annotations, and watch the byte counters of `cilium_wg0` grow while pods talk across nodes.
 

@@ -72,7 +72,7 @@ When `astrona submit --watch` shows every check passing, stop it and run `astron
 ## Common pitfalls
 
 > [!WARNING]
-> Do not use `encryption.strictMode.enabled` or `encryption.strictMode.cidr`. The Cilium 1.20 chart ignores these keys, and strict mode stays off.
+> Do not use `encryption.strictMode.enabled` or `encryption.strictMode.cidr`. The Cilium 1.21 chart ignores these keys, and strict mode stays off.
 >
 > Do not leave out `allowRemoteNodeIdentities` in tunnel mode. Traffic between the nodes can then be dropped.
 >

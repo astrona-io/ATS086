@@ -25,10 +25,10 @@ The `NODE` column shows whether `shuttle` and `probe` share a node. A test of en
 Some paths do not match the pod-to-pod case:
 
 - A pod that talks to an address outside the cluster. The traffic leaves through the node and is not encrypted by Cilium.
-- A pod that uses the host network. Its traffic comes from the node address, so only node encryption covers it.
+- A pod that uses the host network. Its traffic comes from the node address. In tunnel mode, its requests to a pod on another node travel in the tunnel and are encrypted. Its requests to another node address stay plain.
 - A client outside the cluster that calls a NodePort. The request arrives at the node address first, and the part between the client and the node is not encrypted.
 
-With node encryption on, traffic that has a node address at one end is covered too, as long as both ends are nodes of the cluster and neither node opted out.
+Traffic to a node address does not use the tunnel, so WireGuard pod encryption does not cover it. Protect it in the application, for example with TLS.
 
 ## Tunnel mode and native routing
 

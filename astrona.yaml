@@ -505,7 +505,7 @@ modules:
     path: sections/section-010/capstone/labs/lab-01/solution.md
 - id: module-020
   title: Implementing Node and Pod Level Encryption
-  description: 'Explains transparent encryption in Cilium: WireGuard for pod traffic, node-to-node encryption, IPsec with its keys and rotation, strict mode, and how to prove encryption with tcpdump on the node.'
+  description: 'Explains transparent encryption in Cilium: WireGuard for pod traffic, encryption coverage and strict ingress mode, IPsec with its keys and rotation, strict mode, and how to prove encryption with tcpdump on the node.'
   status: alpha
   content:
   - type: reading
@@ -565,16 +565,16 @@ modules:
     question_count: 9
     pass_score: 70
   - type: reading
-    title: Node Encryption And IPsec
+    title: Strict Ingress And IPsec
     path: sections/section-020/module-20/course-000.md
   - type: reading
-    title: Node-To-Node Encryption With WireGuard
-    path: sections/section-020/module-20/course-010-node-to-node-encryption.md
+    title: Encryption Coverage And Strict Ingress
+    path: sections/section-020/module-20/course-010-coverage-and-strict-ingress.md
   - type: reading
-    title: Add Node-To-Node Encryption To WireGuard — Task
+    title: Enforce Strict Ingress Encryption — Task
     path: sections/section-020/module-20/labs/lab-01/question.md
   - type: lab
-    title: Add Node-To-Node Encryption To WireGuard
+    title: Enforce Strict Ingress Encryption
     path: sections/section-020/module-20/labs/lab-01
     difficulty: intermediate
     estimated_duration: 12m
@@ -588,9 +588,8 @@ modules:
     - node-encryption
     - ipsec
     learning_goals:
-    - Add node-to-node encryption to an existing WireGuard setup
-    - Make every Cilium agent load node encryption
-    - Explain why the control-plane node opts out
+    - Enable strict ingress mode on an existing WireGuard setup
+    - Make every Cilium agent load strict ingress mode
     - Keep pod encryption and cross-node traffic working
     resources:
     - name: Cilium transparent encryption with WireGuard
@@ -598,7 +597,7 @@ modules:
     - name: Cilium transparent encryption with IPsec
       url: https://docs.cilium.io/en/stable/security/network/encryption-ipsec/
   - type: reading
-    title: Add Node-To-Node Encryption To WireGuard — Solution
+    title: Enforce Strict Ingress Encryption — Solution
     path: sections/section-020/module-20/labs/lab-01/solution.md
   - type: reading
     title: IPsec Encryption, Keys And Rotation
@@ -670,7 +669,7 @@ modules:
     title: Summary
     path: sections/section-020/module-20/course-100-summary.md
   - type: quiz
-    title: 'Knowledge Check: Node Encryption And IPsec'
+    title: 'Knowledge Check: Strict Ingress And IPsec'
     path: sections/section-020/module-20/quiz.yaml
     question_count: 9
     pass_score: 70
@@ -777,7 +776,7 @@ modules:
     - encryption
     - node-encryption
     learning_goals:
-    - Enable WireGuard pod encryption, node-to-node encryption and strict egress mode in one upgrade
+    - Enable WireGuard pod encryption, strict ingress mode and strict egress mode in one upgrade
     - Make every Cilium agent run the new configuration
     - Verify that cross-node traffic is encrypted
     resources:

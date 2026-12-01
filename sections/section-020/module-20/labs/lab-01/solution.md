@@ -1,28 +1,30 @@
-# Add Node-To-Node Encryption To WireGuard — Solution
+# Enforce Strict Ingress Encryption — Solution
 
-You solve this lab with one Helm upgrade, a restart of the agents and one ConfigMap. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
+You solve this lab with one Helm upgrade and a restart of the agents. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
 
 ## Step 1: look at the starting state
 
-Check the nodes, the release and the status line of an agent:
+Check the nodes, the release and the ConfigMap:
 
 ```sh
 kubectl get nodes
 helm -n kube-system get values cilium
-kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg status | grep Encryption
+kubectl -n kube-system get configmap cilium-config -o yaml | grep -E 'enable-wireguard|strict'
 ```
 
-The release sets WireGuard. The status line names `Wireguard` and shows `NodeEncryption: Disabled`.
+The release sets WireGuard. The ConfigMap has `enable-wireguard: "true"` and no strict mode key.
 
-## Step 2: enable node encryption in the release (check `node-encryption-config`)
+## Step 2: enable strict ingress mode in the release (check `strict-ingress-config`)
 
-`encryption.nodeEncryption` works only with WireGuard. The chart writes it to `cilium-config` as `encrypt-node`. `--reuse-values` keeps `encryption.enabled` and `encryption.type`, so the values file needs only the new key.
+`encryption.strictMode.ingress.enabled` works only with WireGuard. The chart writes it to `cilium-config` as `enable-encryption-strict-mode-ingress`. `--reuse-values` keeps `encryption.enabled` and `encryption.type`, so the values file needs only the new key.
 
 Save this as `values-cilium.yaml`:
 
 ```yaml
 encryption:
-  nodeEncryption: true
+  strictMode:
+    ingress:
+      enabled: true
 ```
 
 Upgrade the release:
@@ -35,60 +37,34 @@ helm upgrade cilium cilium/cilium --version 1.21.0-pre.4 --namespace kube-system
 Then check the ConfigMap:
 
 ```sh
-kubectl -n kube-system get configmap cilium-config -o yaml | grep -E 'encrypt-node|enable-wireguard'
+kubectl -n kube-system get configmap cilium-config -o yaml | grep -E 'enable-encryption-strict-mode-ingress|enable-wireguard'
 ```
 
 Both keys show `"true"`.
 
-## Step 3: restart the agents (check `agents-node-encryption`)
+## Step 3: restart the agents (check `agents-strict-ingress`)
 
-The agents read `encrypt-node` only at start:
+The agents read the ConfigMap only at start:
 
 ```sh
 kubectl -n kube-system rollout restart daemonset/cilium
 kubectl -n kube-system rollout status daemonset/cilium --timeout=300s
 ```
 
-Read the status line on every node:
+Read the loaded configuration on every node:
 
 ```sh
 for pod in $(kubectl -n kube-system get pods -l k8s-app=cilium -o name); do
   kubectl -n kube-system get "$pod" -o jsonpath='{.spec.nodeName}{"\n"}'
-  kubectl -n kube-system exec "$pod" -c cilium-agent -- cilium-dbg status | grep Encryption
+  kubectl -n kube-system exec "$pod" -c cilium-agent -- cilium-dbg config -r -o json | grep EnableEncryptionStrictModeIngress
 done
 ```
 
-The worker shows `NodeEncryption: Enabled`. The control-plane node shows `NodeEncryption: OptedOut`, because Cilium opts out every node with the label `node-role.kubernetes.io/control-plane`.
+Every agent shows `"EnableEncryptionStrictModeIngress": true`.
 
-## Step 4: record the opted-out node (check `opted-out-node`)
+## Step 4: test pod traffic (check `pod-encryption-kept`)
 
-Get the name of the node that opted out:
-
-```sh
-kubectl get nodes -l node-role.kubernetes.io/control-plane -o jsonpath='{.items[0].metadata.name}{"\n"}'
-```
-
-Save this as `configmap-node-encryption-report.yaml`, with `<CONTROL_PLANE_NODE>` replaced by that name:
-
-```yaml
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: node-encryption-report
-  namespace: starfleet-086-020-02-01
-data:
-  opted-out: <CONTROL_PLANE_NODE>
-```
-
-Apply it:
-
-```sh
-kubectl apply -f configmap-node-encryption-report.yaml
-```
-
-## Step 5: test pod traffic (check `pod-encryption-kept`)
-
-Node encryption adds to pod encryption; it does not replace it. Each agent still has one peer:
+Strict ingress mode drops only plain pod traffic. Traffic through the tunnel still works. Each agent still has one peer:
 
 ```sh
 kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg encrypt status
@@ -97,15 +73,15 @@ kubectl -n starfleet-086-020-02-01 exec shuttle -- curl -s -m 5 -o /dev/null -w 
 
 The status shows `Number of peers: 1`, and the request prints `200`.
 
-## Step 6: submit
+## Step 5: submit
 
 When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> Do not upgrade without `--reuse-values`. The values file holds only `nodeEncryption`, so without it the release loses WireGuard.
+> Do not upgrade without `--reuse-values`. The values file holds only `strictMode`, so without it the release loses WireGuard.
 >
-> Do not expect `Enabled` on the control-plane node. It opts out on purpose, and removing its label to force encryption is not part of the task.
+> Do not use `encryption.strictMode.egress` for this task. Egress mode works on the sending node; the task is about traffic that arrives at a node.
 >
-> Do not record the worker in `opted-out`. The key names the node whose agent reports `OptedOut`.
+> Do not enable `encryption.nodeEncryption`. It is deprecated upstream, and in Cilium 1.21.0-pre.4 it makes the agents crash.

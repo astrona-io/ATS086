@@ -23,7 +23,7 @@ You read how each control works, try it in your own playground, and then prove i
 **Node and pod encryption.** Encrypt traffic between nodes with Cilium WireGuard and IPsec, rotate keys, and prove the result on the wire.
 
 - Transparent Encryption With WireGuard
-- Node Encryption And IPsec
+- Strict Ingress And IPsec
 - Verifying And Hardening Encryption
 
 **TLS for Gateway API.** Terminate, issue, pass through and verify certificates on a Gateway with Envoy Gateway and cert-manager.
