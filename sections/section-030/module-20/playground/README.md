@@ -3,7 +3,7 @@
 - **Slug:** ats-086-playground-030-02
 - **Type:** Astrona playground. A clean environment with no task and no grading. UNTESTED: static checks only.
 
-Envoy Gateway and cert-manager run in the cluster. The ClusterIssuer `starfleet-ca` signs with a private CA.
+Envoy Gateway and cert-manager run in the cluster. cert-manager has `gatewayAPI.enabled: true`. The EnvoyProxy `edge-proxy` makes the proxy Service type `ClusterIP`. The ClusterIssuer `starfleet-ca` signs with a private CA.
 
 ## Run it
 

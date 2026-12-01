@@ -1,0 +1,171 @@
+# Knowledge check for section 030. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats086-030-04
+course_id: ATS086
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-030
+  title: Managing TLS Certificates for Gateway API
+placement:
+  position: after
+  reading: sections/section-030/module-40/course-100-summary.md
+questions:
+- id: ats086-030-q17
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain where TLS ends in terminate, re-encrypt and passthrough
+  source_readings:
+  - sections/section-030/module-40/course-010-backend-tls-with-backendtlspolicy.md
+  prompt: The Gateway must route by HTTP path and the hop to the backend must also be encrypted. Which setup fits?
+  options:
+  - id: a
+    text: Terminate TLS on the listener and add a BackendTLSPolicy for the backend port.
+    explanation: 'Correct. This is re-encryption: the Gateway reads the request and opens a new TLS connection to the backend.'
+  - id: b
+    text: A `TLS` listener in `Passthrough` mode with a TLSRoute.
+    explanation: Passthrough never decrypts, so the Gateway cannot route by path.
+  - id: c
+    text: Terminate TLS on the listener and send the route to the plain HTTP port.
+    explanation: The hop to the backend then carries plain text.
+  - id: d
+    text: An HTTP listener on port 80 with a RequestRedirect filter.
+    explanation: A redirect does not encrypt the hop to the backend.
+  correct_option: a
+  explanation: Re-encryption is the only mode in which the Gateway both reads the HTTP request and protects the hop to the backend.
+- id: ats086-030-q18
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Write a BackendTLSPolicy for one Service port
+  source_readings:
+  - sections/section-030/module-40/course-010-backend-tls-with-backendtlspolicy.md
+  prompt: A BackendTLSPolicy must apply only to the Service port named `https`. Where do you say that?
+  options:
+  - id: a
+    text: 'In `targetRefs`, with `sectionName: https`.'
+    explanation: Correct. `sectionName` names the Service port by its port name.
+  - id: b
+    text: In `validation.hostname`.
+    explanation: That is the SNI name sent to the backend and checked in its certificate.
+  - id: c
+    text: 'In the HTTPRoute, with `sectionName: https` in `parentRefs`.'
+    explanation: That names a Gateway listener, not a Service port.
+  - id: d
+    text: Nowhere; a policy always applies to every port.
+    explanation: Without `sectionName` it does, but `sectionName` limits it to one port.
+  correct_option: a
+  explanation: '`targetRefs[].sectionName` limits the policy to one named port of the Service.'
+- id: ats086-030-q19
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Store the backend CA for a BackendTLSPolicy
+  source_readings:
+  - sections/section-030/module-40/course-010-backend-tls-with-backendtlspolicy.md
+  prompt: Where does `validation.caCertificateRefs` of a BackendTLSPolicy read the CA certificate from?
+  options:
+  - id: a
+    text: A ConfigMap, from the key `ca.crt`.
+    explanation: Correct. A CA certificate is public, so it lives in a ConfigMap.
+  - id: b
+    text: A Secret of type `kubernetes.io/tls`, from the key `tls.crt`.
+    explanation: That holds a server certificate and key, not the trusted CA.
+  - id: c
+    text: The annotation `cert-manager.io/cluster-issuer` on the Service.
+    explanation: That annotation is for cert-manager on a Gateway.
+  - id: d
+    text: Any Secret in the namespace of the Gateway.
+    explanation: The reference names a ConfigMap, not a Secret.
+  correct_option: a
+  explanation: 'The policy reads a ConfigMap whose key `ca.crt` holds the PEM CA certificate. Use `wellKnownCACertificates: System` instead for the system CAs, but never both.'
+- id: ats086-030-q20
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Write a passthrough listener and a TLSRoute
+  source_readings:
+  - sections/section-030/module-40/course-020-tls-passthrough-with-tlsroute.md
+  prompt: Which listener and route pass TLS through to a backend that keeps its own certificate?
+  options:
+  - id: a
+    text: 'A listener with `protocol: TLS` and `tls.mode: Passthrough`, no `certificateRefs`, and a TLSRoute with `hostnames`.'
+    explanation: Correct. The proxy reads only the SNI name and forwards the encrypted bytes.
+  - id: b
+    text: 'A listener with `protocol: HTTPS` and `tls.mode: Passthrough`, and an HTTPRoute.'
+    explanation: An HTTPRoute needs the decrypted HTTP request, and passthrough uses the protocol TLS.
+  - id: c
+    text: 'A listener with `protocol: TLS` and `certificateRefs`, and an HTTPRoute.'
+    explanation: A passthrough listener holds no certificate, and an HTTPRoute cannot attach to it.
+  - id: d
+    text: 'A listener with `protocol: HTTP`, and a TLSRoute without `hostnames`.'
+    explanation: The TLSRoute needs `hostnames`, and HTTP carries no TLS.
+  correct_option: a
+  explanation: Passthrough uses a TLS listener without certificates and a TLSRoute that matches the SNI host name.
+- id: ats086-030-q21
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain what a passthrough route can match
+  source_readings:
+  - sections/section-030/module-40/course-020-tls-passthrough-with-tlsroute.md
+  prompt: What can a TLSRoute match on for a passthrough listener?
+  options:
+  - id: a
+    text: Only the host name from SNI.
+    explanation: Correct. Everything after the handshake is encrypted for the proxy.
+  - id: b
+    text: The HTTP path and headers.
+    explanation: The proxy cannot read them, because they are encrypted.
+  - id: c
+    text: The client certificate.
+    explanation: The proxy does not end TLS, so it does not check client certificates.
+  - id: d
+    text: The HTTP method.
+    explanation: The method is inside the encrypted stream.
+  correct_option: a
+  explanation: In passthrough mode the proxy sees only the TCP connection and the SNI name, so it routes by host name alone.
+- id: ats086-030-q22
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Require client certificates at the Gateway
+  source_readings:
+  - sections/section-030/module-40/course-030-client-certificates-at-the-gateway.md
+  prompt: A Gateway must reject every client without a certificate from the CA in the ConfigMap `client-ca`. Which setting does that?
+  options:
+  - id: a
+    text: '`spec.tls.frontend.default.validation` with `caCertificateRefs` naming `client-ca` and the mode `AllowValidOnly`.'
+    explanation: Correct. `AllowValidOnly` is also the default mode.
+  - id: b
+    text: The same block with the mode `AllowInsecureFallback`.
+    explanation: That lets clients without a valid certificate through and sets the warning condition `InsecureFrontendValidationMode`.
+  - id: c
+    text: A BackendTLSPolicy that targets the Gateway.
+    explanation: A BackendTLSPolicy checks backend certificates, not clients.
+  - id: d
+    text: A `TLS` listener in `Passthrough` mode.
+    explanation: Client validation applies only to HTTPS listeners; passthrough never checks clients.
+  correct_option: a
+  explanation: Frontend validation with `AllowValidOnly` closes the connection unless the client sends a certificate signed by a trusted CA.
+- id: ats086-030-q23
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Test mutual TLS with curl
+  source_readings:
+  - sections/section-030/module-40/course-030-client-certificates-at-the-gateway.md
+  prompt: Which `curl` options let the client trust the Gateway and prove its own identity?
+  options:
+  - id: a
+    text: '`--cacert` with the server CA, and `--cert` with `--key` for the client certificate.'
+    explanation: Correct. `--cacert` checks the Gateway; `--cert` and `--key` let the Gateway check the client.
+  - id: b
+    text: '`-k` and `--cert`.'
+    explanation: '`-k` skips the server check, and `--cert` without `--key` cannot prove the key.'
+  - id: c
+    text: '`--cacert` with the client CA only.'
+    explanation: The client CA is for the Gateway; curl needs its own certificate and key.
+  - id: d
+    text: '`--resolve` only.'
+    explanation: '`--resolve` only maps the host name to an address.'
+  correct_option: a
+  explanation: 'Mutual TLS needs both directions: the client trusts the server CA, and presents its own certificate and private key.'

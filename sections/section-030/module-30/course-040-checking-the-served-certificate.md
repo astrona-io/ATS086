@@ -1,62 +1,67 @@
----
-draft: true
-exam_objectives:
-- Managing TLS Certificates for Gateway API
----
 # Checking The Served Certificate
 
-When a client reports a certificate error, the first question is which certificate the Gateway actually serves. This part uses `openssl s_client` and `curl` from a pod to see the served certificate, its names and its dates, and matches each symptom to a cause.
+A client that reports a certificate error does not tell you which certificate it received. The Gateway status shows whether a listener found its Secret, but not what a client sees on the wire. This page shows how to read the served certificate with `openssl` and `curl`, and how to match each symptom to its cause.
 
-## Reading the certificate
+## Reach the proxy from your machine
 
-The tool `openssl s_client` opens a TLS connection and prints the certificate chain. The playground client image has `curl` and no `openssl`, so run the check from the host, through a port forward to the proxy. First find the proxy Service.
-
-<!-- astrona:playground:renew -->
+The proxy Service has no address outside the cluster. The command `kubectl port-forward` opens a local port that forwards to a Service inside the cluster. First, find the name of the proxy Service for the Gateway `bridge`:
 
 ```sh
 kubectl -n envoy-gateway-system get svc -l gateway.envoyproxy.io/owning-gateway-name=bridge,gateway.envoyproxy.io/owning-gateway-namespace=starfleet
 ```
 
-Forward a local port to it. The command runs until you stop it, so use a second terminal.
+Then forward local port 8443 to port 443 of that Service. Replace `<PROXY-SERVICE>` with the name from the previous command, and keep this command running in its own terminal:
 
 ```sh
 kubectl -n envoy-gateway-system port-forward svc/<PROXY-SERVICE> 8443:443
 ```
 
-Replace `<PROXY-SERVICE>` with the name from the first command. Then read the certificate.
+## Read the certificate with openssl
+
+The command `openssl s_client` opens a TLS connection and prints the handshake. The option `-servername` sets the SNI (Server Name Indication) name, so the proxy picks the listener for that name. The second `openssl` command reads the certificate from the output and prints its main fields:
 
 ```sh
 openssl s_client -connect 127.0.0.1:8443 -servername bridge.example.test </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName
 ```
 
-The option `-servername` sends the SNI value. The output shows the subject, the issuer, the start and end dates, and the alternative names. Compare the alternative names with the host name that clients use.
+The output shows four things:
 
-## With curl
+- `subject` is the name the certificate was issued to.
+- `issuer` is the certificate authority (CA) that signed it. A CA is the party whose signature a client trusts. For a self-signed certificate, the subject and the issuer are the same.
+- `notBefore` and `notAfter` are the dates between which the certificate is valid.
+- `X509v3 Subject Alternative Name` lists the host names the certificate is valid for. The name the client asked for must be in this list.
 
-The `curl` command can print the result of the check without extra tools.
+Run the command again with `-servername scout.example.test`. If the Gateway has a listener for that name, the output shows the `scout-tls` certificate instead. This proves that the proxy picks the certificate by SNI.
+
+![Diagram: openssl s_client sends an SNI name through the port-forward and prints the certificate fields](images/served-certificate-check.svg)
+
+The diagram shows the path of the check and the fields that answer each question.
+
+## Check the result with curl
+
+`curl` checks the certificate the same way a browser does. The option `-k` skips that check, so the request can succeed with a self-signed certificate. The write-out variable `ssl_verify_result` still reports what the check found:
 
 ```sh
 curl -sk --resolve bridge.example.test:8443:127.0.0.1 -o /dev/null -w '%{http_code} %{ssl_verify_result}\n' https://bridge.example.test:8443/healthz
 ```
 
-The option `-k` ignores a failed verification so that the request completes, and `ssl_verify_result` prints the verification result. A value of `0` means that the certificate verified. The self-signed certificate of the playground prints another number.
+The first number is the HTTP status code. The second number is the result of the certificate check. `0` means the certificate verified. Any other number is an `openssl` error code. With the self-signed playground certificate, expect a value other than `0`, because no CA that `curl` trusts signed it. To make the check pass, give `curl` the certificate to trust with `--cacert <file>` and remove `-k`.
 
-## Symptoms and causes
+## Match the symptom to the cause
 
-- **Name mismatch.** The alternative names do not contain the host name. The Secret holds the certificate of another site.
-- **Expired certificate.** The end date is in the past. cert-manager did not renew, so check the Certificate status.
-- **Unknown issuer.** The issuer is not trusted by the client. A private CA must be added to the client trust store.
-- **Connection reset on the handshake.** The listener could not use its Secret. Read the listener condition `ResolvedRefs` on the Gateway.
+Most certificate problems fall into four groups:
 
-Always check the Gateway status first. It names the listener and the reason, which is faster than a packet capture.
+- **Name mismatch.** The client asked for a name that is not in the SANs (subject alternative names). Compare the name in `-servername` with the `Subject Alternative Name` list.
+- **Expired.** The current date is after `notAfter`. Renew the certificate and update the Secret.
+- **Unknown issuer.** The client does not trust the CA that signed the certificate. Give the client the CA certificate, or use a certificate signed by a CA it trusts.
+- **Handshake reset with no certificate.** The proxy has no certificate for that port and name. Check the `ResolvedRefs` condition of each listener and make sure the client sends an SNI name.
 
-## What you know now
-
-`openssl s_client` with `-servername` shows the served certificate for one host name. `curl` reports the verification result. Four symptoms cover most failures, and the Gateway listener status names the reference problems.
+You can now read the certificate a client receives and name the cause of each common error. The proxy sends the certificate from the Secret, so a fix always starts with the Secret or the listener that references it.
 
 ## Common pitfalls
 
 > [!WARNING]
-> - **Forgetting `-servername`.** The proxy may serve a different certificate without the SNI value.
-> - **Using `-k` and trusting a 200.** `-k` skips verification, so read `ssl_verify_result`.
-> - **Leaving the port forward open.** Stop it when the check is done.
+> - **Leaving out `-servername`.** `openssl s_client` then sends no SNI name, and the proxy may send no certificate or the wrong one.
+> - **Treating `-k` as a passed check.** The request succeeds, but `ssl_verify_result` still shows the error a real client would get.
+> - **Reading a stale port-forward.** A port-forward stops when the proxy pod restarts. Start it again after a Gateway change.
+> - **Fixing the listener when the Secret is wrong.** The served certificate comes from the Secret, so check its SANs and dates first.

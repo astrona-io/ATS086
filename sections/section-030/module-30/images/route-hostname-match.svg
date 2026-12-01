@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 260" width="820" height="260" role="img" aria-labelledby="title desc">
+  <title id="title">A route attaches only when the host names match</title>
+  <desc id="desc">The https listener of Gateway bridge accepts only bridge.example.test. The route bridge for bridge.example.test is accepted. The route old-to-new for old.example.test is not accepted, with the reason NoMatchingListenerHostname.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .policy { fill: #fff7e0; stroke: #b7791f; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="box" x="300" y="90" width="220" height="80" rx="8"/>
+  <text class="strong" x="410" y="118" text-anchor="middle">Listener <tspan class="code">https</tspan></text>
+  <text class="code" x="410" y="142" text-anchor="middle">bridge.example.test</text>
+
+  <rect class="ok" x="30" y="40" width="210" height="70" rx="8"/>
+  <text class="strong" x="135" y="66" text-anchor="middle">HTTPRoute <tspan class="code">bridge</tspan></text>
+  <text class="code" x="135" y="90" text-anchor="middle">bridge.example.test</text>
+
+  <rect class="drop" x="30" y="150" width="210" height="70" rx="8"/>
+  <text class="strong" x="135" y="176" text-anchor="middle">HTTPRoute <tspan class="code">old-to-new</tspan></text>
+  <text class="code" x="135" y="200" text-anchor="middle">old.example.test</text>
+
+  <path class="okline" d="M240 80 C270 85 280 100 298 110" marker-end="url(#arrowok)"/>
+  <path class="dashed" d="M240 185 C270 180 280 165 298 155" marker-end="url(#arrowbad)"/>
+
+  <text class="label good" x="560" y="85">Accepted: True</text>
+  <text class="label bad" x="560" y="185">Accepted: False</text>
+  <text class="code bad" x="560" y="205">NoMatchingListenerHostname</text>
+</svg>

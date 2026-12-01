@@ -1,0 +1,17 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: probe-tls
+  namespace: starfleet-086-030-04-01
+spec:
+  targetRefs:
+  - group: ""
+    kind: Service
+    name: probe
+    sectionName: https
+  validation:
+    caCertificateRefs:
+    - group: ""
+      kind: ConfigMap
+      name: probe-ca
+    hostname: probe.internal.test

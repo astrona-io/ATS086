@@ -1,51 +1,57 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Redirect HTTP To HTTPS On A Gateway (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-086-lab-030-03-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     nodes:
       workers: 1
 bootstrap:
   init:
-  - name: install-stack-and-seed
-    description: "Two-node kind cluster with Envoy Gateway, the `probe` Service, the `shuttle` pod, the Secrets `bridge-tls` and `scout-tls`, and a Gateway `bridge` that serves HTTPS."
+  - name: seed-lab
+    description: Install Envoy Gateway v1.10.0 with a ClusterIP proxy, then seed probe, shuttle, the Secret bridge-tls and the HTTPS Gateway bridge with its HTTPRoute.
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: http-listener
-    description: "The Gateway has an HTTP listener on port 80 and keeps its HTTPS listener"
+    description: Gateway bridge has an HTTP listener http on port 80 for bridge.example.test and keeps its HTTPS listener https
     type: file
     source: validation/validate-http-listener.sh
-    hint: "Add a listener named http with protocol HTTP and port 80. Keep the https listener."
+    points: 1
   - name: redirect-route-accepted
-    description: "An HTTPRoute with a RequestRedirect filter is accepted on the http listener"
+    description: HTTPRoute bridge-redirect attaches only to the listener http, redirects to https with status 301 and is Accepted
     type: file
     source: validation/validate-redirect-route-accepted.sh
-    hint: "Bind the route to the listener with sectionName: http and use the RequestRedirect filter with scheme https."
+    points: 1
   - name: http-redirects
-    description: "A plain HTTP request gets status 301 and a Location on https"
+    description: A plain HTTP request to bridge.example.test returns 301 with a Location on https://bridge.example.test/
     type: file
     source: validation/validate-http-redirects.sh
-    hint: "Use statusCode 301 in the requestRedirect block."
+    points: 1
   - name: https-still-works
-    description: "The HTTPS request still returns 200"
+    description: The HTTPRoute bridge still serves https://bridge.example.test/healthz with HTTP 200 and a trusted certificate
     type: file
     source: validation/validate-https-still-works.sh
-    hint: "The application route must stay bound to the https listener only."
-teardown:
-  keepCluster: false
+    points: 1

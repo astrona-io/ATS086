@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# HTTPS Redirects, Several Hostnames And Certificate Checks (PLAYGROUND). UNTESTED: static checks only. Ungraded sandbox: no task, no submit.
+# Redirects And Several Certificates (PLAYGROUND). UNTESTED: static checks only. Ungraded sandbox: no task, no submit.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-086-playground-030-03
@@ -8,7 +8,7 @@ metadata:
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     nodes:
       workers: 1
 bootstrap:

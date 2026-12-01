@@ -1,22 +1,10 @@
----
-draft: true
-exam_objectives:
-- Managing TLS Certificates for Gateway API
----
 # Redirect HTTP To HTTPS On A Gateway
 
-Solve this question on: `terminal`
+In namespace `starfleet-086-030-03-01`, the Gateway `bridge` serves `bridge.example.test` over HTTPS only, through the HTTPRoute `bridge`. Users who type `http://bridge.example.test` get no answer. Send them to HTTPS.
 
-Envoy Gateway runs in the cluster with the GatewayClass `eg`. The namespace `starfleet` runs the Service `probe`, the client pod `shuttle`, the Secret `bridge-tls`, the Gateway `bridge` with an HTTPS listener on port 443, and the HTTPRoute `bridge` that serves `probe`. Users who type `http://bridge.example.test` get no answer. Redirect them to HTTPS.
+1. Add a listener `http` to the Gateway `bridge`: protocol HTTP, port 80, host name `bridge.example.test`, routes from the same namespace only. Keep the listener `https`.
+2. Create an HTTPRoute `bridge-redirect` that attaches only to the listener `http` and redirects every request to the scheme `https` with status 301. The route must be accepted.
+3. A plain HTTP request to `bridge.example.test` must return 301 with a `Location` on `https://bridge.example.test/`.
+4. The pod `shuttle` must still get HTTP 200 from `https://bridge.example.test/healthz`, trusting the certificate with `/etc/bridge-ca/ca.crt`.
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-086-lab-030-03-01)"
-```
-
-1. Add a listener named `http` on port 80 with the protocol `HTTP` and the host name `bridge.example.test` to the Gateway `bridge`. Keep the `https` listener. Only routes from the same namespace may attach.
-2. Create an HTTPRoute named `bridge-redirect` in `starfleet` that attaches to the listener `http` only and redirects every request to the scheme `https` with status 301.
-3. When you finish, a plain HTTP request to `bridge.example.test` must return 301 with a `Location` on `https://bridge.example.test`, and the HTTPS request must still return HTTP 200, when the name is resolved to the address of the proxy Service.
-
-Do not change the Secret or the workloads.
+Do not change the HTTPRoute `bridge`, the Secret or the workloads.

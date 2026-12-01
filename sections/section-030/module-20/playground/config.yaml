@@ -8,13 +8,13 @@ metadata:
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     nodes:
       workers: 1
 bootstrap:
   init:
   - name: install-stack-and-seed
-    description: "Kind cluster with Envoy Gateway v1.9.3, cert-manager v1.21.3 with Gateway API support, GatewayClass eg, ClusterIssuer starfleet-ca, the probe Service and the shuttle client pod."
+    description: "Kind cluster with Envoy Gateway v1.10.0, cert-manager v1.21.3 with Gateway API support, GatewayClass eg, ClusterIssuer starfleet-ca, the probe Service and the shuttle client pod."
     type: file
     source: bootstrap/setup.sh
 teardown:

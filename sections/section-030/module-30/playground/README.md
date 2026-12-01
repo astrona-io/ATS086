@@ -1,4 +1,4 @@
-# HTTPS Redirects, Several Hostnames And Certificate Checks (Playground)
+# Redirects And Several Certificates (Playground)
 
 - **Slug:** ats-086-playground-030-03
 - **Type:** Astrona playground. A clean environment with no task and no grading. UNTESTED: static checks only.

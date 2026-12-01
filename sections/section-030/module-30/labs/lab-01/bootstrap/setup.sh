@@ -1,32 +1,34 @@
 #!/usr/bin/env bash
-# Installs the stack, then creates the starting state.
 set -euo pipefail
-if [[ "$(kubectl config current-context)" != "kind-astro-ats-086-lab-030-03-01" ]]; then
+context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-086-lab-030-03-01}"
+if [[ "$(kubectl config current-context)" != "$context" ]]; then
   printf 'Refusing to operate on another Kubernetes context\n' >&2
   exit 1
 fi
-bootstrap_directory="$(cd "$(dirname "$0")" && pwd)"
-charts="$(mktemp -d)"
-trap 'rm -rf "$charts"' EXIT
-helm upgrade --install eg oci://docker.io/envoyproxy/gateway-helm --version v1.9.3 --namespace envoy-gateway-system --create-namespace --wait --timeout 300s
+lab_directory="$(cd "$(dirname "$0")/.." && pwd)"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+namespace=starfleet-086-030-03-01
+helm upgrade --install eg oci://docker.io/envoyproxy/gateway-helm --version v1.10.0 --namespace envoy-gateway-system --create-namespace --wait --timeout 300s
 kubectl -n envoy-gateway-system rollout status deployment/envoy-gateway --timeout=300s
-kubectl create namespace starfleet --dry-run=client -o yaml | kubectl apply -f -
-cat > "$charts/req.cnf" <<'CNF'
-[req]
-distinguished_name = dn
-x509_extensions = ext
-prompt = no
-[dn]
-CN = bridge.example.test
-[ext]
-subjectAltName = DNS:bridge.example.test
-CNF
-openssl req -x509 -newkey rsa:2048 -nodes -days 30 -config "$charts/req.cnf" -keyout "$charts/tls.key" -out "$charts/tls.crt"
-kubectl -n starfleet create secret tls bridge-tls --cert="$charts/tls.crt" --key="$charts/tls.key" --dry-run=client -o yaml | kubectl apply -f -
-sed 's/bridge/scout/g' "$charts/req.cnf" > "$charts/scout.cnf"
-openssl req -x509 -newkey rsa:2048 -nodes -days 30 -config "$charts/scout.cnf" -keyout "$charts/scout.key" -out "$charts/scout.crt"
-kubectl -n starfleet create secret tls scout-tls --cert="$charts/scout.crt" --key="$charts/scout.key" --dry-run=client -o yaml | kubectl apply -f -
-kubectl apply -f "$bootstrap_directory/manifests/start.yaml"
+# new_ca <name>: a self-signed certificate authority in $work/<name>.crt and .key.
+new_ca() {
+  printf '[req]\ndistinguished_name = dn\nx509_extensions = ext\nprompt = no\n[dn]\nCN = %s\n[ext]\nbasicConstraints = critical, CA:TRUE\nkeyUsage = critical, keyCertSign, cRLSign\nsubjectKeyIdentifier = hash\n' "$1" > "$work/$1.cnf"
+  openssl req -x509 -newkey rsa:2048 -nodes -days 30 -config "$work/$1.cnf" -keyout "$work/$1.key" -out "$work/$1.crt"
+}
+# new_leaf <name> <ca> <serverAuth|clientAuth> [<subjectAltName line>]: a certificate signed by <ca>.
+new_leaf() {
+  openssl req -new -newkey rsa:2048 -nodes -subj "/CN=$1" -keyout "$work/$1.key" -out "$work/$1.csr"
+  printf 'basicConstraints = CA:FALSE\nkeyUsage = critical, digitalSignature, keyEncipherment\nextendedKeyUsage = %s\n%s\n' "$3" "${4:-}" > "$work/$1.ext"
+  openssl x509 -req -in "$work/$1.csr" -CA "$work/$2.crt" -CAkey "$work/$2.key" -set_serial "0x$(openssl rand -hex 8)" -days 30 -extfile "$work/$1.ext" -out "$work/$1.crt"
+}
+kubectl create namespace "$namespace" --dry-run=client -o yaml | kubectl apply -f -
+new_ca bridge-ca
+new_leaf bridge.example.test bridge-ca serverAuth 'subjectAltName = DNS:bridge.example.test'
+kubectl -n "$namespace" create secret tls bridge-tls --cert="$work/bridge.example.test.crt" --key="$work/bridge.example.test.key" --dry-run=client -o yaml | kubectl apply -f -
+kubectl -n "$namespace" create configmap bridge-ca --from-file=ca.crt="$work/bridge-ca.crt" --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f "$lab_directory/bootstrap/manifests/start.yaml"
 kubectl wait --for=condition=Accepted gatewayclass/eg --timeout=120s
-kubectl -n starfleet rollout status deployment/probe --timeout=180s
-kubectl -n starfleet wait --for=condition=Ready pod/shuttle --timeout=120s
+kubectl -n "$namespace" rollout status deployment/probe --timeout=180s
+kubectl -n "$namespace" wait --for=condition=Ready pod/shuttle --timeout=180s
+kubectl -n "$namespace" wait --for=condition=Programmed gateway/bridge --timeout=180s

@@ -8,7 +8,7 @@ fi
 bootstrap_directory="$(cd "$(dirname "$0")" && pwd)"
 charts="$(mktemp -d)"
 trap 'rm -rf "$charts"' EXIT
-helm upgrade --install eg oci://docker.io/envoyproxy/gateway-helm --version v1.9.3 --namespace envoy-gateway-system --create-namespace --wait --timeout 300s
+helm upgrade --install eg oci://docker.io/envoyproxy/gateway-helm --version v1.10.0 --namespace envoy-gateway-system --create-namespace --wait --timeout 300s
 kubectl -n envoy-gateway-system rollout status deployment/envoy-gateway --timeout=300s
 kubectl create namespace starfleet --dry-run=client -o yaml | kubectl apply -f -
 cat > "$charts/req.cnf" <<'CNF'

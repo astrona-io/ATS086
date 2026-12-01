@@ -1,30 +1,31 @@
-# Issue A Gateway Certificate With cert-manager: Solution
+# Issue A Gateway Certificate With cert-manager — Solution
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+You solve this lab with one annotated Gateway; cert-manager does the rest. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
 
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-086-lab-030-02-01)"
-```
+## Step 1: look at the starting state
 
-## Step 1: Check the starting state
+Check the issuer and the waiting route:
 
 ```sh
 kubectl get clusterissuer starfleet-ca
-kubectl -n starfleet get certificate,secret
+kubectl -n starfleet-086-030-02-01 get httproute bridge
+kubectl -n starfleet-086-030-02-01 get certificate,secret
 ```
 
-The issuer is ready, and no Certificate exists.
+The ClusterIssuer must show `READY` as `True`. No Certificate exists yet.
 
-## Step 2: Write the Gateway and the route
+## Step 2: create the annotated Gateway (check `gateway-annotated`)
 
-The annotation names the ClusterIssuer. The listener needs a hostname and a Secret name, because cert-manager builds the Certificate from them. Save this as `bridge.yaml`:
+cert-manager's Gateway support watches Gateways. When a Gateway carries the annotation `cert-manager.io/cluster-issuer`, cert-manager reads each listener that has a host name, the TLS mode `Terminate` and a `certificateRefs` entry. It then creates a Certificate with the Secret's name for that host name.
+
+Save this as `gateway-bridge.yaml`:
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: bridge
-  namespace: starfleet
+  namespace: starfleet-086-030-02-01
   annotations:
     cert-manager.io/cluster-issuer: starfleet-ca
 spec:
@@ -42,49 +43,53 @@ spec:
     allowedRoutes:
       namespaces:
         from: Same
----
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: bridge
-  namespace: starfleet
-spec:
-  parentRefs:
-  - name: bridge
-  hostnames:
-  - bridge.example.test
-  rules:
-  - backendRefs:
-    - name: probe
-      port: 9898
 ```
 
 Apply it:
 
 ```sh
-kubectl apply -f bridge.yaml
+kubectl apply -f gateway-bridge.yaml
 ```
 
-## Step 3: Follow the chain
+## Step 3: watch the Certificate (check `certificate-ready`)
 
 ```sh
-kubectl -n starfleet get certificate,certificaterequest
-kubectl -n starfleet get secret bridge-tls
-kubectl -n starfleet describe gateway bridge
+kubectl -n starfleet-086-030-02-01 get certificate bridge-tls -o wide
+kubectl -n starfleet-086-030-02-01 wait --for=condition=Ready certificate/bridge-tls --timeout=120s
 ```
 
-The Certificate becomes ready, the Secret appears and the listener references resolve.
+The Certificate is owned by the Gateway. Its issuer is the ClusterIssuer `starfleet-ca`, and its DNS name is `bridge.example.test`.
 
-## Step 4: Test over HTTPS
+## Step 4: inspect the Secret (check `secret-is-tls`)
 
 ```sh
-ADDR=$(kubectl -n envoy-gateway-system get svc -l gateway.envoyproxy.io/owning-gateway-name=bridge,gateway.envoyproxy.io/owning-gateway-namespace=starfleet -o jsonpath='{.items[0].spec.clusterIP}')
-kubectl -n starfleet exec shuttle -- curl -skv -m 8 --resolve bridge.example.test:443:$ADDR -o /dev/null https://bridge.example.test/healthz 2>&1 | grep -i -E 'issuer|HTTP/'
+kubectl -n starfleet-086-030-02-01 get secret bridge-tls -o jsonpath='{.type}{"\n"}'
+kubectl -n starfleet-086-030-02-01 get secret bridge-tls -o jsonpath='{.metadata.annotations.cert-manager\.io/issuer-name}{"\n"}'
 ```
 
-The output shows the issuer `starfleet-ca` and a `200` status. Submit with `astrona submit -c sections/section-030/module-20/labs/lab-01`, then remove the environment with `astrona destroy ats-086-lab-030-02-01`.
+The first command prints `kubernetes.io/tls`, the second `starfleet-ca`.
+
+## Step 5: test HTTPS from the client (check `https-with-ca-issuer`)
+
+The listener had no Secret until cert-manager wrote it. Wait for the Gateway, then call it from `shuttle` with the CA from `starfleet-ca`:
+
+```sh
+kubectl -n starfleet-086-030-02-01 wait --for=condition=Programmed gateway/bridge --timeout=120s
+PROXY_IP=$(kubectl -n envoy-gateway-system get service -l gateway.envoyproxy.io/owning-gateway-name=bridge,gateway.envoyproxy.io/owning-gateway-namespace=starfleet-086-030-02-01 -o jsonpath='{.items[0].spec.clusterIP}')
+kubectl -n starfleet-086-030-02-01 exec shuttle -- curl -sS -o /dev/null -w '%{http_code}\n' --cacert /etc/starfleet-ca/ca.crt --resolve "bridge.example.test:443:$PROXY_IP" https://bridge.example.test/healthz
+```
+
+The command must print `200`.
+
+## Step 6: submit
+
+When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> If no Certificate appears, cert-manager may have started without Gateway API support, or the listener has no hostname. Read the events of the Gateway.
+> Use `cert-manager.io/cluster-issuer` for a ClusterIssuer. `cert-manager.io/issuer` looks for an Issuer in the Gateway's namespace, and none exists there.
+>
+> Do not create the Certificate yourself. The check needs the Certificate that cert-manager makes from the Gateway.
+>
+> cert-manager skips a listener without a host name or without `tls.mode: Terminate`, so no Certificate appears.

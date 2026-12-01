@@ -1,19 +1,18 @@
----
-draft: true
-exam_objectives:
-- Managing TLS Certificates for Gateway API
----
 # Several Hostnames And Certificates
 
-One Gateway can serve many sites. Each listener can have its own host name and its own certificate, and the proxy chooses the certificate from the name that the client sends in the TLS handshake. This part shows how to configure two names and what the rules of selection are.
+One Gateway can serve many sites. Each HTTPS listener can have its own host name and its own certificate, and the proxy must pick the right certificate before it sees any HTTP request. This page shows how the proxy picks the certificate and how to add a second site to the same port.
 
 ## SNI selects the certificate
 
-During the TLS handshake, the client sends the host name that it wants in a field called Server Name Indication (SNI). The proxy compares that name with the listeners on the port and uses the certificate of the matching listener. A client that sends no name, or a name that no listener matches, gets an error or the default certificate behaviour of the proxy.
+TLS starts with a handshake, before the client sends the HTTP request. In the first message of the handshake, the client sends the host name it wants in a field called Server Name Indication (SNI). The Envoy proxy compares that name with the host names of the listeners on the port. It then sends the certificate of the matching listener.
 
-## Two listeners on one port
+A client that sends no SNI name, or a name that no listener matches, gets no matching certificate. The handshake then fails. This is why a check with an IP address alone, without a host name, often fails while a real client works.
 
-Two HTTPS listeners can share port 443 if their host names differ. The Gateway below keeps the `http` listener and the `https` listener, and adds a second HTTPS listener. Save this as `gateway-bridge-two-hosts.yaml`:
+## Two HTTPS listeners on one port
+
+Two HTTPS listeners can share port 443 when their host names differ. The Gateway below keeps the `http` and `https` listeners and adds a listener named `https-scout` for `scout.example.test`. The playground already holds the Secret `scout-tls` with a certificate for that name.
+
+Save this as `gateway-bridge-two-hosts.yaml`:
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
@@ -57,32 +56,38 @@ spec:
         from: Same
 ```
 
-<!-- astrona:playground:renew -->
-
-The playground already holds the Secret `scout-tls` for `scout.example.test`. If a Secret is missing from the namespace of the Gateway, the listener reports `ResolvedRefs: False`. The `http` listener stays so that the redirect route keeps working.
+Apply it:
 
 ```sh
 kubectl apply -f gateway-bridge-two-hosts.yaml
+```
+
+Then check the result. The command prints one line per listener with the status of its `ResolvedRefs` condition, which tells you whether the listener found its Secret:
+
+```sh
 kubectl -n starfleet get gateway bridge -o jsonpath='{range .status.listeners[*]}{.name}{" "}{.conditions[?(@.type=="ResolvedRefs")].status}{"\n"}{end}'
 ```
 
-The command prints one line per listener with the status of its references.
+Each listener must show `True`. If a Secret is missing from the namespace of the Gateway, that listener shows `False` with the reason `InvalidCertificateRef`, and the other listeners keep working.
+
+![Diagram: the proxy picks the certificate by the SNI name the client sends](images/sni-certificate-selection.svg)
+
+The diagram shows two clients on the same port. Each one sends a different SNI name and receives a different certificate.
 
 ## Wildcard host names
 
-A listener host name may start with `*.` to cover every name one level below it, for example `*.example.test`. A listener with the exact name `bridge.example.test` takes priority for that name, and the wildcard covers the others. The certificate for a wildcard listener must also be valid for the wildcard name.
+A listener host name may start with `*.` to cover every name one level below it, for example `*.example.test`. When an exact listener such as `bridge.example.test` and a wildcard listener share a port, the exact name wins for `bridge.example.test`, and the wildcard covers the other names. The certificate of a wildcard listener must also be valid for those names, so it needs the wildcard name in its subject alternative names (SANs). The SANs are the list of names a certificate is valid for.
 
-## Several certificates on one listener
+## More than one certificate on a listener
 
-The field `certificateRefs` is a list. A listener may hold more than one Secret. Support for more than one reference is optional in the Gateway API, and an implementation may use only the first. Do not rely on it. Use one listener per host name.
+The field `certificateRefs` is a list, so one listener may reference more than one Secret. The Gateway API requires support for one reference only; more than one is implementation-specific. A common reason for two references is one RSA and one ECDSA certificate for the same name. Do not use a list of certificates to serve several host names. Use one listener per host name instead, which works on every implementation.
 
-## What you know now
-
-The proxy picks the certificate by SNI from listeners that share a port. Each listener has its own host name and Secret. Wildcards cover many names, and exact names win. One listener per host name is the portable design.
+You now know how the proxy picks a certificate by SNI and how to serve two sites on one port. The open question is how to prove which certificate a client really receives.
 
 ## Common pitfalls
 
 > [!WARNING]
-> - **Two listeners with the same host name on one port.** They conflict.
-> - **A wildcard listener with a certificate for one name.** Other names fail certificate validation.
-> - **Referencing a Secret from another namespace.** The reference is refused without a permission object.
+> - **Two listeners with the same port, protocol and host name.** The listeners conflict, and the Gateway reports the conflict in the listener conditions.
+> - **A wildcard listener with a certificate for a single name.** Clients that ask for other names reject the certificate.
+> - **Referencing a Secret in another namespace without permission.** The listener shows `ResolvedRefs: False` until a ReferenceGrant in the namespace of the Secret allows it.
+> - **Testing with an IP address instead of a host name.** The client sends no SNI name and gets no matching certificate.

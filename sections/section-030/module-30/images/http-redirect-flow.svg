@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">HTTP listener redirects, HTTPS listener forwards</title>
+  <desc id="desc">The shuttle pod sends a plain request to port 80. The http listener and the route bridge-redirect answer with status 301 and an https address. The shuttle pod then sends the request to port 443. The https listener terminates TLS and the route bridge sends the request to the probe Service.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .policy { fill: #fff7e0; stroke: #b7791f; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="box" x="30" y="115" width="130" height="60" rx="8"/>
+  <text class="strong" x="95" y="140" text-anchor="middle">Pod</text>
+  <text class="code" x="95" y="160" text-anchor="middle">shuttle</text>
+
+  <rect class="frame" x="230" y="25" width="390" height="250" rx="10"/>
+  <text class="label" x="246" y="48">Gateway <tspan class="code">bridge</tspan></text>
+
+  <rect class="ask" x="260" y="65" width="330" height="80" rx="8"/>
+  <text class="strong" x="275" y="88">Listener <tspan class="code">http</tspan> port 80</text>
+  <text x="275" y="110">Route <tspan class="code">bridge-redirect</tspan></text>
+  <text class="code" x="275" y="130">RequestRedirect scheme: https</text>
+
+  <rect class="ok" x="260" y="170" width="330" height="80" rx="8"/>
+  <text class="strong" x="275" y="193">Listener <tspan class="code">https</tspan> port 443</text>
+  <text x="275" y="215">Terminate TLS with <tspan class="code">bridge-tls</tspan></text>
+  <text x="275" y="235">Route <tspan class="code">bridge</tspan></text>
+
+  <rect class="box" x="690" y="180" width="140" height="60" rx="8"/>
+  <text class="strong" x="760" y="205" text-anchor="middle">Service</text>
+  <text class="code" x="760" y="225" text-anchor="middle">probe:9898</text>
+
+  <path class="line" d="M160 130 C200 120 220 105 258 100" marker-end="url(#arrow)"/>
+  <text class="label" x="168" y="100">1. http://</text>
+  <path class="line" d="M258 120 C220 135 200 140 162 145" marker-end="url(#arrow)"/>
+  <text class="label" x="172" y="160">2. 301</text>
+  <path class="okline" d="M160 165 C200 190 220 205 258 210" marker-end="url(#arrowok)"/>
+  <text class="label good" x="160" y="215">3. https://</text>
+  <path class="okline" d="M590 210 H688" marker-end="url(#arrowok)"/>
+  <text class="label good" x="639" y="200" text-anchor="middle">4. forward</text>
+</svg>

@@ -1,0 +1,131 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: edge-proxy
+  namespace: envoy-gateway-system
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyService:
+        type: ClusterIP
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: eg
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  parametersRef:
+    group: gateway.envoyproxy.io
+    kind: EnvoyProxy
+    name: edge-proxy
+    namespace: envoy-gateway-system
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: starfleet-086-030-04-03
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: probe
+  namespace: starfleet-086-030-04-03
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: probe
+  template:
+    metadata:
+      labels:
+        app: probe
+    spec:
+      containers:
+      - name: probe
+        image: ghcr.io/stefanprodan/podinfo:6.15.0
+        command: ["./podinfo", "--port=9898"]
+        ports:
+        - name: http
+          containerPort: 9898
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 9898
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: probe
+  namespace: starfleet-086-030-04-03
+spec:
+  selector:
+    app: probe
+  ports:
+  - name: http
+    port: 9898
+    targetPort: 9898
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: shuttle
+  namespace: starfleet-086-030-04-03
+  labels:
+    app: shuttle
+spec:
+  containers:
+  - name: client
+    image: curlimages/curl:8.22.0
+    command: ["sh", "-c", "while true; do sleep 30; done"]
+    volumeMounts:
+    - name: bridge-ca
+      mountPath: /etc/bridge-ca
+      readOnly: true
+    - name: shuttle-client
+      mountPath: /etc/shuttle-client
+      readOnly: true
+  volumes:
+  - name: bridge-ca
+    configMap:
+      name: bridge-ca
+  - name: shuttle-client
+    secret:
+      secretName: shuttle-client
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: bridge
+  namespace: starfleet-086-030-04-03
+spec:
+  gatewayClassName: eg
+  listeners:
+  - name: https
+    protocol: HTTPS
+    port: 443
+    hostname: bridge.example.test
+    tls:
+      mode: Terminate
+      certificateRefs:
+      - kind: Secret
+        name: bridge-tls
+    allowedRoutes:
+      namespaces:
+        from: Same
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: bridge
+  namespace: starfleet-086-030-04-03
+spec:
+  parentRefs:
+  - name: bridge
+  hostnames:
+  - bridge.example.test
+  rules:
+  - backendRefs:
+    - name: probe
+      port: 9898

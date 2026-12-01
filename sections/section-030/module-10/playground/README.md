@@ -3,7 +3,7 @@
 - **Slug:** ats-086-playground-030-01
 - **Type:** Astrona playground. A clean environment with no task and no grading. UNTESTED: static checks only.
 
-Envoy Gateway runs with GatewayClass `eg`. The Secret `bridge-tls` holds a self-signed certificate for `bridge.example.test`. The bootstrap needs `openssl` on the host.
+Envoy Gateway runs with GatewayClass `eg`. The EnvoyProxy `edge-proxy` makes the proxy Service type `ClusterIP`. The Secret `bridge-tls` holds a self-signed certificate for `bridge.example.test`. The bootstrap needs `openssl` on the host.
 
 ## Run it
 

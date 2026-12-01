@@ -1,22 +1,10 @@
----
-draft: true
-exam_objectives:
-- Managing TLS Certificates for Gateway API
----
 # Terminate TLS On A Gateway
 
-Solve this question on: `terminal`
+In namespace `starfleet-086-030-01-01`, publish the Service `probe` (port 9898) over HTTPS at `bridge.example.test`. The Secret `bridge-tls` holds the certificate and key for that name, and the GatewayClass `eg` belongs to Envoy Gateway.
 
-Envoy Gateway runs in the cluster with the GatewayClass `eg`. The namespace `starfleet` runs the Service `probe` on port 9898, the client pod `shuttle` and the Secret `bridge-tls`, which holds a certificate for `bridge.example.test`. Publish `probe` over HTTPS.
+1. Create a Gateway `bridge` with the class `eg` and one listener `https`: protocol HTTPS, port 443, host name `bridge.example.test`, TLS mode `Terminate` with the Secret `bridge-tls`, routes from the same namespace only.
+2. The Gateway and its listener must be programmed, with every certificate reference resolved.
+3. Create an HTTPRoute `bridge` that attaches to the Gateway, matches `bridge.example.test` and sends requests to `probe` on port 9898. The route must be accepted.
+4. The pod `shuttle` must get HTTP 200 from `https://bridge.example.test/healthz` through the proxy Service and trust the certificate with `/etc/bridge-ca/ca.crt`.
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-086-lab-030-01-01)"
-```
-
-1. Create a Gateway named `bridge` in `starfleet` with the class `eg`. It needs one listener named `https` on port 443 with the host name `bridge.example.test` that terminates TLS with the Secret `bridge-tls`. Only routes from the same namespace may attach.
-2. Create an HTTPRoute named `bridge` in `starfleet` that attaches to the Gateway, matches the host name `bridge.example.test` and sends requests to the Service `probe` on port 9898.
-3. When you finish, the Gateway must be programmed with no unresolved reference, the route must be accepted, and `shuttle` must receive HTTP 200 over HTTPS from `https://bridge.example.test/healthz` when the name is resolved to the address of the proxy Service.
-
-Do not change the Secret or the workloads.
+Do not change the Secret, the ConfigMap `bridge-ca` or the workloads.

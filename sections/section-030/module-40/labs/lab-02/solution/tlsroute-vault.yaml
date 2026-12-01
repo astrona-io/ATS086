@@ -1,0 +1,15 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: TLSRoute
+metadata:
+  name: vault
+  namespace: starfleet-086-030-04-02
+spec:
+  parentRefs:
+  - name: bridge
+    sectionName: tls
+  hostnames:
+  - vault.example.test
+  rules:
+  - backendRefs:
+    - name: probe
+      port: 9899

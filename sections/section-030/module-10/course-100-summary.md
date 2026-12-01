@@ -1,25 +1,21 @@
----
-draft: true
-exam_objectives:
-- Managing TLS Certificates for Gateway API
----
 # Summary
 
-A Gateway terminates TLS for the applications behind it. The listener holds the reference to the certificate, and routes attach to the listener.
+A Gateway is the place in the cluster that holds a certificate and ends the TLS session for HTTPS traffic. You described a listener, attached a route, sent a test request and read the status that the controller writes.
 
-## What you learned
+A GatewayClass names the controller. A Gateway lists listeners, and an HTTPRoute attaches to a listener through `parentRefs`. An HTTPS listener in `Terminate` mode presents the certificate from a Secret, decrypts the request and sends plain HTTP to the backend. In `Passthrough` mode, the proxy forwards the encrypted stream, and the backend holds the certificate.
 
-The Gateway API splits the entry point into a GatewayClass that names the controller, a Gateway that lists listeners and routes that point at Services. An HTTPS listener has a port, a hostname and a `tls` block. With `mode: Terminate`, the proxy ends the TLS session and forwards plain traffic. With `mode: Passthrough`, the proxy forwards the encrypted stream by server name and the backend holds the key.
+To test a listener, find the proxy Service by its labels in `envoy-gateway-system` and send a request from a pod with `curl --resolve`, so that the host name stays in the URL. When something fails, read the status in a fixed order: the Gateway, then the listener, then the route. The reason on each condition names the fault.
 
-The certificate lives in a Secret of type `kubernetes.io/tls` with the keys `tls.crt` and `tls.key`. The listener references it in `certificateRefs`. By default, the Secret must be in the namespace of the Gateway. A route attaches through `parentRefs`, and the route hostnames must intersect with the listener hostname.
+`allowedRoutes` decides which namespaces and route kinds may attach to a listener. Every route that attaches is served with the certificate of the listener, so keep the rule as narrow as the job allows.
 
-The controller reports the result in conditions. A listener with `ResolvedRefs` false has a bad certificate reference. A test from inside the cluster uses the address of the proxy Service and `--resolve` for the host name. A BackendTLSPolicy adds a second TLS session to the backend.
+Key facts to remember:
 
-- Terminate means the proxy holds the private key.
-- The Secret type and key names matter.
-- The status conditions name the fault.
-- Test with the real host name.
-
-The status conditions of a Gateway and each listener, such as `Accepted`, `Programmed` and `ResolvedRefs`, tell which field is wrong. The `allowedRoutes` field of a listener decides which namespaces and route kinds may attach, and the default allows only routes from the namespace of the Gateway.
+- The certificate Secret has type `kubernetes.io/tls` with the keys `tls.crt` and `tls.key`, and the certificate names the host in its SAN list.
+- A Secret in another namespace needs a ReferenceGrant in the namespace of the Secret.
+- `ResolvedRefs` `False` with `InvalidCertificateRef` means a missing or broken Secret. `RefNotPermitted` means a missing grant.
+- `NoMatchingListenerHostname` on a route means its host names do not overlap with the listener.
+- A route attaches only if the namespace is allowed and the host names overlap. `attachedRoutes` counts the routes that did.
+- In a cluster without a load balancer, a `ClusterIP` proxy Service lets the Gateway become `Programmed`.
+- BackendTLSPolicy adds a second TLS session from the proxy to the backend.
 
 <!-- astrona:playground:destroy -->

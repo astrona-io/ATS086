@@ -1,21 +1,20 @@
----
-draft: true
-exam_objectives:
-- Managing TLS Certificates for Gateway API
----
 # Summary
 
-A Gateway holds one or more listeners. Each listener has a port, a protocol and an optional host name. A plain HTTP listener on port 80 and an HTTPS listener on port 443 together let users who type `http://` arrive at the secure site.
+A Gateway often needs a plain HTTP listener next to its HTTPS listener. Each listener has a name, and an HTTPRoute attaches to one listener when its `parentRefs` entry sets `sectionName`. A route on the HTTP listener with the `RequestRedirect` filter answers each plain request with a redirect to HTTPS. The proxy answers the request itself, so the route needs no backend. A field that the redirect does not set keeps the value of the original request.
 
-An HTTPRoute attaches to a Gateway through `parentRefs`, and `sectionName` limits it to one listener. A route with a `RequestRedirect` filter answers by itself, with status 301 or 302, and needs no backend. The redirect route belongs to the HTTP listener only. Fields that the redirect leaves out keep the value of the request.
+The status code decides how long clients remember a redirect. `301` is permanent, and browsers and caches store it. `302` is temporary, so use it while you test. A route attaches to a listener only when their host names match. Otherwise its `Accepted` condition shows the reason `NoMatchingListenerHostname`.
 
-Several HTTPS listeners can share a port if their host names differ. During the TLS handshake the client sends the host name in the SNI field, and the proxy uses the certificate of the matching listener. Exact names win over wildcards, and one listener per host name is the portable design.
+One port can serve several host names. The client sends the name it wants in the SNI (Server Name Indication) field of the TLS handshake, and the proxy sends the certificate of the listener with that host name. An exact host name wins over a wildcard. Use one listener per host name, because support for more than one `certificateRefs` entry is implementation-specific.
 
-To check a Gateway, read the certificate that it serves for a given SNI name. Compare its alternative names and dates with the site, and read the listener conditions for reference problems.
+To see what a client receives, forward a local port to the proxy Service and read the certificate with `openssl s_client -servername`. `curl` reports the result of the certificate check in `ssl_verify_result`, where `0` means the certificate verified.
 
-- `sectionName` binds a route to one listener.
-- 301 is permanent and cached, 302 is temporary.
-- SNI selects the certificate.
-- `openssl s_client -servername` shows the served certificate.
+Key facts to remember:
+
+- `sectionName` binds a route to one listener by the listener name.
+- `RequestRedirect` with `scheme: https` and no `port` sends the client to port 443.
+- `301` is permanent and `302` is temporary; `302` is the default.
+- The SNI name picks the listener and its certificate.
+- Each listener reports `ResolvedRefs` for its certificate Secret.
+- `openssl s_client -servername <name>` shows the subject, issuer, dates and SANs of the served certificate.
 
 <!-- astrona:playground:destroy -->

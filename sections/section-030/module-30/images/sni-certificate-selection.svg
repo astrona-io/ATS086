@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">The SNI name picks the certificate</title>
+  <desc id="desc">Two clients connect to port 443 of the same proxy. One sends the SNI name bridge.example.test and receives the certificate from Secret bridge-tls. The other sends scout.example.test and receives the certificate from Secret scout-tls.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .policy { fill: #fff7e0; stroke: #b7791f; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="box" x="30" y="50" width="200" height="70" rx="8"/>
+  <text class="strong" x="130" y="76" text-anchor="middle">Client</text>
+  <text class="code" x="130" y="100" text-anchor="middle">SNI bridge.example.test</text>
+
+  <rect class="box" x="30" y="180" width="200" height="70" rx="8"/>
+  <text class="strong" x="130" y="206" text-anchor="middle">Client</text>
+  <text class="code" x="130" y="230" text-anchor="middle">SNI scout.example.test</text>
+
+  <rect class="frame" x="300" y="25" width="530" height="250" rx="10"/>
+  <text class="label" x="316" y="48">Envoy proxy, port 443</text>
+
+  <rect class="ok" x="330" y="60" width="230" height="70" rx="8"/>
+  <text class="strong" x="345" y="86">Listener <tspan class="code">https</tspan></text>
+  <text class="code" x="345" y="110">bridge.example.test</text>
+  <rect class="ok" x="330" y="175" width="230" height="70" rx="8"/>
+  <text class="strong" x="345" y="201">Listener <tspan class="code">https-scout</tspan></text>
+  <text class="code" x="345" y="225">scout.example.test</text>
+
+  <rect class="ask" x="620" y="65" width="180" height="60" rx="8"/>
+  <text class="strong" x="710" y="90" text-anchor="middle">Secret</text>
+  <text class="code" x="710" y="110" text-anchor="middle">bridge-tls</text>
+  <rect class="ask" x="620" y="180" width="180" height="60" rx="8"/>
+  <text class="strong" x="710" y="205" text-anchor="middle">Secret</text>
+  <text class="code" x="710" y="225" text-anchor="middle">scout-tls</text>
+
+  <path class="okline" d="M230 85 H328" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M230 215 H328" marker-end="url(#arrowok)"/>
+  <path class="line" d="M560 95 H618" marker-end="url(#arrow)"/>
+  <path class="line" d="M560 210 H618" marker-end="url(#arrow)"/>
+  <text class="label" x="589" y="150" text-anchor="middle">certificate</text>
+</svg>

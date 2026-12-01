@@ -1,24 +1,21 @@
----
-draft: true
-exam_objectives:
-- Managing TLS Certificates for Gateway API
----
 # Certificate Properties And Renewal Tuning
 
-The defaults of cert-manager are good for most sites, but an operator must know which fields exist and what each one does. This part covers the lifetime of a certificate, the renewal time, the key type and key rotation, and the annotations that set them from a Gateway.
+The defaults of cert-manager suit most sites. Still, an operator must know which fields exist and what each one does. In this part you learn the lifetime and the renewal time of a certificate, the key type and key rotation, and the Gateway annotations that set the same values.
 
 ## The Certificate fields
 
-A Certificate object says what cert-manager must keep valid. Its main fields are these.
+A Certificate says what cert-manager must keep valid. These are its main fields:
 
-- `secretName` is the Secret where the certificate and key are stored.
+- `secretName` is the Secret that stores the certificate and the key.
 - `dnsNames` lists the names in the certificate.
 - `issuerRef` names the issuer.
-- `duration` is the requested lifetime. The default is 90 days.
-- `renewBefore` is how long before expiry cert-manager starts to renew. The default is one third of the duration.
+- `duration` is the lifetime you ask for. The default is 90 days.
+- `renewBefore` is how long before the expiry date cert-manager starts to renew. By default, it renews when one third of the lifetime is left.
 - `privateKey` sets the `algorithm` (`RSA`, `ECDSA` or `Ed25519`), the `size` and the `rotationPolicy`.
 
-Save this Certificate as `certificate-bridge.yaml`. It assumes an issuer named `bridge-ca` in the namespace.
+This Certificate sets all of them. It uses the ClusterIssuer `starfleet-ca` from the playground.
+
+Save this as `certificate-bridge.yaml`:
 
 ```yaml
 apiVersion: cert-manager.io/v1
@@ -37,52 +34,68 @@ spec:
     size: 256
     rotationPolicy: Always
   issuerRef:
-    name: bridge-ca
-    kind: Issuer
+    name: starfleet-ca
+    kind: ClusterIssuer
+    group: cert-manager.io
 ```
 
-The duration `2160h` is 90 days and `360h` is 15 days, so cert-manager renews when 15 days remain.
+The duration `2160h` is 90 days, and `360h` is 15 days. So cert-manager renews when 15 days are left.
 
-<!-- astrona:playground:renew -->
-
-Apply it and check what cert-manager decided.
+Apply it:
 
 ```sh
 kubectl apply -f certificate-bridge.yaml
+```
+
+Then check what cert-manager decided:
+
+```sh
 kubectl -n starfleet get certificate bridge -o jsonpath='{.status.notAfter}{" "}{.status.renewalTime}{"\n"}'
 ```
 
-The two fields `notAfter` and `renewalTime` show the expiry and the time at which cert-manager plans to renew. If the issuer does not exist, the Certificate stays not ready, and `kubectl describe certificate bridge` shows why.
+The first value is the expiry date, `notAfter`. The second value is `renewalTime`, the time when cert-manager plans to renew. If the issuer does not exist, the Certificate stays not ready, and `kubectl -n starfleet describe certificate bridge` shows why.
+
+If a Certificate created by the Gateway annotation already writes to `bridge-tls`, delete that Gateway first. Two Certificates must never write to the same Secret.
 
 ## Key rotation
 
-The `rotationPolicy` decides what happens to the private key at renewal. With `Never`, the default, cert-manager reuses the same key and gets a new certificate for it. With `Always`, it generates a new key at every renewal. `Always` limits the damage of a stolen key, but any system that pins the key must be updated.
+The `rotationPolicy` decides what happens to the private key at renewal. With `Always`, cert-manager creates a new key at every renewal. Since cert-manager v1.18, `Always` is the default. With `Never`, cert-manager keeps the same key and only gets a new certificate for it.
+
+A new key at each renewal limits the damage of a stolen key. A system that pins the key, which means it accepts only one known key, breaks after each renewal. For such a system, set `Never` and plan key changes by hand.
 
 ## Limits of the issuer
 
-A short `duration` is allowed only if the issuer accepts it. A private CA issuer accepts the value. Let's Encrypt issues 90-day certificates and ignores a different request. A very short `duration` with a `renewBefore` larger than it makes cert-manager renew in a loop, so keep `renewBefore` well below `duration`.
+You can ask for any lifetime, but the issuer decides what it signs. A private CA issuer signs the lifetime you ask for. A public ACME issuer such as Let's Encrypt sets the lifetime itself and ignores your request. Keep `renewBefore` well below `duration`. If `renewBefore` is close to the lifetime, cert-manager renews over and over again.
 
 ## Setting the values from the Gateway
 
-When cert-manager creates the Certificate from a Gateway annotation, the same fields can be set with annotations on the Gateway: `cert-manager.io/duration`, `cert-manager.io/renew-before`, `cert-manager.io/private-key-algorithm`, `cert-manager.io/private-key-size` and `cert-manager.io/private-key-rotation-policy`. This keeps the settings next to the listener that uses the certificate.
+When cert-manager creates the Certificate from a Gateway annotation, you set the same fields with more annotations on the Gateway:
+
+- `cert-manager.io/duration` sets `duration`.
+- `cert-manager.io/renew-before` sets `renewBefore`.
+- `cert-manager.io/private-key-algorithm` sets the key type.
+- `cert-manager.io/private-key-size` sets the key size.
+- `cert-manager.io/private-key-rotation-policy` sets `rotationPolicy`.
+- `cert-manager.io/revision-history-limit` sets how many old CertificateRequests cert-manager keeps. Since cert-manager v1.18, the default is one.
+
+The annotations keep the settings next to the listener that uses the certificate.
 
 ## Forcing a renewal
 
-To test a renewal without waiting, ask cert-manager to issue again. The command needs the `cmctl` tool, which is installed separately.
+To test a renewal without waiting, ask cert-manager to issue the certificate again. The command needs the `cmctl` tool, which you install separately.
 
 ```sh
 cmctl renew bridge -n starfleet
 ```
 
-The Secret then holds a new certificate. Envoy Gateway reads the new Secret and serves it without restarting the proxy.
+The Secret then holds a new certificate. Envoy Gateway reads the new Secret and serves it without a restart of the proxy. Print `notBefore` from the Certificate status to see the new start date.
 
-## What you know now
-
-Duration and renewal time control the lifetime. The key algorithm, size and rotation policy control the private key. The Gateway annotations set the same fields. Always check `notAfter` and `renewalTime` to confirm what cert-manager will do.
+The lifetime and the renewal time control when a certificate is replaced. The key algorithm, the size and the rotation policy control the private key. Gateway annotations set the same fields when cert-manager creates the Certificate for you. Always read `notAfter` and `renewalTime` to confirm what cert-manager will do.
 
 ## Common pitfalls
 
 > [!WARNING]
-> - **Setting `renewBefore` close to `duration`.** The certificate renews almost constantly.
-> - **Using `rotationPolicy: Always` with a pinned key.** The clients that pin the old key fail after the next renewal.
-> - **Expecting a short `duration` from a public issuer.** It ignores the request.
+> - **Setting `renewBefore` close to `duration`.** The certificate renews almost all the time.
+> - **Keeping the default `rotationPolicy: Always` for a client that pins the key.** That client fails after the next renewal.
+> - **Expecting a public issuer to honour a custom `duration`.** It sets the lifetime itself.
+> - **Pointing two Certificates at the same Secret.** They overwrite each other's certificate.

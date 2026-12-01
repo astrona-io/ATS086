@@ -1,29 +1,39 @@
----
-draft: true
-exam_objectives:
-- Managing TLS Certificates for Gateway API
----
 # Gateway And Listener Status Conditions
 
-A Gateway object tells you what went wrong, if you know where to read. The Gateway API controller writes a list of conditions on the Gateway, on each listener and on each route. This part explains each condition, its reasons, and how to use them to find a TLS fault in minutes.
+A Gateway tells you what went wrong, if you know where to look. The controller writes a list of conditions on the Gateway, on each listener and on each route. In this part you learn what each condition means, which reasons belong to it, and how to use them to find a TLS fault fast.
 
 ## Three levels of status
 
-The Gateway has conditions of its own, in `status.conditions`. Each listener has conditions in `status.listeners[]`. Each route has conditions per parent Gateway in `status.parents[]`. A fault shows at the level where it happens, so a bad certificate shows on the listener and a bad backend shows on the route.
+Status lives in three places. Each place reports the faults that belong to it.
+
+- The Gateway has its own conditions in `status.conditions`.
+- Each listener has conditions in `status.listeners[]`.
+- Each route has conditions for each parent Gateway in `status.parents[]`.
+
+A fault shows at the level where it happens. A bad certificate shows on the listener. A bad backend shows on the route.
+
+![Diagram: The three levels of Gateway API status](images/status-levels.svg)
+
+The drawing shows the Gateway, listener and route status blocks, and the main condition that each level adds.
 
 ## The conditions
 
-- `Accepted` says that the controller understood the object and the configuration is valid.
-- `Programmed` says that the configuration was applied to the proxy and is ready to serve.
-- `ResolvedRefs` says that every reference of the listener, such as a certificate Secret, was found and is allowed.
-- `Conflicted` says that two listeners clash, for example on the same port, protocol and host name.
-- `Ready` is an extra condition that some controllers add.
+The same few condition types appear at every level:
 
-Each condition has `status` (`True`, `False` or `Unknown`), a `reason` in one word and a `message` that explains it.
+- `Accepted` means that the controller understood the object and the configuration is valid.
+- `Programmed` means that the controller applied the configuration to the proxy and the proxy is ready to serve.
+- `ResolvedRefs` means that every reference was found and is allowed. On a listener, this covers the certificate Secret.
+- `Conflicted` means that two listeners clash, for example on the same port, protocol and host name.
 
-## Reading them
+Some controllers add more conditions, such as `Ready`.
 
-Save this Gateway as `gateway-bridge.yaml`. It uses a Secret that does not exist, on purpose.
+Each condition has three parts. The `status` is `True`, `False` or `Unknown`. The `reason` is one word, such as `InvalidCertificateRef`. The `message` is a sentence that explains the problem.
+
+## A broken listener on purpose
+
+The best way to learn the conditions is to break something and read the result. This Gateway points at a Secret that does not exist.
+
+Save this as `gateway-bridge.yaml`:
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
@@ -48,15 +58,13 @@ spec:
         from: Same
 ```
 
-<!-- astrona:playground:renew -->
-
 Apply it:
 
 ```sh
 kubectl apply -f gateway-bridge.yaml
 ```
 
-Then read the listener conditions.
+Then print the listener conditions, one per line:
 
 ```sh
 kubectl -n starfleet get gateway bridge -o jsonpath='{range .status.listeners[0].conditions[*]}{.type}={.status} {.reason}{"\n"}{end}'
@@ -64,7 +72,11 @@ kubectl -n starfleet get gateway bridge -o jsonpath='{range .status.listeners[0]
 
 The listener shows `ResolvedRefs=False` with the reason `InvalidCertificateRef`, because the Secret `missing-tls` does not exist. The Gateway can show `Programmed=False` at the same time, because a listener without a certificate cannot serve.
 
+To repair it, change `missing-tls` back to `bridge-tls` in the file and apply it again. Read the conditions again after a few seconds. `ResolvedRefs` turns `True`.
+
 ## Common reasons
+
+You will meet the same reasons again and again. This table lists the ones that matter for TLS:
 
 | Reason | Where | Meaning |
 | --- | --- | --- |
@@ -72,29 +84,31 @@ The listener shows `ResolvedRefs=False` with the reason `InvalidCertificateRef`,
 | `RefNotPermitted` | listener `ResolvedRefs` | The Secret is in another namespace and no ReferenceGrant allows it |
 | `HostnameConflict` | listener `Conflicted` | Two listeners claim the same host name and port |
 | `UnsupportedProtocol` | listener `Accepted` | The controller does not support the protocol |
-| `NoMatchingListenerHostname` | route `Accepted` | The route host names do not overlap with any listener host name |
+| `NoMatchingListenerHostname` | route `Accepted` | The host names of the route do not overlap with any listener host name |
 
-A reason is a short word to search for, and the message beside it holds the detail.
+The reason is a short word to search for. The message next to it holds the detail, such as the name of the missing object.
 
 ## Attached routes and supported kinds
 
-Each listener status has `attachedRoutes`, the number of routes that attached to it, and `supportedKinds`, the route kinds that the listener accepts. An HTTPS listener supports `HTTPRoute`. A value of `0` in `attachedRoutes` after you created a route means the route did not attach, and the route's own conditions say why.
+Listener status holds two more fields that help with routes. `attachedRoutes` counts the routes that attached to the listener. `supportedKinds` lists the route kinds that the listener accepts. An HTTPS listener supports `HTTPRoute`.
+
+Print the count:
 
 ```sh
 kubectl -n starfleet get gateway bridge -o jsonpath='{.status.listeners[0].attachedRoutes}{"\n"}'
 ```
 
-## A fixed workflow
+If the count is `0` after you created a route, the route did not attach. The conditions on the route say why.
 
-Read the Gateway `Accepted` and `Programmed` conditions first. If one is false, read the listener conditions. Then read the route `Accepted` and `ResolvedRefs`. Only then look at the proxy log. The status almost always names the fault already.
+## A fixed order for reading status
 
-## What you know now
+A fixed order saves time. Read the Gateway conditions `Accepted` and `Programmed` first. If one of them is `False`, read the listener conditions. Then read the route conditions `Accepted` and `ResolvedRefs`. Open the proxy log only after that. The status almost always names the fault already.
 
-Status has three levels: Gateway, listener and route. `Accepted` checks the object, `ResolvedRefs` checks references such as certificates, and `Programmed` checks that the proxy is ready. Reasons like `InvalidCertificateRef` and `RefNotPermitted` name the common TLS faults.
+Status has three levels: Gateway, listener and route. `Accepted` checks the object, `ResolvedRefs` checks references such as certificates, and `Programmed` checks that the proxy is ready. Reasons such as `InvalidCertificateRef` and `RefNotPermitted` name the common TLS faults. The last piece of the picture is who may attach routes to a listener at all.
 
 ## Common pitfalls
 
 > [!WARNING]
-> - **Reading only the Gateway conditions.** A listener fault can leave the Gateway as `Accepted` and still serve nothing on that listener.
-> - **Fixing the Secret and not waiting.** The controller updates the status after it reconciles, so read it again.
-> - **Ignoring `message`.** The reason is short, and the message names the object that is wrong.
+> - **Reading only the Gateway conditions.** A listener can fail while the Gateway still shows `Accepted`.
+> - **Reading the status right after a fix.** The controller updates status after it reconciles, so wait a few seconds and read it again.
+> - **Ignoring the `message`.** The reason is short, and the message names the object that is wrong.
