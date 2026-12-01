@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330" role="img" aria-labelledby="title desc">
+  <title id="title">TLS termination on the bridge Gateway</title>
+  <desc id="desc">The shuttle pod sends HTTPS for bridge.example.test to the Envoy proxy Service on port 443 in envoy-gateway-system. The https listener of the Gateway bridge ends TLS with the certificate from the Secret bridge-tls. The HTTPRoute bridge matches the host and sends plain HTTP to the probe Service on port 9898.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="frame" x="16" y="30" width="180" height="270" rx="10"/>
+  <text class="label" x="36" y="54">Namespace <tspan class="code">starfleet</tspan></text>
+  <rect class="box" x="30" y="130" width="150" height="64" rx="8"/>
+  <text x="105" y="156" text-anchor="middle"><tspan class="code">shuttle</tspan> pod</text>
+  <text class="code" x="105" y="178" text-anchor="middle">curl --resolve</text>
+
+  <rect class="frame" x="240" y="30" width="390" height="270" rx="10"/>
+  <text class="label" x="256" y="54">Envoy proxy for Gateway <tspan class="code">bridge</tspan></text>
+  <rect class="box" x="260" y="70" width="350" height="44" rx="8"/>
+  <text x="435" y="97" text-anchor="middle">proxy Service in <tspan class="code">envoy-gateway-system</tspan></text>
+  <rect class="ok" x="260" y="130" width="170" height="64" rx="8"/>
+  <text x="345" y="156" text-anchor="middle">listener <tspan class="code">https</tspan></text>
+  <text class="code" x="345" y="178" text-anchor="middle">mode: Terminate</text>
+  <rect class="ask" x="450" y="130" width="160" height="64" rx="8"/>
+  <text x="530" y="156" text-anchor="middle">Secret</text>
+  <text class="code" x="530" y="178" text-anchor="middle">bridge-tls</text>
+  <path class="line" d="M448 162 H432" marker-end="url(#arrow)"/>
+  <rect class="box" x="260" y="216" width="350" height="64" rx="8"/>
+  <text x="435" y="242" text-anchor="middle">HTTPRoute <tspan class="code">bridge</tspan></text>
+  <text class="code" x="435" y="264" text-anchor="middle">hostnames: bridge.example.test</text>
+  <path class="line" d="M345 196 V214" marker-end="url(#arrow)"/>
+
+  <rect class="frame" x="660" y="30" width="220" height="270" rx="10"/>
+  <text class="label" x="676" y="54">Namespace <tspan class="code">starfleet</tspan></text>
+  <rect class="box" x="690" y="216" width="170" height="64" rx="8"/>
+  <text x="775" y="242" text-anchor="middle"><tspan class="code">probe</tspan> Service</text>
+  <text class="code" x="775" y="264" text-anchor="middle">port 9898</text>
+
+  <path class="okline" d="M180 162 H258" marker-end="url(#arrowok)"/>
+  <text class="label good" x="218" y="124" text-anchor="middle">HTTPS</text>
+  <text class="label good" x="218" y="142" text-anchor="middle">:443</text>
+  <path class="line" d="M612 248 H688" marker-end="url(#arrow)"/>
+  <text class="label" x="650" y="236" text-anchor="middle">plain HTTP</text>
+  <text class="label" x="435" y="318" text-anchor="middle">TLS ends at the listener. The hop to the backend is not encrypted.</text>
+</svg>

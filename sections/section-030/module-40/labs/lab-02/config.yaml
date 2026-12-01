@@ -1,0 +1,57 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-lab-030-04-02
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - docker.io/envoyproxy/gateway:v1.10.0
+    - docker.io/envoyproxy/envoy:distroless-v1.40.2
+    - curlimages/curl:8.22.0
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    nodes:
+      workers: 1
+bootstrap:
+  init:
+  - name: seed-lab
+    description: Install Envoy Gateway v1.10.0 with a ClusterIP proxy, then seed probe with an HTTPS port for vault.example.test, the HTTP Gateway bridge and shuttle.
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: tls-listener
+    description: Gateway bridge has a TLS listener tls on port 443 for vault.example.test in Passthrough mode without certificates, and keeps the listener http
+    type: file
+    source: validation/validate-tls-listener.sh
+    points: 1
+  - name: tlsroute-accepted
+    description: TLSRoute vault attaches to the listener tls for vault.example.test, sends traffic to probe on port 9899 and is Accepted with resolved references
+    type: file
+    source: validation/validate-tlsroute-accepted.sh
+    points: 1
+  - name: passthrough-works
+    description: shuttle gets HTTP 200 from https://vault.example.test/healthz and the certificate it trusts is probe's own
+    type: file
+    source: validation/validate-passthrough-works.sh
+    points: 1

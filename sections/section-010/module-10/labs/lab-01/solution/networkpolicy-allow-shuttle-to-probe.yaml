@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-shuttle-to-probe
+  namespace: starfleet-086-010-01-01
+spec:
+  podSelector:
+    matchLabels:
+      app: probe
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: shuttle
+    ports:
+    - protocol: TCP
+      port: 9898

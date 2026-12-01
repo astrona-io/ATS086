@@ -1,0 +1,215 @@
+# Knowledge check for module-20 of section-020. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats086-020-02
+course_id: ATS086
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-020
+  title: Strict Ingress And IPsec
+placement:
+  position: after
+  reading: sections/section-020/module-20/course-100-summary.md
+questions:
+- id: ats086-020-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Name the Helm value for strict ingress mode
+  source_readings:
+  - sections/section-020/module-20/course-010-coverage-and-strict-ingress.md
+  prompt: Which Helm value makes Cilium drop pod traffic that arrives at a node without passing through the WireGuard tunnel?
+  options:
+  - id: a
+    text: '`encryption.strictMode.ingress.enabled=true`'
+    explanation: Correct. The chart writes `enable-encryption-strict-mode-ingress` to `cilium-config`.
+  - id: b
+    text: '`encryption.strictMode.egress.enabled=true`'
+    explanation: Strict egress mode works on traffic that leaves a node.
+  - id: c
+    text: '`encryption.nodeEncryption=true`'
+    explanation: Node encryption adds node addresses to the tunnel. It does not drop plain traffic, and it is deprecated upstream.
+  - id: d
+    text: '`wireguard.strictIngress=true`'
+    explanation: No such value exists.
+  correct_option: a
+  explanation: '`encryption.strictMode.ingress.enabled=true` turns on strict ingress mode. It needs WireGuard.'
+- id: ats086-020-q08
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain why node encryption is not used
+  source_readings:
+  - sections/section-020/module-20/course-010-coverage-and-strict-ingress.md
+  prompt: A colleague wants to add `encryption.nodeEncryption=true` to a WireGuard cluster that runs Cilium 1.21. What is the status of this option upstream?
+  options:
+  - id: a
+    text: It became the default in Cilium 1.21.
+    explanation: Its default is `false`, and it is deprecated.
+  - id: b
+    text: It is deprecated, and its removal is targeted for Cilium v1.22.
+    explanation: Correct. Upstream Cilium deprecated WireGuard node encryption.
+  - id: c
+    text: It replaces strict ingress mode.
+    explanation: The two options do different things, and node encryption is deprecated.
+  - id: d
+    text: It is required for pod encryption in tunnel mode.
+    explanation: Pod encryption works without it.
+  correct_option: b
+  explanation: Upstream Cilium deprecated WireGuard node encryption and targets its removal for v1.22.
+- id: ats086-020-q09
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Create the IPsec key Secret
+  source_readings:
+  - sections/section-020/module-20/course-020-ipsec-keys-and-rotation.md
+  prompt: Where must the Secret `cilium-ipsec-keys` be created?
+  options:
+  - id: a
+    text: In the same namespace as Cilium, usually `kube-system`.
+    explanation: Correct. The agents mount the Secret, so it must be in their namespace.
+  - id: b
+    text: In the `default` namespace.
+    explanation: The agents cannot mount a Secret from another namespace.
+  - id: c
+    text: In every application namespace.
+    explanation: One Secret in the Cilium namespace is enough.
+  - id: d
+    text: In `kube-public`.
+    explanation: The agents do not read that namespace.
+  correct_option: a
+  explanation: The agents mount the Secret, so it must be in their namespace.
+- id: ats086-020-q10
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Rotate an IPsec key
+  source_readings:
+  - sections/section-020/module-20/course-020-ipsec-keys-and-rotation.md
+  prompt: The current key ID is 15. What does the rotation procedure do next?
+  options:
+  - id: a
+    text: It wraps the key ID to 1, writes new random key material and replaces the key line in the Secret.
+    explanation: Correct. Key IDs run from 1 to 15 and wrap around.
+  - id: b
+    text: It fails, because key IDs cannot be reused.
+    explanation: IDs are reused after the wrap.
+  - id: c
+    text: It uses key ID 16.
+    explanation: The range ends at 15.
+  - id: d
+    text: It deletes the Secret and restarts the nodes.
+    explanation: The Secret is updated in place, and the agents pick up the new key without a restart.
+  correct_option: a
+  explanation: Key IDs run from 1 to 15 and wrap around.
+- id: ats086-020-q20
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Check that every agent loaded strict ingress mode
+  source_readings:
+  - sections/section-020/module-20/course-010-coverage-and-strict-ingress.md
+  prompt: After a Helm upgrade, `cilium-config` has `enable-encryption-strict-mode-ingress` set to `true`, but `cilium-dbg config -r -o json` on one agent shows `EnableEncryptionStrictModeIngress` as `false`. What is the most likely cause?
+  options:
+  - id: a
+    text: The WireGuard port is blocked.
+    explanation: A blocked port breaks the tunnel. It does not change the loaded configuration.
+  - id: b
+    text: The node is a control-plane node, so it opts out.
+    explanation: Strict ingress mode has no control-plane opt-out.
+  - id: c
+    text: The cluster uses tunnel mode, which strict ingress mode does not support.
+    explanation: Strict ingress mode works in tunnel mode and in native routing mode.
+  - id: d
+    text: The agent has not restarted since the upgrade.
+    explanation: Correct. The agent keeps the configuration it loaded at start.
+  correct_option: d
+  explanation: The agents read `cilium-config` at start, so restart them after the upgrade.
+- id: ats086-020-q21
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Write the IPsec key line
+  source_readings:
+  - sections/section-020/module-20/course-020-ipsec-keys-and-rotation.md
+  prompt: Which value of the key `keys` in the Secret `cilium-ipsec-keys` is valid for Cilium IPsec with AES-GCM?
+  options:
+  - id: a
+    text: '`3+ rfc4106(gcm(aes)) <40 hexadecimal characters> 128`'
+    explanation: Correct. Key ID with a plus sign, algorithm, key and size.
+  - id: b
+    text: '`rfc4106(gcm(aes)) 3 <40 hexadecimal characters>`'
+    explanation: The key ID comes first, and the size is missing.
+  - id: c
+    text: '`3+ wireguard <40 hexadecimal characters> 128`'
+    explanation: WireGuard is not an IPsec algorithm.
+  - id: d
+    text: '`3+ rfc4106(gcm(aes)) <base64 text> 256`'
+    explanation: The key is written in hexadecimal, and the size for this format is 128.
+  correct_option: a
+  explanation: The line holds the key ID with a plus sign, the algorithm `rfc4106(gcm(aes))`, 20 bytes of key and salt in hexadecimal, and the size 128.
+- id: ats086-020-q22
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Verify that the agents installed an IPsec key
+  source_readings:
+  - sections/section-020/module-20/course-020-ipsec-keys-and-rotation.md
+  prompt: You rotated the IPsec key from key ID 3 to key ID 4. Which output of `ip xfrm state` on a node shows that the agent installed the new key?
+  options:
+  - id: a
+    text: States with `spi 0x00000004`, for a while next to states with `spi 0x00000003`.
+    explanation: Correct. Cilium uses the key ID as the SPI and keeps the old key for a short time.
+  - id: b
+    text: No states at all.
+    explanation: Then the node has no IPsec key in use.
+  - id: c
+    text: Only states with `spi 0x00000003`.
+    explanation: The agent has not loaded the new key yet.
+  - id: d
+    text: A state with `proto udp port 51871`.
+    explanation: That port belongs to WireGuard, not IPsec.
+  correct_option: a
+  explanation: The SPI (Security Parameter Index) of each state is the key ID. During rotation, the old and the new SPI live side by side until `encryption.ipsec.keyRotationDuration` has passed.
+- id: ats086-020-q23
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain the IPsec key watcher
+  source_readings:
+  - sections/section-020/module-20/course-020-ipsec-keys-and-rotation.md
+  prompt: With the chart defaults, what must you do after you replace the key line in `cilium-ipsec-keys` with the next key ID?
+  options:
+  - id: a
+    text: Restart the DaemonSet `cilium`.
+    explanation: 'Not needed: the key watcher picks up the change.'
+  - id: b
+    text: Reboot every node.
+    explanation: Not needed.
+  - id: c
+    text: 'Nothing more: the agents watch the Secret and install the new key on their own.'
+    explanation: Correct. `encryption.ipsec.keyWatcher` defaults to `true`.
+  - id: d
+    text: Delete the old IPsec states by hand.
+    explanation: The agents remove the old key after `encryption.ipsec.keyRotationDuration`.
+  correct_option: c
+  explanation: The Helm value `encryption.ipsec.keyWatcher` is `true` by default, so the agents install the new key without a restart.
+- id: ats086-020-q24
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain why Service traffic is encrypted
+  source_readings:
+  - sections/section-020/module-20/course-040-encryption-and-the-service-path.md
+  prompt: Pod `shuttle` calls the Service `probe`, and the backend pod runs on another node. Why does pod encryption cover this request?
+  options:
+  - id: a
+    text: Cilium translates the Service address into the backend pod address on the client node, so the packet that leaves the node goes from one pod to another pod.
+    explanation: Correct. The tunnel sees pod-to-pod traffic.
+  - id: b
+    text: Services always use TLS.
+    explanation: A Service does not add TLS.
+  - id: c
+    text: The kube-apiserver encrypts Service traffic.
+    explanation: The API server is not in the data path.
+  - id: d
+    text: 'It does not: Service traffic is never encrypted.'
+    explanation: Service traffic to a pod on another node is encrypted.
+  correct_option: a
+  explanation: The Service address is translated before the packet leaves the node, so the packet is pod-to-pod traffic and uses the tunnel.

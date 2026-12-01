@@ -1,0 +1,164 @@
+# Publishes a locked, versioned copy of the course as an OCI artifact when a
+# GitHub release is published.
+#
+#   release tag v1.2.0  ->  ghcr.io/<owner>/courses/<repo>:1.2.0
+#
+# The artifact has one layer: the repository at the release tag as a gzipped
+# tarball with a single top-level folder (<REPO>-<version>/), the same shape
+# as a GitHub tarball, so a reader of GitHub tarballs reads it unchanged.
+# The tarball is built with `git archive` and `gzip -n`, so the same tag
+# always gives the same bytes.
+#
+# A version is published once: when the tag already exists in the registry
+# the workflow fails instead of overwriting it. To change content, cut a new
+# release. The tag's commit must be on the default branch, and the course
+# checks must pass before anything is pushed. Labs are not re-run here; they
+# are tested on every pull request (labs.yml).
+#
+# Consumers (content-sync) pick up new versions by listing the registry tags
+# or from the release event, and read only the version they are told to.
+name: release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write   # attach the tarball to the release
+  packages: write   # push to ghcr.io
+
+concurrency:
+  group: release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+env:
+  ORAS_VERSION: "1.4.0"
+  ORAS_SHA256: "d8e1dce2fd8ce996f1d901845b688eb0cf505a6082897606f053825bb47935d1"
+  ARTIFACT_TYPE: application/vnd.astrona.course.v1
+  LAYER_TYPE: application/vnd.astrona.course.content.v1.tar+gzip
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
+
+      - name: Install course validation dependencies
+        run: python3 -m pip install -r scripts/ci/requirements.txt
+
+      - id: meta
+        name: Read the version and check the tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          if ! [[ "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?)$ ]]; then
+            echo "::error::release tag '$TAG' must look like v1.2.3 or v1.2.3-rc.1"
+            exit 1
+          fi
+          version="${BASH_REMATCH[1]}"
+          sha=$(git rev-parse "$TAG^{commit}")
+          if ! git merge-base --is-ancestor "$sha" "origin/$DEFAULT_BRANCH"; then
+            echo "::error::$TAG ($sha) is not on $DEFAULT_BRANCH; release only merged content"
+            exit 1
+          fi
+          training_id=$(python3 -c 'import yaml; print(yaml.safe_load(open("astrona.yaml"))["training"]["id"])')
+          image="ghcr.io/${OWNER,,}/courses/${REPO,,}"
+          {
+            echo "version=$version"
+            echo "sha=$sha"
+            echo "created=$(git show -s --format=%cI "$sha")"
+            echo "training_id=$training_id"
+            echo "image=$image"
+            echo "file=${REPO}-${version}.tar.gz"
+          } | tee -a "$GITHUB_OUTPUT"
+
+      - name: Check the course
+        run: |
+          python3 scripts/ci/test-course-structure.py
+          python3 scripts/ci/check-course-structure.py
+          python3 scripts/ci/test-assessments.py
+          python3 scripts/ci/check-assessments.py
+          python3 scripts/ci/check-authors.py
+
+      - name: Install oras
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -fsSLo "$RUNNER_TEMP/oras.tar.gz" "https://github.com/oras-project/oras/releases/download/v${ORAS_VERSION}/oras_${ORAS_VERSION}_linux_amd64.tar.gz"
+          echo "${ORAS_SHA256}  $RUNNER_TEMP/oras.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/oras.tar.gz" -C "$HOME/bin" oras
+          echo "$HOME/bin" >>"$GITHUB_PATH"
+
+      - name: Log in to ghcr.io
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: oras login ghcr.io --username "$ACTOR" --password-stdin <<<"$TOKEN"
+
+      - name: Refuse to overwrite a published version
+        env:
+          REF: ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}
+        run: |
+          # ghcr.io answers "not found" or "denied" for a package that does not
+          # exist yet, so only a successful fetch counts as "already published".
+          if out=$(oras manifest fetch --descriptor "$REF" 2>&1); then
+            echo "::error::$REF already exists ($out); a version is published once, cut a new release"
+            exit 1
+          fi
+          echo "$REF is not published yet: $out"
+
+      - name: Build the course tarball
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.event.repository.name }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          FILE: ${{ steps.meta.outputs.file }}
+        run: |
+          git archive --format=tar --prefix="${REPO}-${VERSION}/" "$TAG" | gzip -n -9 >"$FILE"
+          ls -l "$FILE"
+          sha256sum "$FILE" | tee "$FILE.sha256"
+
+      - id: push
+        name: Push the OCI artifact
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          SHA: ${{ steps.meta.outputs.sha }}
+          CREATED: ${{ steps.meta.outputs.created }}
+          TRAINING_ID: ${{ steps.meta.outputs.training_id }}
+          FILE: ${{ steps.meta.outputs.file }}
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          oras push "$IMAGE:$VERSION" \
+            --artifact-type "$ARTIFACT_TYPE" \
+            --annotation "org.opencontainers.image.source=$SOURCE" \
+            --annotation "org.opencontainers.image.version=$VERSION" \
+            --annotation "org.opencontainers.image.revision=$SHA" \
+            --annotation "org.opencontainers.image.created=$CREATED" \
+            --annotation "org.opencontainers.image.title=$TRAINING_ID" \
+            --annotation "io.astrona.training.id=$TRAINING_ID" \
+            --format json \
+            "$FILE:$LAYER_TYPE" | tee push.json
+          digest=$(jq -r .digest push.json)
+          echo "digest=$digest" >>"$GITHUB_OUTPUT"
+          echo "Pushed $IMAGE:$VERSION@$digest" >>"$GITHUB_STEP_SUMMARY"
+
+      - name: Attach the tarball and digest to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+          FILE: ${{ steps.meta.outputs.file }}
+          REF: ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          gh release upload "$TAG" "$FILE" "$FILE.sha256" --clobber
+          notes=$(gh release view "$TAG" --json body --jq .body)
+          printf '%s\n\n---\nOCI artifact: `%s@%s`\n\n```sh\noras pull %s@%s\n```\n' \
+            "$notes" "$REF" "$DIGEST" "$REF" "$DIGEST" >notes.md
+          gh release edit "$TAG" --notes-file notes.md

@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# End-User Authentication With JWT (PLAYGROUND). UNTESTED: static checks only. Ungraded sandbox: no task, no submit.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-playground-040-04
+  docs:
+    guide: docs/overview.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - docker.io/istio/pilot:1.31.4
+    - docker.io/istio/proxyv2:1.31.4
+    - curlimages/curl:8.22.0
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    nodes:
+      workers: 1
+bootstrap:
+  init:
+  - name: install-stack-and-seed
+    description: "Kind cluster with Istio 1.31.4 (sidecar mode). Namespace starfleet is injected and runs probe, shuttle and scout, plus the ConfigMap jwt-demo with a key set and a signed token. Namespace outpost is not injected and runs drifter."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false

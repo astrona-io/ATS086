@@ -1,0 +1,4 @@
+encryption:
+  strictMode:
+    ingress:
+      enabled: true

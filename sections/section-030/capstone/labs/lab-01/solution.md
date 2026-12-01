@@ -1,25 +1,29 @@
-# Gateway Certificate Capstone: Solution
+# Gateway Certificate Capstone — Solution
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+You solve this lab with a Certificate in the vault namespace, a ReferenceGrant next to it and a Gateway that points across namespaces. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
+
+## Step 1: look at the starting state
 
 ```sh
-export KUBECONFIG="$(astrona kubeconfig ats-086-lab-030-cap)"
+kubectl get clusterissuer starfleet-ca
+kubectl -n starfleet-086-030-cap get httproute,deployment,pod
+kubectl -n vault-086-030-cap get all,secret
 ```
 
-## Step 1: Plan the objects
+The ClusterIssuer is ready, the route waits for its Gateway, and `vault-086-030-cap` is empty.
 
-The Certificate and its Secret live in `vault`. A Gateway in `starfleet` can use that Secret only when a ReferenceGrant in `vault` allows it. The annotation shortcut creates the Certificate in the Gateway namespace, so the Certificate is written by hand.
+## Step 2: issue the certificate in the vault namespace (check `certificate-ready-in-vault`)
 
-## Step 2: Write the four objects
+A Certificate asks cert-manager for a signed certificate and names the Secret to write. It lives where the Secret must live.
 
-Save this as `bridge.yaml`:
+Save this as `certificate-bridge-cert.yaml`:
 
 ```yaml
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: bridge-cert
-  namespace: vault
+  namespace: vault-086-030-cap
 spec:
   secretName: bridge-tls
   dnsNames:
@@ -28,26 +32,56 @@ spec:
     name: starfleet-ca
     kind: ClusterIssuer
     group: cert-manager.io
----
+```
+
+Apply it and wait:
+
+```sh
+kubectl apply -f certificate-bridge-cert.yaml
+kubectl -n vault-086-030-cap wait --for=condition=Ready certificate/bridge-cert --timeout=120s
+```
+
+## Step 3: allow the cross-namespace reference (check `reference-grant`)
+
+A Gateway may use a Secret from another namespace only when that namespace allows it. A ReferenceGrant does that. It lives in the namespace that owns the Secret, names who may refer (`from`) and what they may refer to (`to`).
+
+Save this as `referencegrant-starfleet-gateways.yaml`:
+
+```yaml
 apiVersion: gateway.networking.k8s.io/v1beta1
 kind: ReferenceGrant
 metadata:
-  name: allow-starfleet-gateways
-  namespace: vault
+  name: starfleet-gateways
+  namespace: vault-086-030-cap
 spec:
   from:
   - group: gateway.networking.k8s.io
     kind: Gateway
-    namespace: starfleet
+    namespace: starfleet-086-030-cap
   to:
   - group: ""
     kind: Secret
----
+    name: bridge-tls
+```
+
+Apply it:
+
+```sh
+kubectl apply -f referencegrant-starfleet-gateways.yaml
+```
+
+## Step 4: create the Gateway (check `gateway-resolves-secret-in-vault`)
+
+The certificate reference names the namespace of the Secret.
+
+Save this as `gateway-bridge.yaml`:
+
+```yaml
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: bridge
-  namespace: starfleet
+  namespace: starfleet-086-030-cap
 spec:
   gatewayClassName: eg
   listeners:
@@ -60,53 +94,40 @@ spec:
       certificateRefs:
       - kind: Secret
         name: bridge-tls
-        namespace: vault
+        namespace: vault-086-030-cap
     allowedRoutes:
       namespaces:
         from: Same
----
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: bridge
-  namespace: starfleet
-spec:
-  parentRefs:
-  - name: bridge
-  hostnames:
-  - bridge.example.test
-  rules:
-  - backendRefs:
-    - name: probe
-      port: 9898
 ```
 
-Apply it:
+Apply it and check the listener:
 
 ```sh
-kubectl apply -f bridge.yaml
+kubectl apply -f gateway-bridge.yaml
+kubectl -n starfleet-086-030-cap wait --for=condition=Programmed gateway/bridge --timeout=120s
+kubectl -n starfleet-086-030-cap get gateway bridge -o jsonpath='{range .status.listeners[0].conditions[*]}{.type}={.status} {.reason}{"\n"}{end}'
 ```
 
-## Step 3: Check each object
+`ResolvedRefs` must be `True`. Without the ReferenceGrant it is `False` with the reason `RefNotPermitted`.
+
+## Step 5: test HTTPS from the client (check `https-with-ca-issuer`)
 
 ```sh
-kubectl -n vault get certificate,secret
-kubectl -n starfleet describe gateway bridge
-kubectl -n starfleet get httproute bridge -o jsonpath='{.status.parents[*].conditions}'
+PROXY_IP=$(kubectl -n envoy-gateway-system get service -l gateway.envoyproxy.io/owning-gateway-name=bridge,gateway.envoyproxy.io/owning-gateway-namespace=starfleet-086-030-cap -o jsonpath='{.items[0].spec.clusterIP}')
+kubectl -n starfleet-086-030-cap exec shuttle -- curl -sS -o /dev/null -w '%{http_code}\n' --cacert /etc/starfleet-ca/ca.crt --resolve "bridge.example.test:443:$PROXY_IP" https://bridge.example.test/healthz
 ```
 
-The Certificate becomes ready, the Secret `bridge-tls` appears in `vault`, the listener condition `ResolvedRefs` is true and the route is accepted.
+The command must print `200`.
 
-## Step 4: Test over HTTPS
+## Step 6: submit
 
-```sh
-ADDR=$(kubectl -n envoy-gateway-system get svc -l gateway.envoyproxy.io/owning-gateway-name=bridge,gateway.envoyproxy.io/owning-gateway-namespace=starfleet -o jsonpath='{.items[0].spec.clusterIP}')
-kubectl -n starfleet exec shuttle -- curl -skv -m 8 --resolve bridge.example.test:443:$ADDR -o /dev/null https://bridge.example.test/healthz 2>&1 | grep -i -E 'issuer|HTTP/'
-```
-
-The output shows the issuer `starfleet-ca` and a `200` status. Submit with `astrona submit -c sections/section-030/capstone/labs/lab-01`, then remove the environment with `astrona destroy ats-086-lab-030-cap`.
+When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> Without the ReferenceGrant, the listener condition shows `RefNotPermitted`. The grant must be in `vault`, not in `starfleet`.
+> Create the ReferenceGrant in `vault-086-030-cap`, the namespace that owns the Secret. A grant in `starfleet-086-030-cap` allows nothing.
+>
+> In the grant, `from` needs the namespace of the Gateway, and `to` uses the empty group `""` for a Secret.
+>
+> Do not copy the Secret into `starfleet-086-030-cap` to make the error go away. The check rejects a copy, because the key must stay in `vault-086-030-cap`.

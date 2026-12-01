@@ -1,0 +1,62 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-lab-030-04-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - docker.io/envoyproxy/gateway:v1.10.0
+    - docker.io/envoyproxy/envoy:distroless-v1.40.2
+    - curlimages/curl:8.22.0
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    nodes:
+      workers: 1
+bootstrap:
+  init:
+  - name: seed-lab
+    description: Install Envoy Gateway v1.10.0 with a ClusterIP proxy, then seed probe with an HTTPS port, the Secret probe-tls, the HTTP Gateway bridge, its HTTPRoute and shuttle.
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: ca-configmap
+    description: The ConfigMap probe-ca holds the CA certificate from the Secret probe-tls in the key ca.crt
+    type: file
+    source: validation/validate-ca-configmap.sh
+    points: 1
+  - name: policy-accepted
+    description: BackendTLSPolicy probe-tls targets the port https of the Service probe, trusts the ConfigMap probe-ca, checks the host name probe.internal.test and is Accepted
+    type: file
+    source: validation/validate-policy-accepted.sh
+    points: 1
+  - name: route-uses-https-port
+    description: HTTPRoute bridge sends traffic only to probe on port 9899
+    type: file
+    source: validation/validate-route-uses-https-port.sh
+    points: 1
+  - name: backend-tls-works
+    description: shuttle gets HTTP 200 from http://bridge.example.test/healthz while the proxy talks TLS to probe
+    type: file
+    source: validation/validate-backend-tls-works.sh
+    points: 1

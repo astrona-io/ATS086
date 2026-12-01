@@ -1,0 +1,127 @@
+# Knowledge check for section 030. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats086-030-02
+course_id: ATS086
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-030
+  title: Managing TLS Certificates for Gateway API
+placement:
+  position: after
+  reading: sections/section-030/module-20/course-100-summary.md
+questions:
+- id: ats086-030-q06
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Explain the cross-namespace rule
+  source_readings:
+  - sections/section-030/module-20/course-020-cross-namespace-references-renewal-and-troubleshooting.md
+  prompt: A Gateway in `starfleet` references a Secret in `vault`. The listener condition shows `RefNotPermitted`. What fixes it?
+  options:
+  - id: a
+    text: A ReferenceGrant in `vault` that allows Gateways from `starfleet` to refer to Secrets.
+    explanation: Correct. The owner of the target namespace must grant the reference.
+  - id: b
+    text: A ReferenceGrant in `starfleet` that allows Secrets from `vault`.
+    explanation: The grant belongs in the target namespace.
+  - id: c
+    text: A ClusterRole that lets the Gateway read Secrets.
+    explanation: The check is not about RBAC.
+  - id: d
+    text: Copying the Secret into `kube-system`.
+    explanation: The reference still points at `vault`.
+  correct_option: a
+  explanation: The owner of the target namespace must grant the reference.
+- id: ats086-030-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Tell Issuer from ClusterIssuer
+  source_readings:
+  - sections/section-030/module-20/course-010-issuers-certificates-and-the-gateway-annotation.md
+  prompt: What is the difference between an Issuer and a ClusterIssuer?
+  options:
+  - id: a
+    text: An Issuer works in one namespace, and a ClusterIssuer works in all namespaces.
+    explanation: Correct. The scope is the only difference.
+  - id: b
+    text: An Issuer signs certificates, and a ClusterIssuer only stores them.
+    explanation: Both sign certificates.
+  - id: c
+    text: An Issuer is for ACME and a ClusterIssuer is for CA sources.
+    explanation: The type is set in the spec for both.
+  - id: d
+    text: An Issuer needs no Secret.
+    explanation: Both may need one.
+  correct_option: a
+  explanation: The scope is the only difference.
+- id: ats086-030-q08
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Follow the issuing chain
+  source_readings:
+  - sections/section-030/module-20/course-010-issuers-certificates-and-the-gateway-annotation.md
+  prompt: Which object does cert-manager create to ask an issuer to sign one certificate?
+  options:
+  - id: a
+    text: A CertificateRequest.
+    explanation: Correct. A Certificate leads to a CertificateRequest, and the result goes into the Secret.
+  - id: b
+    text: A Challenge, always.
+    explanation: Challenges exist only for ACME.
+  - id: c
+    text: A ClusterIssuer.
+    explanation: Issuers are created by you.
+  - id: d
+    text: A ReferenceGrant.
+    explanation: A grant is a Gateway API object.
+  correct_option: a
+  explanation: A Certificate leads to a CertificateRequest, and the result goes into the Secret.
+- id: ats086-030-q09
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Use the Gateway annotation
+  source_readings:
+  - sections/section-030/module-20/course-010-issuers-certificates-and-the-gateway-annotation.md
+  prompt: What must a listener have so that the annotation `cert-manager.io/cluster-issuer` makes cert-manager create a Certificate for it?
+  options:
+  - id: a
+    text: 'A hostname, `tls.mode: Terminate` and a `certificateRefs` entry that names the Secret.'
+    explanation: Correct. cert-manager builds the Certificate from the hostname and the Secret name.
+  - id: b
+    text: Only the port 443.
+    explanation: The Certificate needs a name and a Secret name.
+  - id: c
+    text: A route with the same name.
+    explanation: Routes are not part of the rule.
+  - id: d
+    text: A ReferenceGrant.
+    explanation: A grant is for cross-namespace references.
+  correct_option: a
+  explanation: cert-manager builds the Certificate from the hostname and the Secret name.
+- id: ats086-030-q10
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Plan renewal
+  source_readings:
+  - sections/section-030/module-20/course-020-cross-namespace-references-renewal-and-troubleshooting.md
+  prompt: A Certificate has no `duration` and no `renewBefore`. When does cert-manager renew it, and where does the new certificate go?
+  options:
+  - id: a
+    text: When one third of the 90-day lifetime remains, into the same Secret.
+    explanation: Correct. The defaults are 90 days and a renewal at one third of the lifetime. The Secret name stays.
+  - id: b
+    text: At expiry, into a new Secret with a new name.
+    explanation: The Secret name stays and renewal starts early.
+  - id: c
+    text: Never, because renewal needs an annotation.
+    explanation: Renewal is automatic.
+  - id: d
+    text: After a Gateway restart.
+    explanation: The Gateway loads the new certificate without a restart.
+  correct_option: a
+  explanation: The defaults are 90 days and a renewal at one third of the lifetime. The Secret name stays.

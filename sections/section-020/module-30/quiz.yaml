@@ -1,0 +1,237 @@
+# Knowledge check for module-30 of section-020. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats086-020-03
+course_id: ATS086
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-020
+  title: Verifying And Hardening Encryption
+placement:
+  position: after
+  reading: sections/section-020/module-30/course-100-summary.md
+questions:
+- id: ats086-020-q11
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Name the WireGuard interface
+  source_readings:
+  - sections/section-020/module-30/course-010-reading-status-and-peers.md
+  prompt: What is the name of the WireGuard interface that the Cilium agent creates on a node?
+  options:
+  - id: a
+    text: cilium_wg0
+    explanation: Correct. The agent creates the interface `cilium_wg0` on each node.
+  - id: b
+    text: wg-cilium
+    explanation: This is not the interface name that Cilium uses.
+  - id: c
+    text: eth0
+    explanation: This is the normal node interface.
+  - id: d
+    text: cilium_vxlan
+    explanation: This is the VXLAN tunnel device.
+  correct_option: a
+  explanation: The agent creates the interface `cilium_wg0` on each node.
+- id: ats086-020-q12
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Read a capture as proof of encryption
+  source_readings:
+  - sections/section-020/module-30/course-020-capturing-packets-to-prove-encryption.md
+  prompt: A capture on the node interface shows UDP packets to the WireGuard port and no readable HTTP text. What does it show?
+  options:
+  - id: a
+    text: The traffic is not routed
+    explanation: The packets leave the node, so they are routed.
+  - id: b
+    text: The traffic between the nodes is encrypted
+    explanation: Correct. WireGuard wraps pod packets in encrypted UDP packets, so the payload is not readable.
+  - id: c
+    text: A policy dropped the traffic
+    explanation: A drop does not produce encrypted packets.
+  - id: d
+    text: Hubble is disabled
+    explanation: Hubble does not change what the capture shows.
+  correct_option: b
+  explanation: WireGuard wraps pod packets in encrypted UDP packets, so the payload is not readable.
+- id: ats086-020-q13
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Choose where to capture
+  source_readings:
+  - sections/section-020/module-30/course-020-capturing-packets-to-prove-encryption.md
+  prompt: Where must a capture run to see the encrypted packets and the plain packets of the same flow?
+  options:
+  - id: a
+    text: Only in the pod
+    explanation: The pod sees only plain packets.
+  - id: b
+    text: Only on the API server
+    explanation: The API server does not carry pod traffic.
+  - id: c
+    text: On the node, on the physical interface and on the WireGuard interface
+    explanation: Correct. The physical interface carries the encrypted packets and the WireGuard interface carries the plain ones.
+  - id: d
+    text: In CoreDNS
+    explanation: CoreDNS does not carry the traffic of other pods.
+  correct_option: c
+  explanation: The physical interface carries the encrypted packets and the WireGuard interface carries the plain ones.
+- id: ats086-020-q14
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain strict egress mode
+  source_readings:
+  - sections/section-020/module-30/course-030-strict-mode.md
+  prompt: What does strict egress mode (`encryption.strictMode.egress.enabled=true`) do in Cilium WireGuard encryption?
+  options:
+  - id: a
+    text: It encrypts the traffic of the node itself only
+    explanation: Strict mode concerns pod traffic that must be encrypted.
+  - id: b
+    text: It turns off WireGuard
+    explanation: Strict mode needs WireGuard.
+  - id: c
+    text: It rotates all keys every minute
+    explanation: Strict mode does not rotate keys.
+  - id: d
+    text: It drops pod traffic to the configured CIDR when that traffic would leave the node unencrypted
+    explanation: Correct. Without strict mode, traffic can leave in plain form while a tunnel is not ready.
+  correct_option: d
+  explanation: Strict egress mode drops pod traffic to `encryption.strictMode.egress.cidr` that would leave the node unencrypted. Without it, traffic can leave in plain form while a tunnel is not ready.
+- id: ats086-020-q15
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain the MTU change
+  source_readings:
+  - sections/section-020/module-30/course-040-keys-packet-size-and-failure-signs.md
+  prompt: Why does the pod MTU become smaller when WireGuard is on?
+  options:
+  - id: a
+    text: WireGuard adds a header to each packet, so the payload must be smaller
+    explanation: Correct. The extra header uses part of the link MTU.
+  - id: b
+    text: WireGuard compresses packets
+    explanation: WireGuard does not compress.
+  - id: c
+    text: The kernel limits packets to 576 bytes
+    explanation: This is not the limit.
+  - id: d
+    text: Strict mode lowers the MTU
+    explanation: The header of the tunnel is the reason.
+  correct_option: a
+  explanation: The extra header uses part of the link MTU.
+- id: ats086-020-q16
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Name a sign of a failed tunnel
+  source_readings:
+  - sections/section-020/module-30/course-040-keys-packet-size-and-failure-signs.md
+  prompt: Which sign points to a WireGuard problem between two nodes?
+  options:
+  - id: a
+    text: The pods restart every hour
+    explanation: Restarts are not a tunnel sign.
+  - id: b
+    text: Pod traffic between the nodes times out, while pods on the same node still reach each other
+    explanation: Correct. Only traffic between nodes uses the tunnel, so only that traffic fails.
+  - id: c
+    text: kubectl get nodes shows the nodes
+    explanation: This does not test the tunnel.
+  - id: d
+    text: Hubble is installed
+    explanation: Hubble does not indicate a failed tunnel.
+  correct_option: b
+  explanation: Only traffic between nodes uses the tunnel. When it times out while same-node traffic works, check the peers, the keys and UDP port 51871.
+- id: ats086-020-q25
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Set the strict egress Helm values
+  source_readings:
+  - sections/section-020/module-30/course-030-strict-mode.md
+  prompt: Which Helm values turn on strict egress mode for the pod range `10.244.0.0/16` in Cilium 1.21?
+  options:
+  - id: a
+    text: '`encryption.strictMode.enabled=true` and `encryption.strictMode.cidr=10.244.0.0/16`'
+    explanation: These older keys are ignored by the Cilium 1.21 chart.
+  - id: b
+    text: '`encryption.strictMode.egress.enabled=true` and `encryption.strictMode.egress.cidr=10.244.0.0/16`'
+    explanation: Correct. The keys live under `encryption.strictMode.egress`.
+  - id: c
+    text: '`wireguard.strict=true` and `wireguard.cidr=10.244.0.0/16`'
+    explanation: No such values exist.
+  - id: d
+    text: '`encryption.nodeEncryption=strict`'
+    explanation: Node encryption is a boolean and does not drop traffic.
+  correct_option: b
+  explanation: In Cilium 1.21, strict egress mode is set under `encryption.strictMode.egress` with `enabled`, `cidr` and `allowRemoteNodeIdentities`.
+- id: ats086-020-q26
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Explain allowRemoteNodeIdentities
+  source_readings:
+  - sections/section-020/module-30/course-030-strict-mode.md
+  prompt: A cluster uses VXLAN tunnel routing and turns on strict egress mode. Which extra value does it need?
+  options:
+  - id: a
+    text: '`encryption.strictMode.egress.allowRemoteNodeIdentities=true`'
+    explanation: Correct. Tunnel routing needs the identity of remote nodes.
+  - id: b
+    text: '`encryption.nodeEncryption=true`'
+    explanation: Strict mode works without node encryption.
+  - id: c
+    text: '`encryption.type=ipsec`'
+    explanation: Strict mode needs WireGuard.
+  - id: d
+    text: '`encryption.wireguard.persistentKeepalive=0s`'
+    explanation: Keepalive does not affect strict mode.
+  correct_option: a
+  explanation: 'With tunnel routing, and with direct routing when the node and pod ranges overlap, strict egress mode needs `allowRemoteNodeIdentities: true`.'
+- id: ats086-020-q27
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Recognise plain traffic in a capture
+  source_readings:
+  - sections/section-020/module-30/course-020-capturing-packets-to-prove-encryption.md
+  prompt: In a cluster with WireGuard pod encryption and node encryption off, `tcpdump -n -A -i eth0 tcp port 7070` on a node prints readable HTTP requests between two node addresses. What does this show?
+  options:
+  - id: a
+    text: The traffic is encrypted by WireGuard.
+    explanation: WireGuard traffic uses UDP 51871 and is not readable.
+  - id: b
+    text: A flow between node addresses, for example from a host-network client to a host-network server, crosses the network in plain form.
+    explanation: Correct. Pod encryption alone does not cover traffic between node addresses.
+  - id: c
+    text: IPsec is on.
+    explanation: IPsec packets are ESP and not readable.
+  - id: d
+    text: Strict mode drops the traffic.
+    explanation: Dropped traffic would not appear on `eth0`.
+  correct_option: b
+  explanation: With pod encryption alone, Cilium does not encrypt traffic between two node addresses, so it crosses the network as plain TCP.
+- id: ats086-020-q28
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Read the configuration a running agent loaded
+  source_readings:
+  - sections/section-020/module-30/course-010-reading-status-and-peers.md
+  prompt: Which command shows the configuration that a running Cilium agent loaded when it started?
+  options:
+  - id: a
+    text: '`helm -n kube-system get values cilium`'
+    explanation: This shows what the administrator asked for, not what the agent loaded.
+  - id: b
+    text: '`kubectl -n kube-system get configmap cilium-config -o yaml`'
+    explanation: This shows what an agent will read at its next start.
+  - id: c
+    text: '`cilium-dbg config -r -o json` in the agent container'
+    explanation: Correct. It prints the runtime configuration of that agent.
+  - id: d
+    text: '`kubectl get ciliumnodes`'
+    explanation: This lists the node objects, not the agent configuration.
+  correct_option: c
+  explanation: Only the running agent can say what it loaded. `cilium-dbg config -r` prints its runtime configuration, for example `EncryptNode`.

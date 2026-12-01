@@ -1,0 +1,171 @@
+# Knowledge check for section 040. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats086-040-03
+course_id: ATS086
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-040
+  title: Pod Identity With ServiceAccount Tokens And RBAC
+placement:
+  position: after
+  reading: sections/section-040/module-30/course-100-summary.md
+questions:
+- id: ats086-040-q11
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Locate the token in a pod
+  source_readings:
+  - sections/section-040/module-30/course-010-serviceaccounts-and-the-token-a-pod-receives.md
+  prompt: Where does a pod find its ServiceAccount token by default?
+  options:
+  - id: a
+    text: In a file under /var/run/secrets/kubernetes.io/serviceaccount
+    explanation: Correct. The kubelet mounts a projected volume with the token, the CA certificate and the namespace.
+  - id: b
+    text: In the environment variable KUBE_TOKEN
+    explanation: Kubernetes sets no such variable.
+  - id: c
+    text: In the node file /etc/token
+    explanation: The token is mounted into the pod.
+  - id: d
+    text: In the image
+    explanation: The kubelet mounts it at start.
+  correct_option: a
+  explanation: The kubelet mounts a projected volume with the token, the CA certificate and the namespace.
+- id: ats086-040-q12
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Describe the token
+  source_readings:
+  - sections/section-040/module-30/course-010-serviceaccounts-and-the-token-a-pod-receives.md
+  prompt: Which statement about the token of a current Kubernetes cluster is correct?
+  options:
+  - id: a
+    text: It never expires
+    explanation: Projected tokens have a lifetime.
+  - id: b
+    text: It is bound to the pod and expires
+    explanation: Correct. The kubelet requests a bound token and refreshes it before it expires.
+  - id: c
+    text: It is stored in a Secret for every ServiceAccount
+    explanation: Current clusters do not create these Secrets.
+  - id: d
+    text: It works for every cluster
+    explanation: The token has an audience.
+  correct_option: b
+  explanation: The kubelet requests a bound token and refreshes it before it expires.
+- id: ats086-040-q13
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain a RoleBinding
+  source_readings:
+  - sections/section-040/module-30/course-030-roles-and-rolebindings.md
+  prompt: What does a RoleBinding do?
+  options:
+  - id: a
+    text: It creates a ServiceAccount
+    explanation: A ServiceAccount is created separately.
+  - id: b
+    text: It deletes tokens
+    explanation: A binding grants access.
+  - id: c
+    text: It grants the rules of a Role to subjects in a namespace
+    explanation: Correct. A Role alone grants nothing until a binding names the subject.
+  - id: d
+    text: It encrypts traffic
+    explanation: RBAC controls API access.
+  correct_option: c
+  explanation: A Role alone grants nothing until a binding names the subject.
+- id: ats086-040-q14
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: State the scope of a Role
+  source_readings:
+  - sections/section-040/module-30/course-030-roles-and-rolebindings.md
+  prompt: To which namespaces does a Role grant access?
+  options:
+  - id: a
+    text: All namespaces
+    explanation: Use a ClusterRole with a ClusterRoleBinding.
+  - id: b
+    text: The namespace kube-system
+    explanation: A Role is not tied to kube-system.
+  - id: c
+    text: No namespace
+    explanation: A Role is namespaced.
+  - id: d
+    text: Only the namespace of the Role
+    explanation: Correct. A Role is a namespaced object and its rules apply there.
+  correct_option: d
+  explanation: A Role is a namespaced object and its rules apply there.
+- id: ats086-040-q15
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Stop token mounting
+  source_readings:
+  - sections/section-040/module-30/course-040-limiting-tokens-automount-audience-and-lifetime.md
+  prompt: Which field stops the kubelet from mounting a token in a pod?
+  options:
+  - id: a
+    text: 'automountServiceAccountToken: false'
+    explanation: Correct. A pod that does not call the API server does not need a token.
+  - id: b
+    text: 'serviceAccountName: none'
+    explanation: The field names an account.
+  - id: c
+    text: 'hostNetwork: false'
+    explanation: This is a network setting.
+  - id: d
+    text: 'securityContext.runAsNonRoot: true'
+    explanation: This sets the user.
+  correct_option: a
+  explanation: A pod that does not call the API server does not need a token.
+- id: ats086-040-q16
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Check access from the command line
+  source_readings:
+  - sections/section-040/module-30/course-030-roles-and-rolebindings.md
+  prompt: Which command tests whether the ServiceAccount shuttle can list pods?
+  options:
+  - id: a
+    text: kubectl get serviceaccount shuttle
+    explanation: This shows the object, not its access.
+  - id: b
+    text: kubectl auth can-i list pods --as=system:serviceaccount:starfleet:shuttle -n starfleet
+    explanation: Correct. The command asks the API server to evaluate the request for the named subject.
+  - id: c
+    text: kubectl describe pod shuttle
+    explanation: This describes the pod.
+  - id: d
+    text: kubectl top pod
+    explanation: This shows usage.
+  correct_option: b
+  explanation: The command asks the API server to evaluate the request for the named subject.
+- id: ats086-040-q31
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Tell 401 from 403 at the API server
+  source_readings:
+  - sections/section-040/module-30/course-020-calling-the-api-server-from-a-pod.md
+  prompt: A pod calls the API server with its valid mounted token to list pods and gets `403`. What is the cause?
+  options:
+  - id: a
+    text: The token expired.
+    explanation: An expired token gives 401.
+  - id: b
+    text: Authentication passed, but no role binding allows the ServiceAccount to list pods.
+    explanation: Correct.
+  - id: c
+    text: The network blocked the request.
+    explanation: A 403 means the request arrived and was refused.
+  - id: d
+    text: The CA certificate is wrong.
+    explanation: A wrong CA fails the TLS check before any status is returned.
+  correct_option: b
+  explanation: A 403 from the API server means the identity is known but not authorized.

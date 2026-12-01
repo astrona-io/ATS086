@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 280" width="880" height="280" role="img" aria-labelledby="title desc">
+  <title id="title">TLS passthrough through Gateway airlock</title>
+  <desc id="desc">shuttle opens TLS with the SNI name vault.example.test. The listener tls of Gateway airlock reads only that name and the TLSRoute vault sends the encrypted bytes to probe port 9899. probe ends TLS with its own certificate, which shuttle checks.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .policy { fill: #fff7e0; stroke: #b7791f; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="box" x="30" y="100" width="160" height="80" rx="8"/>
+  <text class="strong" x="110" y="128" text-anchor="middle">Pod <tspan class="code">shuttle</tspan></text>
+  <text class="code" x="110" y="152" text-anchor="middle">SNI vault.example.test</text>
+
+  <rect class="frame" x="260" y="30" width="330" height="220" rx="10"/>
+  <text class="label" x="276" y="53">Gateway <tspan class="code">airlock</tspan></text>
+  <rect class="ask" x="290" y="70" width="270" height="70" rx="8"/>
+  <text class="strong" x="305" y="95">Listener <tspan class="code">tls</tspan> port 443</text>
+  <text class="code" x="305" y="120">protocol TLS, Passthrough</text>
+  <rect class="box" x="290" y="160" width="270" height="70" rx="8"/>
+  <text class="strong" x="305" y="185">TLSRoute <tspan class="code">vault</tspan></text>
+  <text x="305" y="210">reads the SNI name only</text>
+
+  <rect class="ok" x="660" y="100" width="190" height="80" rx="8"/>
+  <text class="strong" x="755" y="128" text-anchor="middle">Pod <tspan class="code">probe:9899</tspan></text>
+  <text x="755" y="152" text-anchor="middle">ends TLS</text>
+
+  <path class="okline" d="M190 140 H288" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M560 140 H658" marker-end="url(#arrowok)"/>
+  <text class="label good" x="440" y="270" text-anchor="middle">encrypted from shuttle to probe; shuttle checks the certificate of probe</text>
+</svg>

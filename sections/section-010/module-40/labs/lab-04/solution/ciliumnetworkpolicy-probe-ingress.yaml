@@ -1,0 +1,17 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: probe-ingress
+  namespace: starfleet-086-010-04-04
+spec:
+  endpointSelector:
+    matchLabels:
+      app: probe
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        app: shuttle
+    toPorts:
+    - ports:
+      - port: "9898"
+        protocol: TCP

@@ -1,22 +1,10 @@
----
-draft: true
-exam_objectives:
-- Implementing Node and Pod Level Encryption
----
-# Encryption Capstone
+# Encrypt And Harden Cluster Traffic
 
-Solve this question on: `terminal`
+Cilium in `kube-system` (Helm release `cilium`) runs without encryption, in VXLAN tunnel mode, with the pod range `10.244.0.0/16`. A security review requires that pod traffic between nodes is encrypted with WireGuard, that no node sends it in plain text and that no node accepts it in plain text. In namespace `starfleet-086-020-cap`, pod `shuttle` calls the Service `probe` on the other node and must keep working.
 
-Cilium 1.20.2 runs in the namespace `kube-system` as the Helm release `cilium`, without encryption. The pod `shuttle` and the Service `probe` in the namespace `starfleet` run on different nodes. A security review requires that pod traffic and node traffic between nodes are encrypted with WireGuard.
+1. Enable WireGuard: every Cilium agent reports `Wireguard` with one peer, and every `CiliumNode` publishes the public key that its agent reports.
+2. Enable strict ingress mode: `cilium-config` has `enable-encryption-strict-mode-ingress: "true"`, and every running agent loaded it.
+3. Enable strict egress mode for `10.244.0.0/16` with remote node identities allowed, loaded by every running agent.
+4. `shuttle` receives HTTP 200 from `http://probe.starfleet-086-020-cap:9898/healthz`, and the requests arrive at the `probe` node through `cilium_wg0`.
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-086-lab-020-cap)"
-```
-
-1. Upgrade the Helm release `cilium` to enable WireGuard encryption for pod traffic and node-to-node encryption. Keep the values that are already set.
-2. Make sure that every Cilium agent runs with the new configuration.
-3. When you finish, the ConfigMap `cilium-config` must have `enable-wireguard` and `encrypt-node` set to `true`, every agent must report `Wireguard` in its encryption status line, every `CiliumNode` must carry the annotation `network.cilium.io/wg-pub-key`, and `shuttle` must still receive HTTP 200 from `http://probe.starfleet:9898/healthz`.
-
-Do not change the workloads.
+Keep every other value of the release, do not enable node encryption (`encryption.nodeEncryption`), and do not change the workloads.

@@ -1,62 +1,54 @@
-# Network Policy Capstone: Solution
+# Capstone: Lock Down A Namespace — Solution
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+You solve this capstone with three NetworkPolicies: a default deny, then one allow policy for each side of the connection. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
+
+## Step 1: look at the starting state
 
 ```sh
-export KUBECONFIG="$(astrona kubeconfig ats-086-lab-010-cap)"
+kubectl -n starfleet-086-010-cap get pods --show-labels
+kubectl -n outpost-086-010-cap get pods --show-labels
+kubectl get networkpolicy -A
 ```
 
-## Step 1: Plan the connections
+## Step 2: deny everything (check `default-deny-all`)
 
-List what must work: `shuttle` to `probe` on 9898 (with DNS), `auditor` to `probe` on 9898. Everything else, including `shuttle` to `ledger` and `drifter` to `probe`, stays blocked. Each connection needs a rule on the sender side only if the sender is isolated for egress, and a rule on the receiver side because every pod in `starfleet` is isolated for ingress.
+Listing both `Ingress` and `Egress` without rules isolates every pod in both directions.
 
-## Step 2: Write the three policies
-
-Save this as `policies.yaml`. The first policy closes both directions. The second policy opens ingress to `probe`: the first list item is `shuttle` in the same namespace, and the second list item holds a `namespaceSelector` and a `podSelector` together, so only `auditor` in `outpost` matches. The third policy opens the egress of `shuttle`.
+Save this as `networkpolicy-default-deny-all.yaml`:
 
 ```yaml
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: default-deny-all
-  namespace: starfleet
+  namespace: starfleet-086-010-cap
 spec:
   podSelector: {}
   policyTypes:
   - Ingress
   - Egress
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: probe-ingress
-  namespace: starfleet
-spec:
-  podSelector:
-    matchLabels:
-      app: probe
-  policyTypes:
-  - Ingress
-  ingress:
-  - from:
-    - podSelector:
-        matchLabels:
-          app: shuttle
-    - namespaceSelector:
-        matchLabels:
-          kubernetes.io/metadata.name: outpost
-      podSelector:
-        matchLabels:
-          role: auditor
-    ports:
-    - protocol: TCP
-      port: 9898
----
+```
+
+Apply it:
+
+```sh
+kubectl apply -f networkpolicy-default-deny-all.yaml
+```
+
+Now even DNS fails for the pods in `starfleet-086-010-cap`.
+
+## Step 3: let shuttle leave (checks `shuttle-reaches-probe` and `shuttle-blocked-from-ledger`)
+
+A connection needs two permissions: egress from the source and ingress into the destination. This policy gives `shuttle` the egress part, plus DNS.
+
+Save this as `networkpolicy-shuttle-egress.yaml`:
+
+```yaml
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: shuttle-egress
-  namespace: starfleet
+  namespace: starfleet-086-010-cap
 spec:
   podSelector:
     matchLabels:
@@ -88,21 +80,73 @@ spec:
 Apply it:
 
 ```sh
-kubectl apply -f policies.yaml
+kubectl apply -f networkpolicy-shuttle-egress.yaml
 ```
 
-## Step 3: Check every client
+## Step 4: let traffic into probe (checks `shuttle-reaches-probe` and `auditor-reaches-probe-drifter-blocked`)
+
+The `from` list has two items, which means OR. The first item admits `shuttle` from the same namespace. The second item has a namespace selector and a pod selector together, which means AND: a pod labelled `role: auditor` in `outpost-086-010-cap`.
+
+Save this as `networkpolicy-probe-ingress.yaml`:
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: probe-ingress
+  namespace: starfleet-086-010-cap
+spec:
+  podSelector:
+    matchLabels:
+      app: probe
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: shuttle
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: outpost-086-010-cap
+      podSelector:
+        matchLabels:
+          role: auditor
+    ports:
+    - protocol: TCP
+      port: 9898
+```
+
+Apply it:
 
 ```sh
-kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
-kubectl -n outpost exec auditor -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
-kubectl -n outpost exec drifter -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
-kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://ledger.starfleet:9898/healthz
+kubectl apply -f networkpolicy-probe-ingress.yaml
 ```
 
-The first two commands must print 200. The last two must print 000 after the timeout. Submit with `astrona submit -c sections/section-010/capstone/labs/lab-01`, then remove the environment with `astrona destroy ats-086-lab-010-cap`.
+`auditor` needs no egress rule: `outpost-086-010-cap` has no policy, so its pods may send anywhere.
+
+## Step 5: test the connections
+
+```sh
+kubectl -n starfleet-086-010-cap exec shuttle -- curl -s -m 3 -o /dev/null -w '%{http_code}\n' http://probe.starfleet-086-010-cap:9898/healthz
+kubectl -n starfleet-086-010-cap exec shuttle -- curl -s -m 3 -o /dev/null -w '%{http_code}\n' http://ledger.starfleet-086-010-cap:9898/healthz
+kubectl -n outpost-086-010-cap exec auditor -- curl -s -m 3 -o /dev/null -w '%{http_code}\n' http://probe.starfleet-086-010-cap:9898/healthz
+kubectl -n outpost-086-010-cap exec drifter -- curl -s -m 3 -o /dev/null -w '%{http_code}\n' http://probe.starfleet-086-010-cap:9898/healthz
+```
+
+The first and third commands print `200`. The second and fourth print `000` after three seconds and exit with code 28, a timeout.
+
+## Step 6: submit
+
+When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> Putting the `podSelector` for `auditor` in its own list item allows every pod in the namespace `starfleet` with that label, and the `namespaceSelector` as its own item allows `drifter` as well. Keep both selectors in one item.
+> Do not stop after the egress policy. With a default deny on both directions, `probe` also needs an ingress rule.
+>
+> Do not forget DNS in `shuttle-egress`. The default deny blocks lookups, and requests by Service name fail.
+>
+> Do not write the auditor peer as two list items. That admits every pod in `outpost-086-010-cap`, including `drifter`.
+>
+> Do not add rules to `default-deny-all`. Keep the deny and the allows in separate policies.

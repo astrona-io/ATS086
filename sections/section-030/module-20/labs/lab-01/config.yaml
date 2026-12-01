@@ -1,0 +1,66 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-lab-030-02-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - docker.io/envoyproxy/gateway:v1.10.0
+    - docker.io/envoyproxy/envoy:distroless-v1.40.2
+    - quay.io/jetstack/cert-manager-cainjector:v1.22.0-alpha.0
+    - quay.io/jetstack/cert-manager-controller:v1.22.0-alpha.0
+    - quay.io/jetstack/cert-manager-startupapicheck:v1.22.0-alpha.0
+    - quay.io/jetstack/cert-manager-webhook:v1.22.0-alpha.0
+    - curlimages/curl:8.22.0
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    nodes:
+      workers: 1
+bootstrap:
+  init:
+  - name: seed-lab
+    description: Install Envoy Gateway v1.10.0 and cert-manager v1.22.0-alpha.0 with Gateway API support, then seed the ClusterIssuer starfleet-ca, the probe Service, the HTTPRoute bridge and the shuttle client.
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: gateway-annotated
+    description: 'Gateway bridge carries cert-manager.io/cluster-issuer: starfleet-ca and has the HTTPS listener https for bridge.example.test that references the Secret bridge-tls'
+    type: file
+    source: validation/validate-gateway-annotated.sh
+    points: 1
+  - name: certificate-ready
+    description: cert-manager created the Certificate bridge-tls from the Gateway, for bridge.example.test from the ClusterIssuer starfleet-ca, and it is Ready
+    type: file
+    source: validation/validate-certificate-ready.sh
+    points: 1
+  - name: secret-is-tls
+    description: The Secret bridge-tls has the type kubernetes.io/tls and was issued by the ClusterIssuer starfleet-ca
+    type: file
+    source: validation/validate-secret-is-tls.sh
+    points: 1
+  - name: https-with-ca-issuer
+    description: shuttle gets HTTP 200 from https://bridge.example.test/healthz and trusts the certificate with the starfleet-ca CA
+    type: file
+    source: validation/validate-https-with-ca-issuer.sh
+    points: 1

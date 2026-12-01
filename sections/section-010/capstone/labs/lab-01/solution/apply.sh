@@ -1,74 +1,11 @@
 #!/usr/bin/env bash
-# Reference solution. Run only by `astrona test`.
 set -euo pipefail
-kubectl apply -f - <<'POLICY'
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: default-deny-all
-  namespace: starfleet
-spec:
-  podSelector: {}
-  policyTypes:
-  - Ingress
-  - Egress
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: probe-ingress
-  namespace: starfleet
-spec:
-  podSelector:
-    matchLabels:
-      app: probe
-  policyTypes:
-  - Ingress
-  ingress:
-  - from:
-    - podSelector:
-        matchLabels:
-          app: shuttle
-    - namespaceSelector:
-        matchLabels:
-          kubernetes.io/metadata.name: outpost
-      podSelector:
-        matchLabels:
-          role: auditor
-    ports:
-    - protocol: TCP
-      port: 9898
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: shuttle-egress
-  namespace: starfleet
-spec:
-  podSelector:
-    matchLabels:
-      app: shuttle
-  policyTypes:
-  - Egress
-  egress:
-  - to:
-    - podSelector:
-        matchLabels:
-          app: probe
-    ports:
-    - protocol: TCP
-      port: 9898
-  - to:
-    - namespaceSelector:
-        matchLabels:
-          kubernetes.io/metadata.name: kube-system
-      podSelector:
-        matchLabels:
-          k8s-app: kube-dns
-    ports:
-    - protocol: UDP
-      port: 53
-    - protocol: TCP
-      port: 53
-POLICY
-sleep 8
+context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-086-lab-010-cap}"
+if [[ "$(kubectl config current-context)" != "$context" ]]; then
+  printf 'Refusing to operate on another Kubernetes context\n' >&2
+  exit 1
+fi
+solution_directory="$(cd "$(dirname "$0")" && pwd)"
+kubectl apply -f "$solution_directory/networkpolicy-default-deny-all.yaml"
+kubectl apply -f "$solution_directory/networkpolicy-shuttle-egress.yaml"
+kubectl apply -f "$solution_directory/networkpolicy-probe-ingress.yaml"

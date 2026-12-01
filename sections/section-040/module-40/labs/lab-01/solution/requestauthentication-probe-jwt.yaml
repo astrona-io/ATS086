@@ -1,0 +1,12 @@
+apiVersion: security.istio.io/v1
+kind: RequestAuthentication
+metadata:
+  name: probe-jwt
+  namespace: starfleet-086-040-04-01
+spec:
+  selector:
+    matchLabels:
+      app: probe
+  jwtRules:
+  - issuer: testing@starfleet.example
+    jwks: 'JWKS_FROM_CONFIGMAP'

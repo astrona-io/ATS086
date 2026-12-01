@@ -1,54 +1,85 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Network Policy Capstone (LAB). UNTESTED: static checks only. Graded against the live cluster.
+# Capstone: Lock Down A Namespace (LAB). Checked by reading, not tested.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-086-lab-010-cap
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - quay.io/cilium/cilium:v1.21.0-pre.4
+    - quay.io/cilium/operator-generic:v1.21.0-pre.4
+    - quay.io/cilium/cilium-envoy:v1.40.2-1793191753-2b268f098fb50df0c1201524291992f48a959074
+    - quay.io/cilium/hubble-relay:v1.21.0-pre.4
+    - quay.io/cilium/hubble-ui:v0.13.6
+    - quay.io/cilium/hubble-ui-backend:v0.13.6
+    - curlimages/curl:8.22.0
+    - ghcr.io/stefanprodan/podinfo:6.15.0
     nodes:
       workers: 1
     networking:
       disableDefaultCNI: true
       podSubnet: 10.244.0.0/16
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI, the web page that shows the flows Hubble records in the cluster
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
 bootstrap:
   init:
-  - name: install-stack-and-seed
-    description: "Two-node kind cluster with Cilium as the only network plugin, plus `probe` and `ledger` in starfleet, `shuttle` in starfleet, and `drifter` and `auditor` in outpost. No NetworkPolicy exists."
+  - name: seed-lab
+    description: Install Cilium 1.21.0-pre.4 from the pinned chart and create the starting workloads
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: default-deny-all
-    description: "A policy default-deny-all isolates ingress and egress of every pod in starfleet"
+    description: "The default-deny-all policy isolates every pod for ingress and egress with no rules, and drifter times out to ledger"
     type: file
     source: validation/validate-default-deny-all.sh
-    hint: "Empty podSelector, policyTypes Ingress and Egress, no rules."
+    points: 1
   - name: shuttle-reaches-probe
-    description: "shuttle receives HTTP 200 from the probe Service"
+    description: "shuttle-egress allows DNS, probe-ingress exists, and shuttle gets HTTP 200 from the probe Service by name"
     type: file
     source: validation/validate-shuttle-reaches-probe.sh
-    hint: "shuttle needs an egress rule (probe and DNS) and probe needs an ingress rule for shuttle."
-  - name: auditor-reaches-probe-drifter-blocked
-    description: "auditor in outpost reaches probe and drifter in outpost does not"
-    type: file
-    source: validation/validate-auditor-reaches-probe-drifter-blocked.sh
-    hint: "Allow outpost pods with role=auditor with one list item holding both selectors."
+    points: 1
   - name: shuttle-blocked-from-ledger
-    description: "shuttle cannot reach the ledger Service"
+    description: "The non-DNS rules of shuttle-egress allow only TCP 9898 to probe, and shuttle times out to ledger"
     type: file
     source: validation/validate-shuttle-blocked-from-ledger.sh
-    hint: "The egress rule of shuttle names the probe pods only."
-teardown:
-  keepCluster: false
+    points: 1
+  - name: auditor-reaches-probe-drifter-blocked
+    description: "probe-ingress admits role=auditor from the outpost namespace by name; auditor gets HTTP 200 and drifter times out"
+    type: file
+    source: validation/validate-auditor-reaches-probe-drifter-blocked.sh
+    points: 1

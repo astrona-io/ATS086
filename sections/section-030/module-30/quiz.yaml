@@ -1,0 +1,149 @@
+# Knowledge check for section 030. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats086-030-03
+course_id: ATS086
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-030
+  title: Managing TLS Certificates for Gateway API
+placement:
+  position: after
+  reading: sections/section-030/module-30/course-100-summary.md
+questions:
+- id: ats086-030-q11
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Choose the redirect filter
+  source_readings:
+  - sections/section-030/module-30/course-010-two-listeners-and-a-redirect.md
+  prompt: Which HTTPRoute filter sends HTTP clients to HTTPS?
+  options:
+  - id: a
+    text: RequestRedirect with scheme https
+    explanation: Correct. The filter RequestRedirect answers with a redirect status and a Location header.
+  - id: b
+    text: URLRewrite with scheme https
+    explanation: A rewrite changes the request to the backend and does not tell the client to go elsewhere.
+  - id: c
+    text: RequestHeaderModifier
+    explanation: This changes headers only.
+  - id: d
+    text: RequestMirror
+    explanation: This copies requests to another backend.
+  correct_option: a
+  explanation: The filter RequestRedirect answers with a redirect status and a Location header.
+- id: ats086-030-q12
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Attach a route to one listener
+  source_readings:
+  - sections/section-030/module-30/course-010-two-listeners-and-a-redirect.md
+  prompt: How does an HTTPRoute attach only to the listener called `http`?
+  options:
+  - id: a
+    text: With a `hostnames` entry named http
+    explanation: Host names match requests, not listeners.
+  - id: b
+    text: 'With a `parentRefs` entry that sets `sectionName: http`'
+    explanation: Correct. The field sectionName names the listener in the parent Gateway.
+  - id: c
+    text: With an annotation on the Gateway
+    explanation: Attachment uses parentRefs.
+  - id: d
+    text: It cannot, a route attaches to all listeners
+    explanation: sectionName selects one listener.
+  correct_option: b
+  explanation: The field sectionName names the listener in the parent Gateway.
+- id: ats086-030-q13
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: State the default redirect status code
+  source_readings:
+  - sections/section-030/module-30/course-020-redirect-options-and-status-codes.md
+  prompt: Which status code does RequestRedirect use when no code is set?
+  options:
+  - id: a
+    text: '301'
+    explanation: 301 must be set with statusCode.
+  - id: b
+    text: '200'
+    explanation: 200 is not a redirect.
+  - id: c
+    text: '302'
+    explanation: Correct. The default is 302. Set 301 for a permanent redirect.
+  - id: d
+    text: '404'
+    explanation: 404 means not found.
+  correct_option: c
+  explanation: The default is 302. Set 301 for a permanent redirect.
+- id: ats086-030-q14
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain certificate choice
+  source_readings:
+  - sections/section-030/module-30/course-030-several-hostnames-and-certificates.md
+  prompt: How does the Gateway choose the certificate for a request?
+  options:
+  - id: a
+    text: From the HTTP path
+    explanation: The path is sent after the handshake.
+  - id: b
+    text: From the client IP address
+    explanation: The address does not name the site.
+  - id: c
+    text: From the Gateway name
+    explanation: The name of the Gateway is not sent by the client.
+  - id: d
+    text: From the server name in the TLS handshake, the SNI
+    explanation: Correct. The proxy reads the server name from the handshake and picks the matching certificate.
+  correct_option: d
+  explanation: The proxy reads the server name from the handshake and picks the matching certificate.
+- id: ats086-030-q15
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Choose a certificate check
+  source_readings:
+  - sections/section-030/module-30/course-040-checking-the-served-certificate.md
+  prompt: Which command shows the certificate that a listener serves for a host name?
+  options:
+  - id: a
+    text: openssl s_client -connect <address>:443 -servername <host>
+    explanation: Correct. The option -servername sets the SNI so that the right certificate is returned.
+  - id: b
+    text: kubectl get gateway
+    explanation: This shows status, not the served certificate.
+  - id: c
+    text: curl -I http://<host>
+    explanation: This uses plain HTTP and no certificate.
+  - id: d
+    text: kubectl logs gateway
+    explanation: A Gateway is not a pod.
+  correct_option: a
+  explanation: The option -servername sets the SNI so that the right certificate is returned.
+- id: ats086-030-q16
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Name the header of a redirect
+  source_readings:
+  - sections/section-030/module-30/course-020-redirect-options-and-status-codes.md
+  prompt: Which response header tells the client where to go after a redirect?
+  options:
+  - id: a
+    text: Host
+    explanation: Host names the target of a request.
+  - id: b
+    text: Location
+    explanation: Correct. The Location header holds the new URL.
+  - id: c
+    text: Content-Type
+    explanation: This names the body type.
+  - id: d
+    text: Server
+    explanation: This names the software.
+  correct_option: b
+  explanation: The Location header holds the new URL.

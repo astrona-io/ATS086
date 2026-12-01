@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 280" width="860" height="280" role="img" aria-labelledby="title desc">
+  <title id="title">Reading the served certificate</title>
+  <desc id="desc">openssl s_client on your machine connects to local port 8443. kubectl port-forward carries the connection to port 443 of the proxy Service. The client sends the SNI name bridge.example.test. The proxy returns the certificate, and openssl x509 prints its subject, issuer, dates and subject alternative names.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .policy { fill: #fff7e0; stroke: #b7791f; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="box" x="30" y="60" width="220" height="80" rx="8"/>
+  <text class="strong" x="140" y="88" text-anchor="middle">Your machine</text>
+  <text class="code" x="140" y="112" text-anchor="middle">openssl s_client</text>
+  <text class="code" x="140" y="130" text-anchor="middle">127.0.0.1:8443</text>
+
+  <rect class="ask" x="320" y="60" width="200" height="80" rx="8"/>
+  <text class="strong" x="420" y="92" text-anchor="middle">kubectl</text>
+  <text class="code" x="420" y="116" text-anchor="middle">port-forward</text>
+
+  <rect class="ok" x="590" y="60" width="240" height="80" rx="8"/>
+  <text class="strong" x="710" y="92" text-anchor="middle">Proxy Service</text>
+  <text class="code" x="710" y="116" text-anchor="middle">port 443</text>
+
+  <path class="line" d="M250 100 H318" marker-end="url(#arrow)"/>
+  <path class="line" d="M520 100 H588" marker-end="url(#arrow)"/>
+  <text class="label" x="420" y="50" text-anchor="middle">SNI bridge.example.test</text>
+
+  <rect class="box" x="30" y="175" width="800" height="80" rx="8"/>
+  <text class="strong" x="50" y="200">openssl x509 prints:</text>
+  <text class="code" x="50" y="225">subject</text>
+  <text class="label" x="50" y="245">who it names</text>
+  <text class="code" x="230" y="225">issuer</text>
+  <text class="label" x="230" y="245">who signed it</text>
+  <text class="code" x="410" y="225">notBefore / notAfter</text>
+  <text class="label" x="410" y="245">when it is valid</text>
+  <text class="code" x="620" y="225">SAN list</text>
+  <text class="label" x="620" y="245">which names it covers</text>
+</svg>

@@ -1,0 +1,62 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-lab-040-01-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - docker.io/istio/pilot:1.31.4
+    - docker.io/istio/proxyv2:1.31.4
+    - curlimages/curl:8.22.0
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    nodes:
+      workers: 1
+bootstrap:
+  init:
+  - name: seed-lab
+    description: "Kind cluster with Istio 1.31.4 in sidecar mode. Namespace starfleet-086-040-01-01 is injected and runs probe and shuttle; the pod scout opted out of injection. Namespace outpost-086-040-01-01 is not injected and runs drifter. The mesh is in its default permissive mode."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: peerauthentication-strict
+    description: "The PeerAuthentication default in starfleet-086-040-01-01 has no selector and sets mtls.mode STRICT, and no other PeerAuthentication relaxes it"
+    type: file
+    source: validation/validate-peerauthentication-strict.sh
+    points: 1
+  - name: shuttle-reaches-probe
+    description: "The pod shuttle, which has a sidecar, gets HTTP 200 from http://probe.starfleet-086-040-01-01:9898/healthz under strict mode"
+    type: file
+    source: validation/validate-shuttle-reaches-probe.sh
+    points: 1
+  - name: scout-in-mesh
+    description: "The pod scout keeps its name, label and service account, now runs the istio-proxy sidecar and gets HTTP 200 from probe"
+    type: file
+    source: validation/validate-scout-in-mesh.sh
+    points: 1
+  - name: drifter-refused
+    description: "The pod drifter in outpost-086-040-01-01, which has no sidecar, has its plain connection to probe reset"
+    type: file
+    source: validation/validate-drifter-refused.sh
+    points: 1

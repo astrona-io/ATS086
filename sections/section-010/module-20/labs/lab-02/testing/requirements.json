@@ -1,0 +1,77 @@
+{
+  "context": "kind-astro-ats-086-lab-010-02-02",
+  "cluster": "astro-ats-086-lab-010-02-02",
+  "namespace": "starfleet-086-010-02-02",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "probe",
+      "namespace": "starfleet-086-010-02-02",
+      "expected": {
+        "metadata": {
+          "name": "probe",
+          "namespace": "starfleet-086-010-02-02"
+        },
+        "spec": {
+          "replicas": 1,
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "probe"
+              }
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "auditor",
+      "namespace": "outpost-086-010-02-02",
+      "expected": {
+        "metadata": {
+          "name": "auditor",
+          "namespace": "outpost-086-010-02-02",
+          "labels": {
+            "app": "auditor",
+            "role": "auditor"
+          }
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "pod",
+      "name": "drifter",
+      "namespace": "outpost-086-010-02-02",
+      "expected": {
+        "metadata": {
+          "name": "drifter",
+          "namespace": "outpost-086-010-02-02",
+          "labels": {
+            "app": "drifter"
+          }
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "pod",
+      "name": "wayfarer",
+      "namespace": "relay-086-010-02-02",
+      "expected": {
+        "metadata": {
+          "name": "wayfarer",
+          "namespace": "relay-086-010-02-02",
+          "labels": {
+            "app": "wayfarer",
+            "role": "auditor"
+          }
+        }
+      },
+      "state": "pod"
+    }
+  ],
+  "behavior": []
+}

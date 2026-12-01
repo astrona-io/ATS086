@@ -1,0 +1,16 @@
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: probe-deny-writes
+  namespace: starfleet-086-040-02-02
+spec:
+  selector:
+    matchLabels:
+      app: probe
+  action: DENY
+  rules:
+  - to:
+    - operation:
+        methods:
+        - POST
+        - DELETE

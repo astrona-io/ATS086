@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Issuing Gateway Certificates With cert-manager (PLAYGROUND). UNTESTED: static checks only. Ungraded sandbox: no task, no submit.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-playground-030-02
+  docs:
+    guide: docs/overview.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - docker.io/envoyproxy/gateway:v1.10.0
+    - docker.io/envoyproxy/envoy:distroless-v1.40.2
+    - quay.io/jetstack/cert-manager-cainjector:v1.22.0-alpha.0
+    - quay.io/jetstack/cert-manager-controller:v1.22.0-alpha.0
+    - quay.io/jetstack/cert-manager-startupapicheck:v1.22.0-alpha.0
+    - quay.io/jetstack/cert-manager-webhook:v1.22.0-alpha.0
+    - curlimages/curl:8.22.0
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    nodes:
+      workers: 1
+bootstrap:
+  init:
+  - name: install-stack-and-seed
+    description: "Kind cluster with Envoy Gateway v1.10.0, cert-manager v1.22.0-alpha.0 with Gateway API support, GatewayClass eg, ClusterIssuer starfleet-ca, the probe Service and the shuttle client pod."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false

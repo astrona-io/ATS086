@@ -1,0 +1,62 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-lab-040-04-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - docker.io/istio/pilot:1.31.4
+    - docker.io/istio/proxyv2:1.31.4
+    - curlimages/curl:8.22.0
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    nodes:
+      workers: 1
+bootstrap:
+  init:
+  - name: seed-lab
+    description: "Kind cluster with Istio 1.31.4 in sidecar mode. Namespace starfleet-086-040-04-01 is injected and runs probe, shuttle and scout, plus the ConfigMap jwt-demo with a public key set (jwks) and a signed token (token)."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: requestauthentication-exists
+    description: "The RequestAuthentication probe-jwt selects app=probe, trusts the issuer testing@starfleet.example with the key set from the ConfigMap jwt-demo, and an invalid token gets HTTP 401"
+    type: file
+    source: validation/validate-requestauthentication-exists.sh
+    points: 1
+  - name: require-token-policy
+    description: "The AuthorizationPolicy probe-require-jwt selects app=probe and allows only the request principal testing@starfleet.example/shuttle-user"
+    type: file
+    source: validation/validate-require-token-policy.sh
+    points: 1
+  - name: valid-token-allowed
+    description: "A request from shuttle with the token from the ConfigMap jwt-demo gets HTTP 200"
+    type: file
+    source: validation/validate-valid-token-allowed.sh
+    points: 1
+  - name: missing-token-denied
+    description: "A request from shuttle without a token gets HTTP 403"
+    type: file
+    source: validation/validate-missing-token-denied.sh
+    points: 1

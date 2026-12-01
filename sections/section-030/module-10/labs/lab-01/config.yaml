@@ -1,0 +1,62 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-lab-030-01-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - docker.io/envoyproxy/gateway:v1.10.0
+    - docker.io/envoyproxy/envoy:distroless-v1.40.2
+    - curlimages/curl:8.22.0
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    nodes:
+      workers: 1
+bootstrap:
+  init:
+  - name: seed-lab
+    description: Install Envoy Gateway v1.10.0 with a ClusterIP proxy, then seed the probe Service, the shuttle client and the Secret bridge-tls.
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: gateway-https-terminate
+    description: Gateway bridge has one HTTPS listener https on port 443 for bridge.example.test that terminates TLS with the Secret bridge-tls and admits routes from its own namespace
+    type: file
+    source: validation/validate-gateway-https-terminate.sh
+    points: 1
+  - name: gateway-programmed
+    description: Gateway bridge and its listener https are Programmed and the certificate reference resolves
+    type: file
+    source: validation/validate-gateway-programmed.sh
+    points: 1
+  - name: httproute-accepted
+    description: HTTPRoute bridge attaches to Gateway bridge for bridge.example.test, sends traffic to probe on port 9898 and is Accepted with resolved references
+    type: file
+    source: validation/validate-httproute-accepted.sh
+    points: 1
+  - name: https-request-works
+    description: shuttle gets HTTP 200 from https://bridge.example.test/healthz through the proxy and trusts the served certificate
+    type: file
+    source: validation/validate-https-request-works.sh
+    points: 1

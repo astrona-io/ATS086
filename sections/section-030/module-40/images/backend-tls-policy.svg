@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 320" width="880" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">BackendTLSPolicy probe-tls</title>
+  <desc id="desc">The BackendTLSPolicy probe-tls targets port https of Service probe. It trusts the CA certificate in key ca.crt of ConfigMap probe-ca and expects the name probe.internal.test. The proxy sends that name as SNI to probe port 9899 and checks that the backend certificate was signed by the CA and lists the name.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .policy { fill: #fff7e0; stroke: #b7791f; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="policy" x="300" y="25" width="280" height="110" rx="10"/>
+  <text class="label" x="440" y="50" text-anchor="middle">BackendTLSPolicy</text>
+  <text class="code" x="440" y="70" text-anchor="middle">probe-tls</text>
+  <text class="code" x="440" y="95" text-anchor="middle">hostname:</text>
+  <text class="code" x="440" y="115" text-anchor="middle">probe.internal.test</text>
+
+  <rect class="ask" x="30" y="45" width="200" height="70" rx="8"/>
+  <text class="strong" x="130" y="72" text-anchor="middle">ConfigMap</text>
+  <text class="code" x="130" y="95" text-anchor="middle">probe-ca / ca.crt</text>
+
+  <rect class="box" x="650" y="45" width="200" height="70" rx="8"/>
+  <text class="strong" x="750" y="72" text-anchor="middle">Service <tspan class="code">probe</tspan></text>
+  <text class="code" x="750" y="95" text-anchor="middle">port https (9899)</text>
+
+  <path class="line" d="M300 80 H232" marker-end="url(#arrow)"/><text class="label" x="266" y="70" text-anchor="middle">trusts</text>
+  <path class="line" d="M580 80 H648" marker-end="url(#arrow)"/><text class="label" x="614" y="70" text-anchor="middle">targets</text>
+
+  <rect class="ok" x="30" y="200" width="250" height="70" rx="8"/>
+  <text class="strong" x="155" y="227" text-anchor="middle">Envoy proxy</text>
+  <text x="155" y="250" text-anchor="middle">Gateway <tspan class="code">bridge</tspan></text>
+
+  <rect class="ok" x="600" y="200" width="250" height="70" rx="8"/>
+  <text class="strong" x="725" y="227" text-anchor="middle">Pod <tspan class="code">probe</tspan></text>
+  <text x="725" y="250" text-anchor="middle">certificate from <tspan class="code">probe-tls</tspan></text>
+
+  <path class="okline" d="M280 225 H598" marker-end="url(#arrowok)"/>
+  <text class="label good" x="440" y="215" text-anchor="middle">TLS, SNI probe.internal.test</text>
+  <path class="line" d="M598 250 H282" marker-end="url(#arrow)"/>
+  <text class="label" x="440" y="290" text-anchor="middle">proxy checks: signed by the CA? name in the certificate?</text>
+</svg>

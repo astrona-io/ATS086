@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 420" width="840" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">AuthorizationPolicy evaluation order</title>
+  <desc id="desc">A request reaching the sidecar first meets CUSTOM policies; a deny from the external authorizer gives 403. Then DENY policies; a match gives 403. Then ALLOW policies: if none selects the workload the request is allowed; if any selects it, the request must match one ALLOW rule or it gets 403.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="box" x="30" y="40" width="220" height="50" rx="8"/>
+  <text x="140" y="70" text-anchor="middle">Request at the sidecar</text>
+  <rect class="ask" x="30" y="130" width="220" height="50" rx="8"/>
+  <text x="140" y="151" text-anchor="middle">CUSTOM policy</text>
+  <text x="140" y="169" text-anchor="middle">external authorizer</text>
+  <rect class="ask" x="30" y="220" width="220" height="50" rx="8"/>
+  <text x="140" y="250" text-anchor="middle">DENY policy matches?</text>
+  <rect class="ask" x="30" y="310" width="220" height="60" rx="8"/>
+  <text x="140" y="336" text-anchor="middle">Any ALLOW policy</text>
+  <text x="140" y="354" text-anchor="middle">selects the workload?</text>
+  <rect class="ok" x="330" y="310" width="200" height="60" rx="8"/>
+  <text x="430" y="345" text-anchor="middle">No: allowed (200)</text>
+  <rect class="ask" x="330" y="200" width="200" height="60" rx="8"/>
+  <text x="430" y="226" text-anchor="middle">Yes: does an</text>
+  <text x="430" y="244" text-anchor="middle">ALLOW rule match?</text>
+  <rect class="ok" x="610" y="200" width="200" height="60" rx="8"/>
+  <text x="710" y="235" text-anchor="middle">Yes: allowed (200)</text>
+  <rect class="drop" x="610" y="110" width="200" height="50" rx="8"/>
+  <text x="710" y="140" text-anchor="middle">No: denied (403)</text>
+  <rect class="drop" x="330" y="110" width="200" height="50" rx="8"/>
+  <text x="430" y="140" text-anchor="middle">denied (403)</text>
+  <rect class="drop" x="330" y="30" width="200" height="50" rx="8"/>
+  <text x="430" y="60" text-anchor="middle">denied (403)</text>
+  <path class="line" d="M140 92 V128" marker-end="url(#arrow)"/>
+  <path class="line" d="M140 182 V218" marker-end="url(#arrow)"/>
+  <path class="line" d="M140 272 V308" marker-end="url(#arrow)"/>
+  <path class="dashed" d="M250 150 H300 V55 H328" marker-end="url(#arrowbad)"/>
+  <text class="label" x="258" y="120" text-anchor="start">deny</text>
+  <path class="dashed" d="M250 245 H290 V135 H328" marker-end="url(#arrowbad)"/>
+  <text class="label" x="258" y="218" text-anchor="start">yes</text>
+  <path class="okline" d="M252 340 H328" marker-end="url(#arrowok)"/>
+  <text class="label" x="262" y="332" text-anchor="start">no</text>
+  <path class="line" d="M200 370 V390 H430 V262" marker-end="url(#arrow)"/>
+  <text class="label" x="300" y="405" text-anchor="start">yes</text>
+  <path class="okline" d="M532 230 H608" marker-end="url(#arrowok)"/>
+  <path class="dashed" d="M430 198 V180 H710 V162" marker-end="url(#arrowbad)"/>
+</svg>

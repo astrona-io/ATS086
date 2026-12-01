@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Terminating TLS On A Gateway (PLAYGROUND). UNTESTED: static checks only. Ungraded sandbox: no task, no submit.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-playground-030-01
+  docs:
+    guide: docs/overview.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - docker.io/envoyproxy/gateway:v1.10.0
+    - docker.io/envoyproxy/envoy:distroless-v1.40.2
+    - curlimages/curl:8.22.0
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    nodes:
+      workers: 1
+bootstrap:
+  init:
+  - name: install-stack-and-seed
+    description: "Kind cluster with Envoy Gateway v1.10.0, GatewayClass eg, the probe Service, the shuttle client pod and a self-signed TLS Secret bridge-tls."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false

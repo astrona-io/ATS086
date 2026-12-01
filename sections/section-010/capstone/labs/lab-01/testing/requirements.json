@@ -1,0 +1,98 @@
+{
+  "context": "kind-astro-ats-086-lab-010-cap",
+  "cluster": "astro-ats-086-lab-010-cap",
+  "namespace": "starfleet-086-010-cap",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "probe",
+      "namespace": "starfleet-086-010-cap",
+      "expected": {
+        "metadata": {
+          "name": "probe",
+          "namespace": "starfleet-086-010-cap"
+        },
+        "spec": {
+          "replicas": 1,
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "probe"
+              }
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "deployment",
+      "name": "ledger",
+      "namespace": "starfleet-086-010-cap",
+      "expected": {
+        "metadata": {
+          "name": "ledger",
+          "namespace": "starfleet-086-010-cap"
+        },
+        "spec": {
+          "replicas": 1,
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "ledger"
+              }
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "shuttle",
+      "namespace": "starfleet-086-010-cap",
+      "expected": {
+        "metadata": {
+          "name": "shuttle",
+          "namespace": "starfleet-086-010-cap",
+          "labels": {
+            "app": "shuttle"
+          }
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "pod",
+      "name": "auditor",
+      "namespace": "outpost-086-010-cap",
+      "expected": {
+        "metadata": {
+          "name": "auditor",
+          "namespace": "outpost-086-010-cap",
+          "labels": {
+            "app": "auditor",
+            "role": "auditor"
+          }
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "pod",
+      "name": "drifter",
+      "namespace": "outpost-086-010-cap",
+      "expected": {
+        "metadata": {
+          "name": "drifter",
+          "namespace": "outpost-086-010-cap",
+          "labels": {
+            "app": "drifter"
+          }
+        }
+      },
+      "state": "pod"
+    }
+  ],
+  "behavior": []
+}

@@ -1,0 +1,215 @@
+# Knowledge check for section 010. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats086-010-02
+course_id: ATS086
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-010
+  title: Selecting Peers And Ports
+placement:
+  position: after
+  reading: sections/section-010/module-20/course-100-summary.md
+questions:
+- id: ats086-010-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Select a namespace by name
+  source_readings:
+  - sections/section-010/module-20/course-010-peers-pods-namespaces-and-ip-blocks.md
+  prompt: Which label selects the namespace `outpost` without labeling it first?
+  options:
+  - id: a
+    text: '`name: outpost`'
+    explanation: No such label exists by default.
+  - id: b
+    text: '`kubernetes.io/metadata.name: outpost`'
+    explanation: Correct. Kubernetes sets this label on every namespace automatically.
+  - id: c
+    text: '`namespace: outpost`'
+    explanation: No such label exists by default.
+  - id: d
+    text: '`app: outpost`'
+    explanation: Labels like `app` belong to pods.
+  correct_option: b
+  explanation: Kubernetes sets this label on every namespace automatically.
+- id: ats086-010-q07
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Distinguish AND from OR in a from entry
+  source_readings:
+  - sections/section-010/module-20/course-010-peers-pods-namespaces-and-ip-blocks.md
+  prompt: 'A `from` list has one item with a `namespaceSelector` for `outpost` and, indented under the same dash, a `podSelector` for `app: drifter`. Which pods match?'
+  options:
+  - id: a
+    text: 'All pods in `outpost`, and all pods with `app: drifter` in the policy namespace.'
+    explanation: That is the meaning when the selectors are in two separate list items.
+  - id: b
+    text: 'Only pods in the policy namespace with `app: drifter`.'
+    explanation: The namespace selector is part of the same item.
+  - id: c
+    text: 'Pods with `app: drifter` that live in the namespace `outpost`.'
+    explanation: Correct. Two selectors in one list item combine with AND.
+  - id: d
+    text: 'All pods in the cluster with `app: drifter`.'
+    explanation: The namespace selector limits the match to `outpost`.
+  correct_option: c
+  explanation: Two selectors in one list item combine with AND.
+- id: ats086-010-q08
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Use ipBlock correctly
+  source_readings:
+  - sections/section-010/module-20/course-010-peers-pods-namespaces-and-ip-blocks.md
+  prompt: For which peers is an `ipBlock` meant?
+  options:
+  - id: a
+    text: Pods that run on one node, selected by their current IP address.
+    explanation: Pod addresses are not stable.
+  - id: b
+    text: Peers outside the cluster, such as an external database, because pod IP addresses change.
+    explanation: Correct. `ipBlock` matches fixed address ranges, so it suits cluster-external peers.
+  - id: c
+    text: Namespaces, selected by their label.
+    explanation: '`namespaceSelector` does that.'
+  - id: d
+    text: Services of type ClusterIP.
+    explanation: Rules name the backend pods, not the Service address.
+  correct_option: b
+  explanation: '`ipBlock` matches fixed address ranges, so it suits cluster-external peers.'
+- id: ats086-010-q10
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Keep DNS working under egress deny
+  source_readings:
+  - sections/section-010/module-20/course-020-ports-egress-and-dns.md
+  prompt: A pod has a policy that isolates egress and allows only the `probe` pods on TCP 9898. A request to `probe.starfleet` fails before any connection is made. What is missing?
+  options:
+  - id: a
+    text: An ingress rule on the `probe` pods for port 53.
+    explanation: DNS goes to the cluster DNS pods, not to `probe`.
+  - id: b
+    text: An `ipBlock` for the node address.
+    explanation: The DNS service is not selected by node address.
+  - id: c
+    text: An `endPort` for port 9898.
+    explanation: The connection to `probe` is never attempted.
+  - id: d
+    text: An egress rule for the DNS pods on UDP and TCP port 53.
+    explanation: Correct. The pod must resolve the name before it can connect, and the resolver traffic is dropped.
+  correct_option: d
+  explanation: The pod must resolve the name before it can connect, and the resolver traffic is dropped.
+- id: ats086-010-02-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Select several namespaces by name
+  source_readings:
+  - sections/section-010/module-20/course-010-peers-pods-namespaces-and-ip-blocks.md
+  prompt: One peer must match every pod in the namespaces `outpost` and `monitoring`. Which `namespaceSelector` does that?
+  options:
+  - id: a
+    text: '`matchLabels` with `kubernetes.io/metadata.name: outpost,monitoring`.'
+    explanation: A label value is one string; a comma does not make a list.
+  - id: b
+    text: '`namespaces: [outpost, monitoring]`.'
+    explanation: NetworkPolicy has no field that takes namespace names.
+  - id: c
+    text: '`matchExpressions` with key `kubernetes.io/metadata.name`, operator `In` and values `outpost` and `monitoring`.'
+    explanation: Correct. The automatic name label with `In` selects several namespaces by name.
+  - id: d
+    text: '`namespaceSelector: {}`.'
+    explanation: The empty selector matches every namespace.
+  correct_option: c
+  explanation: The automatic name label with `In` selects several namespaces by name.
+- id: ats086-010-02-q06
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Explain what a named port refers to
+  source_readings:
+  - sections/section-010/module-20/course-020-ports-egress-and-dns.md
+  prompt: 'An egress rule on `shuttle` allows `port: http` to the `probe` pods. What does `http` refer to?'
+  options:
+  - id: a
+    text: The name of a container port on the `probe` pods, looked up on each destination pod.
+    explanation: Correct. A named port resolves on the pods at the destination; in an egress rule those are the peer pods.
+  - id: b
+    text: The name of a port of the `probe` Service.
+    explanation: Policies never refer to Service ports.
+  - id: c
+    text: The protocol HTTP, so every port that carries HTTP matches.
+    explanation: NetworkPolicy works on layers 3 and 4 and does not inspect the protocol.
+  - id: d
+    text: A container port of `shuttle`, because the policy selects `shuttle`.
+    explanation: Ports in a rule are destination ports, on the peer.
+  correct_option: a
+  explanation: A named port resolves on the pods at the destination; in an egress rule those are the peer pods.
+- id: ats086-010-02-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Use ipBlock except correctly
+  source_readings:
+  - sections/section-010/module-20/course-010-peers-pods-namespaces-and-ip-blocks.md
+  prompt: 'You write an `ipBlock` with `cidr: 172.18.0.0/16` and `except: [10.0.0.0/8]`. What happens?'
+  options:
+  - id: a
+    text: The policy applies, and `10.0.0.0/8` is ignored.
+    explanation: The API server checks the exception range.
+  - id: b
+    text: The API server rejects the policy, because each `except` range must lie inside the `cidr`.
+    explanation: Correct. Exceptions must be inside the range they cut from.
+  - id: c
+    text: The policy blocks `10.0.0.0/8` in addition to allowing `172.18.0.0/16`.
+    explanation: An `except` only removes addresses from the `cidr`; it is not a deny rule.
+  - id: d
+    text: The plugin decides at run time.
+    explanation: This is checked by the API server when you create the policy.
+  correct_option: b
+  explanation: Exceptions must be inside the range they cut from.
+- id: ats086-010-02-q08
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Write a precise DNS peer
+  source_readings:
+  - sections/section-010/module-20/course-030-common-namespace-patterns.md
+  prompt: 'An egress DNS rule lists `namespaceSelector` for `kube-system` and `podSelector` for `k8s-app: kube-dns` as two separate list items. Which pods can the client reach on port 53?'
+  options:
+  - id: a
+    text: Only the DNS pods in `kube-system`.
+    explanation: That is the meaning of one item with both selectors.
+  - id: b
+    text: No pods, because two items cancel each other.
+    explanation: Items add; they never cancel.
+  - id: c
+    text: 'Only pods labelled `k8s-app: kube-dns` in the policy namespace.'
+    explanation: The `kube-system` item also matches.
+  - id: d
+    text: 'Every pod in `kube-system`, and every pod labelled `k8s-app: kube-dns` in the policy namespace.'
+    explanation: Correct. Two list items combine with OR, so the rule is wider than intended.
+  correct_option: d
+  explanation: Two list items combine with OR, so the rule is wider than intended.
+- id: ats086-010-02-q09
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Order the work when applying policies
+  source_readings:
+  - sections/section-010/module-20/course-040-designing-policies-for-a-multi-tier-application.md
+  prompt: You introduce policies for a running application. In which order do you apply them?
+  options:
+  - id: a
+    text: All allow policies first, then the default deny, then the test matrix again.
+    explanation: Correct. The allow rules are in place before the default deny closes the namespace, so working flows do not break.
+  - id: b
+    text: The default deny first, then the allow policies one by one as users report failures.
+    explanation: Every flow breaks at once and users find the gaps for you.
+  - id: c
+    text: One large policy with every flow, applied at the same time as the deny.
+    explanation: Large shared policies are hard to review and change.
+  - id: d
+    text: Egress policies first, because they are safer than ingress.
+    explanation: Egress needs more allowances and is the riskier step.
+  correct_option: a
+  explanation: The allow rules are in place before the default deny closes the namespace, so working flows do not break.

@@ -1,0 +1,59 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-lab-040-03-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - curlimages/curl:8.22.0
+    nodes:
+      workers: 1
+bootstrap:
+  init:
+  - name: seed-lab
+    description: "Kind cluster without a service mesh. Namespace starfleet-086-040-03-01 has the ServiceAccounts shuttle and scout with one client pod each. No Role or RoleBinding exists."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: role-pod-reader
+    description: "The Role pod-reader in starfleet-086-040-03-01 allows only get and list on pods"
+    type: file
+    source: validation/validate-role-pod-reader.sh
+    points: 1
+  - name: binding-shuttle
+    description: "The RoleBinding shuttle-pod-reader binds the Role pod-reader to the ServiceAccount shuttle only; shuttle can list pods but cannot delete pods or read secrets"
+    type: file
+    source: validation/validate-binding-shuttle.sh
+    points: 1
+  - name: scout-has-no-access
+    description: "The ServiceAccount scout still cannot list pods, and no binding names it"
+    type: file
+    source: validation/validate-scout-has-no-access.sh
+    points: 1
+  - name: pod-call-returns-200
+    description: "Inside the pod shuttle, a call to the API server with the mounted token lists pods with HTTP 200; the same call from scout gets HTTP 403"
+    type: file
+    source: validation/validate-pod-call-returns-200.sh
+    points: 1

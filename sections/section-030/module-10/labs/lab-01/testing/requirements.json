@@ -1,0 +1,56 @@
+{
+  "context": "kind-astro-ats-086-lab-030-01-01",
+  "cluster": "astro-ats-086-lab-030-01-01",
+  "namespace": "starfleet-086-030-01-01",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "probe",
+      "namespace": "starfleet-086-030-01-01",
+      "expected": {
+        "metadata": {
+          "name": "probe",
+          "namespace": "starfleet-086-030-01-01"
+        },
+        "spec": {
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "probe"
+              }
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "shuttle",
+      "namespace": "starfleet-086-030-01-01",
+      "expected": {
+        "metadata": {
+          "name": "shuttle",
+          "namespace": "starfleet-086-030-01-01",
+          "labels": {
+            "app": "shuttle"
+          }
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "secret",
+      "name": "bridge-tls",
+      "namespace": "starfleet-086-030-01-01",
+      "expected": {
+        "metadata": {
+          "name": "bridge-tls",
+          "namespace": "starfleet-086-030-01-01"
+        },
+        "type": "kubernetes.io/tls"
+      }
+    }
+  ],
+  "behavior": []
+}

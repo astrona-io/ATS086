@@ -1,0 +1,70 @@
+{
+  "context": "kind-astro-ats-086-lab-040-04-01",
+  "cluster": "astro-ats-086-lab-040-04-01",
+  "namespace": "starfleet-086-040-04-01",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "probe",
+      "namespace": "starfleet-086-040-04-01",
+      "expected": {
+        "metadata": {
+          "name": "probe",
+          "namespace": "starfleet-086-040-04-01"
+        },
+        "spec": {
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "probe"
+              }
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "shuttle",
+      "namespace": "starfleet-086-040-04-01",
+      "expected": {
+        "metadata": {
+          "name": "shuttle",
+          "namespace": "starfleet-086-040-04-01",
+          "labels": {
+            "app": "shuttle"
+          }
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "pod",
+      "name": "scout",
+      "namespace": "starfleet-086-040-04-01",
+      "expected": {
+        "metadata": {
+          "name": "scout",
+          "namespace": "starfleet-086-040-04-01",
+          "labels": {
+            "app": "scout"
+          }
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "configmap",
+      "name": "jwt-demo",
+      "namespace": "starfleet-086-040-04-01",
+      "expected": {
+        "metadata": {
+          "name": "jwt-demo",
+          "namespace": "starfleet-086-040-04-01"
+        }
+      }
+    }
+  ],
+  "behavior": []
+}

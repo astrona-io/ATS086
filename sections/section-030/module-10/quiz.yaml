@@ -1,0 +1,128 @@
+# Knowledge check for section 030. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats086-030-01
+course_id: ATS086
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-030
+  title: Managing TLS Certificates for Gateway API
+placement:
+  position: after
+  reading: sections/section-030/module-10/course-100-summary.md
+questions:
+- id: ats086-030-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Name the three Gateway API roles
+  source_readings:
+  - sections/section-030/module-10/course-010-gateway-listeners-and-tls-termination.md
+  prompt: Which object names the controller that implements a Gateway?
+  options:
+  - id: a
+    text: The GatewayClass, in `spec.controllerName`.
+    explanation: Correct. The Gateway refers to its class, and the class names the controller.
+  - id: b
+    text: The HTTPRoute.
+    explanation: Routes point at Gateways and Services.
+  - id: c
+    text: The Gateway, in `spec.controller`.
+    explanation: A Gateway names a class.
+  - id: d
+    text: The Service of the backend.
+    explanation: A Service does not name a controller.
+  correct_option: a
+  explanation: The Gateway refers to its class, and the class names the controller.
+- id: ats086-030-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Choose the listener TLS mode
+  source_readings:
+  - sections/section-030/module-10/course-010-gateway-listeners-and-tls-termination.md
+  prompt: A proxy must read the HTTP path to route requests. Which TLS mode does the listener use?
+  options:
+  - id: a
+    text: '`Terminate`, because the proxy ends the TLS session and can read the HTTP request.'
+    explanation: Correct. Only a terminated session lets the proxy read HTTP.
+  - id: b
+    text: '`Passthrough`, because it forwards the encrypted stream.'
+    explanation: The proxy cannot read HTTP in a passed stream.
+  - id: c
+    text: '`Offload`, because it hands TLS to the node.'
+    explanation: No such mode exists.
+  - id: d
+    text: '`Mutual`, because it checks the client.'
+    explanation: That is not a mode name.
+  correct_option: a
+  explanation: Only a terminated session lets the proxy read HTTP.
+- id: ats086-030-q03
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Describe the certificate Secret
+  source_readings:
+  - sections/section-030/module-10/course-010-gateway-listeners-and-tls-termination.md
+  prompt: Which Secret does a listener certificate reference need?
+  options:
+  - id: a
+    text: An Opaque Secret with the keys `cert` and `key`.
+    explanation: The key names are fixed.
+  - id: b
+    text: A Secret of type `kubernetes.io/tls` with the keys `tls.crt` and `tls.key`.
+    explanation: Correct. The controller reads these two keys.
+  - id: c
+    text: A ConfigMap with the certificate in PEM format.
+    explanation: A private key does not belong in a ConfigMap.
+  - id: d
+    text: A Secret of type `kubernetes.io/dockerconfigjson`.
+    explanation: That type holds registry credentials.
+  correct_option: b
+  explanation: The controller reads these two keys.
+- id: ats086-030-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Read a listener condition
+  source_readings:
+  - sections/section-030/module-10/course-010-gateway-listeners-and-tls-termination.md
+  - sections/section-030/module-10/course-020-testing-and-troubleshooting-a-listener.md
+  prompt: A listener shows `ResolvedRefs` false with the reason `InvalidCertificateRef`. What is the most likely cause?
+  options:
+  - id: a
+    text: The Secret does not exist, has the wrong type or lacks `tls.crt` or `tls.key`.
+    explanation: Correct. This reason names a problem with the certificate reference itself.
+  - id: b
+    text: The route hostname does not match.
+    explanation: That affects the route condition.
+  - id: c
+    text: The proxy has no ready pods.
+    explanation: That affects the Programmed condition.
+  - id: d
+    text: The GatewayClass has no controller.
+    explanation: That affects the Accepted condition.
+  correct_option: a
+  explanation: This reason names a problem with the certificate reference itself.
+- id: ats086-030-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Test a listener from inside the cluster
+  source_readings:
+  - sections/section-030/module-10/course-020-testing-and-troubleshooting-a-listener.md
+  prompt: The host name `bridge.example.test` does not resolve in DNS. How do you test the listener with `curl` from a pod?
+  options:
+  - id: a
+    text: Call the proxy address in the URL and ignore the name.
+    explanation: The server name in the handshake would not match the listener.
+  - id: b
+    text: Edit the DNS server of the cluster.
+    explanation: This is not needed for a test.
+  - id: c
+    text: Use `--resolve bridge.example.test:443:<proxy Service address>` and call the URL with the host name.
+    explanation: Correct. The listener matches the host name, so the URL must contain it.
+  - id: d
+    text: Use `--insecure` without a name.
+    explanation: The listener would not match.
+  correct_option: c
+  explanation: The listener matches the host name, so the URL must contain it.

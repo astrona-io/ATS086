@@ -1,0 +1,281 @@
+# Knowledge check for this module. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats086-010-30
+course_id: ATS086
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: module-30
+  title: Cilium Network Policies And Layer 7 Rules
+placement:
+  position: after
+  reading: sections/section-010/module-30/course-100-summary.md
+questions:
+- id: ats086-010-q11
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Name the Cilium resource for a policy that applies to every namespace
+  source_readings:
+  - sections/section-010/module-30/course-020-entities-cidr-deny-and-clusterwide-policies.md
+  prompt: Which Cilium resource kind applies one policy to endpoints in every namespace?
+  options:
+  - id: a
+    text: CiliumClusterwideNetworkPolicy
+    explanation: Correct. A CiliumClusterwideNetworkPolicy has no namespace and selects endpoints in all namespaces.
+  - id: b
+    text: CiliumNetworkPolicy with the namespace set to all
+    explanation: A CiliumNetworkPolicy is namespaced and applies to the endpoints of its own namespace.
+  - id: c
+    text: CiliumNodeConfig
+    explanation: This resource changes agent settings on nodes. It is not a policy.
+  - id: d
+    text: NetworkPolicy with an empty namespaceSelector
+    explanation: A Kubernetes NetworkPolicy is namespaced and applies only to pods in its own namespace.
+  correct_option: a
+  explanation: A CiliumClusterwideNetworkPolicy has no namespace and selects endpoints in all namespaces.
+- id: ats086-010-q12
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain the precedence of deny rules in Cilium
+  source_readings:
+  - sections/section-010/module-30/course-020-entities-cidr-deny-and-clusterwide-policies.md
+  prompt: A CiliumNetworkPolicy has an egress allow rule and an egressDeny rule that both match a request. What happens?
+  options:
+  - id: a
+    text: The request is allowed, because the allow rule is listed first.
+    explanation: The order of the rules does not matter.
+  - id: b
+    text: The request is denied, because deny rules take precedence over allow rules.
+    explanation: Correct. A deny rule wins over every allow rule that matches the same traffic.
+  - id: c
+    text: The request is allowed, because allow rules take precedence.
+    explanation: Deny rules win in Cilium.
+  - id: d
+    text: The agent rejects the policy as invalid.
+    explanation: A policy can hold both kinds of rule.
+  correct_option: b
+  explanation: A deny rule wins over every allow rule that matches the same traffic.
+- id: ats086-010-q13
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Describe the world entity
+  source_readings:
+  - sections/section-010/module-30/course-020-entities-cidr-deny-and-clusterwide-policies.md
+  prompt: What does the entity `world` match in a Cilium policy?
+  options:
+  - id: a
+    text: All pods in the same namespace
+    explanation: Use an endpoint selector for pods in the namespace.
+  - id: b
+    text: Only the nodes of the cluster
+    explanation: The entities `host` and `remote-node` match nodes.
+  - id: c
+    text: All endpoints outside the cluster
+    explanation: Correct. The entity `world` stands for every address outside the cluster.
+  - id: d
+    text: Only the Kubernetes API server
+    explanation: The entity `kube-apiserver` matches the API server.
+  correct_option: c
+  explanation: The entity `world` stands for every address outside the cluster.
+- id: ats086-010-q30
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain the default deny effect of a deny section
+  source_readings:
+  - sections/section-010/module-30/course-020-entities-cidr-deny-and-clusterwide-policies.md
+  prompt: A CiliumNetworkPolicy selects the `probe` pods and has only an `ingressDeny` section that names the `drifter` pods. Which ingress traffic reaches `probe`?
+  options:
+  - id: a
+    text: All traffic except the traffic from `drifter`.
+    explanation: A deny section also puts the selected pods into default deny for that direction, so nothing else is allowed either.
+  - id: b
+    text: No ingress traffic, because the deny section puts `probe` into default deny and no allow rule exists.
+    explanation: Correct. A deny section puts the selected pods into default deny like an allow section, so an allow rule is needed for the traffic you keep.
+  - id: c
+    text: Only traffic from `drifter`.
+    explanation: The deny rule blocks `drifter`; it never allows it.
+  - id: d
+    text: All traffic, because a policy with only deny rules is ignored.
+    explanation: Cilium enforces a policy that has only deny rules.
+  correct_option: b
+  explanation: A deny section puts the selected pods into default deny like an allow section, so an allow rule is needed for the traffic you keep.
+- id: ats086-010-q31
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Name what the cluster entity includes
+  source_readings:
+  - sections/section-010/module-30/course-020-entities-cidr-deny-and-clusterwide-policies.md
+  prompt: 'An egress rule allows `toEntities: [cluster]`. Which destination does that rule also allow?'
+  options:
+  - id: a
+    text: Every address on the internet
+    explanation: That is the entity `world`.
+  - id: b
+    text: Only pods in the same namespace
+    explanation: The entity `cluster` covers every pod in the cluster, and more.
+  - id: c
+    text: The Kubernetes API server and the nodes
+    explanation: Correct. The entity `cluster` includes `host`, `remote-node` and `kube-apiserver` as well as every pod.
+  - id: d
+    text: Nothing, because entities work only in ingress rules
+    explanation: Entities work in `toEntities` and `fromEntities`.
+  correct_option: c
+  explanation: The entity `cluster` includes `host`, `remote-node` and `kube-apiserver` as well as every pod.
+- id: ats086-010-q32
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Select the namespace in a clusterwide policy
+  source_readings:
+  - sections/section-010/module-30/course-020-entities-cidr-deny-and-clusterwide-policies.md
+  prompt: A CiliumClusterwideNetworkPolicy must protect only the pods of namespace `starfleet`. What does its `endpointSelector` use?
+  options:
+  - id: a
+    text: An empty selector `{}`
+    explanation: An empty selector in a clusterwide policy selects every pod in the cluster.
+  - id: b
+    text: 'The field `metadata.namespace: starfleet` on the policy'
+    explanation: A clusterwide policy has no namespace.
+  - id: c
+    text: A `namespaceSelector` field
+    explanation: CiliumNetworkPolicy selectors have no `namespaceSelector` field.
+  - id: d
+    text: 'The label `io.kubernetes.pod.namespace: starfleet`'
+    explanation: Correct. Cilium adds the namespace of each pod as this label, so a clusterwide selector can match it.
+  correct_option: d
+  explanation: Cilium adds the namespace of each pod as this label, so a clusterwide selector can match it.
+- id: ats086-010-q14
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Place an HTTP rule in a CiliumNetworkPolicy
+  source_readings:
+  - sections/section-010/module-30/course-030-layer-7-http-rules.md
+  prompt: Where does a CiliumNetworkPolicy list an allowed HTTP method and path?
+  options:
+  - id: a
+    text: In a `podSelector` under `spec`
+    explanation: The selector only picks endpoints.
+  - id: b
+    text: In `ipBlock` under the peer
+    explanation: An address range does not describe HTTP requests.
+  - id: c
+    text: In an annotation on the Service
+    explanation: Annotations on a Service do not create policy.
+  - id: d
+    text: In `rules.http` under an entry of `toPorts`
+    explanation: Correct. HTTP rules belong to a port entry, so the port and the HTTP rule are matched together.
+  correct_option: d
+  explanation: HTTP rules belong to a port entry, so the port and the HTTP rule are matched together.
+- id: ats086-010-q15
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Name the component that enforces layer 7 rules
+  source_readings:
+  - sections/section-010/module-30/course-030-layer-7-http-rules.md
+  prompt: Which component inspects HTTP requests to enforce a layer 7 Cilium rule?
+  options:
+  - id: a
+    text: An Envoy proxy that the traffic is redirected to
+    explanation: Correct. Cilium redirects traffic that has a layer 7 rule to a proxy, and the proxy allows or denies each request.
+  - id: b
+    text: The kube-proxy on the node
+    explanation: kube-proxy handles Service routing and does not read HTTP.
+  - id: c
+    text: The kubelet
+    explanation: The kubelet does not enforce network policy.
+  - id: d
+    text: The CoreDNS pods
+    explanation: CoreDNS answers name queries only.
+  correct_option: a
+  explanation: Cilium redirects traffic that has a layer 7 rule to a proxy, and the proxy allows or denies each request.
+- id: ats086-010-q33
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Tell a layer 7 denial from a layer 4 drop
+  source_readings:
+  - sections/section-010/module-30/course-030-layer-7-http-rules.md
+  prompt: A CiliumNetworkPolicy allows `GET /healthz` from `shuttle` on port 9898. What does `shuttle` see when it requests `GET /version`?
+  options:
+  - id: a
+    text: A timeout, because the packets are dropped
+    explanation: A timeout is what a source that no rule names sees.
+  - id: b
+    text: HTTP `403` at once
+    explanation: Correct. Envoy receives the request, finds no matching HTTP rule and answers `403 Access denied`.
+  - id: c
+    text: HTTP `404`, because the path is not allowed
+    explanation: The proxy does not forward the request, so the server never answers.
+  - id: d
+    text: A refused connection
+    explanation: The TCP connection to the proxy succeeds.
+  correct_option: b
+  explanation: Envoy receives the request, finds no matching HTTP rule and answers `403 Access denied`.
+- id: ats086-010-q34
+  type: single_choice
+  difficulty: advanced
+  learning_objective: State what a deny rule cannot hold
+  source_readings:
+  - sections/section-010/module-30/course-030-layer-7-http-rules.md
+  prompt: An author wants to block `POST` requests with an `ingressDeny` rule that holds `rules.http`. What happens?
+  options:
+  - id: a
+    text: Cilium blocks only the `POST` requests.
+    explanation: Deny rules cannot hold layer 7 rules.
+  - id: b
+    text: 'It does not work: deny rules do not support layer 7 rules, so the methods to keep go in an allow rule.'
+    explanation: Correct. Deny rules work at layers 3 and 4 only, so allow the wanted methods in an allow rule instead.
+  - id: c
+    text: Envoy turns the deny rule into an allow rule.
+    explanation: Envoy does not change policy rules.
+  - id: d
+    text: The rule blocks every method except `POST`.
+    explanation: No such inversion exists.
+  correct_option: b
+  explanation: Deny rules work at layers 3 and 4 only, so allow the wanted methods in an allow rule instead.
+- id: ats086-010-q16
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain what a toFQDNs rule needs
+  source_readings:
+  - sections/section-010/module-30/course-040-dns-and-fqdn-policies.md
+  prompt: A policy allows egress with `toFQDNs` for one host name. What else must the pod be allowed to do?
+  options:
+  - id: a
+    text: Reach the API server
+    explanation: The API server is not part of name matching.
+  - id: b
+    text: Send DNS queries to the cluster DNS service, with a DNS rule that lets the agent see the answers
+    explanation: Correct. Cilium builds the allowed address list from the DNS answers that it sees.
+  - id: c
+    text: Send traffic to every IP address
+    explanation: This would make the name rule useless.
+  - id: d
+    text: Nothing else, because the name is resolved by the policy itself
+    explanation: Cilium learns the addresses from DNS answers, so the DNS traffic must pass its DNS rule.
+  correct_option: b
+  explanation: Cilium builds the allowed address list from the DNS answers that it sees.
+- id: ats086-010-q35
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Read the addresses that a toFQDNs rule learned
+  source_readings:
+  - sections/section-010/module-30/course-040-dns-and-fqdn-policies.md
+  prompt: A `toFQDNs` rule for `example.com` does not seem to work. Where do you see which addresses Cilium learned for the name?
+  options:
+  - id: a
+    text: '`kubectl get endpoints example.com`'
+    explanation: No Kubernetes object holds the learned addresses.
+  - id: b
+    text: '`cilium-dbg fqdn cache list` in the agent on the client pod''s node'
+    explanation: Correct. The DNS proxy of that agent saw the answers and keeps the learned addresses in its cache.
+  - id: c
+    text: The logs of the CoreDNS pods
+    explanation: CoreDNS answers queries but does not keep the Cilium cache.
+  - id: d
+    text: '`cilium-dbg fqdn cache list` in any agent of the cluster'
+    explanation: Each agent learns only from the DNS answers of its own pods.
+  correct_option: b
+  explanation: The DNS proxy of that agent saw the answers and keeps the learned addresses in its cache.

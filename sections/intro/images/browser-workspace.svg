@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 440" width="840" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">Layout of the astrona browser workspace</title>
+  <desc id="desc">The workspace page has a top bar with the environment type, a green Connected status and an End playground button. On the left is the task panel with a Hide task control and, at the bottom, All labs. On the right are tabs: a Terminal tab, an optional browser tab such as Hubble UI, and a plus button for another terminal. The terminal shows kubectl commands typed into the page.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; stroke-width: 1.5; }
+    .ask { fill: #fff7e0; stroke: #b7791f; stroke-width: 1.5; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; stroke-width: 1.5; }
+    .drop { fill: #fde8e8; stroke: #c53030; stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .strong { font-weight: 600; }
+    .sep { stroke: #d5dae1; stroke-width: 1; }
+  </style>
+
+  <rect class="frame" x="20" y="20" width="800" height="400" rx="10"/>
+
+  <rect class="box" x="36" y="36" width="768" height="44" rx="8"/>
+  <text class="label" x="54" y="63">PLAYGROUND</text>
+  <circle cx="586" cy="58" r="5" fill="#2f855a"/>
+  <text class="good strong" x="598" y="63">Connected</text>
+  <rect class="drop" x="688" y="44" width="104" height="28" rx="6"/>
+  <text x="740" y="63" text-anchor="middle">End playground</text>
+
+  <rect class="box" x="36" y="92" width="220" height="312" rx="8"/>
+  <text class="label" x="52" y="118">TASK</text>
+  <text x="240" y="118" text-anchor="end">&lt; Hide task</text>
+  <text x="52" y="148">Task text of a lab.</text>
+  <text x="52" y="168">Empty in a playground.</text>
+  <line class="sep" x1="36" y1="368" x2="256" y2="368"/>
+  <text x="52" y="392">All labs</text>
+
+  <rect class="ok" x="272" y="92" width="112" height="32" rx="6"/>
+  <text class="strong" x="328" y="113" text-anchor="middle">Terminal</text>
+  <rect class="ask" x="392" y="92" width="112" height="32" rx="6"/>
+  <text x="448" y="113" text-anchor="middle">Hubble UI</text>
+  <rect class="box" x="772" y="92" width="32" height="32" rx="6"/>
+  <text class="strong" x="788" y="113" text-anchor="middle">+</text>
+
+  <rect class="box" x="272" y="132" width="532" height="272" rx="8"/>
+  <text class="code" x="290" y="160">astrona-cli &gt; kubectl get nodes</text>
+  <text class="code" x="290" y="184">astrona-cli &gt; kubectl -n starfleet get pods</text>
+  <text class="code" x="290" y="208">astrona-cli &gt; _</text>
+  <text class="label" x="290" y="388">Press F6 to leave the terminal.</text>
+</svg>

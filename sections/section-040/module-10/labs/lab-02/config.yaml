@@ -1,0 +1,62 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-lab-040-01-02
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - docker.io/istio/pilot:1.31.4
+    - docker.io/istio/proxyv2:1.31.4
+    - curlimages/curl:8.22.0
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    nodes:
+      workers: 1
+bootstrap:
+  init:
+  - name: seed-lab
+    description: "Kind cluster with Istio 1.31.4 in sidecar mode. Namespace starfleet-086-040-01-02 requires strict mutual TLS and runs probe (HTTP on 9898, metrics on 9797) and shuttle. The DestinationRule probe turns client TLS off. Namespace outpost-086-040-01-02 is not injected and runs drifter."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: shuttle-reaches-probe
+    description: "The DestinationRule probe sets tls.mode ISTIO_MUTUAL for probe.starfleet-086-040-01-02.svc.cluster.local, and shuttle gets HTTP 200 from probe on port 9898"
+    type: file
+    source: validation/validate-shuttle-reaches-probe.sh
+    points: 1
+  - name: metrics-policy
+    description: "The PeerAuthentication probe-metrics selects app=probe, keeps STRICT for the workload and sets port 9797 to PERMISSIVE"
+    type: file
+    source: validation/validate-metrics-policy.sh
+    points: 1
+  - name: drifter-reads-metrics
+    description: "The pod drifter in outpost-086-040-01-02, which has no sidecar, gets HTTP 200 from http://probe.starfleet-086-040-01-02:9797/metrics"
+    type: file
+    source: validation/validate-drifter-reads-metrics.sh
+    points: 1
+  - name: drifter-refused-on-app-port
+    description: "drifter still has its plain connection to probe on port 9898 reset, and the namespace policy default still sets STRICT"
+    type: file
+    source: validation/validate-drifter-refused-on-app-port.sh
+    points: 1

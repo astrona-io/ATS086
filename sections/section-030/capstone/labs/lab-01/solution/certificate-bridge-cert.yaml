@@ -1,0 +1,13 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: bridge-cert
+  namespace: vault-086-030-cap
+spec:
+  secretName: bridge-tls
+  dnsNames:
+  - bridge.example.test
+  issuerRef:
+    name: starfleet-ca
+    kind: ClusterIssuer
+    group: cert-manager.io

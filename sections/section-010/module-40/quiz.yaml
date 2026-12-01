@@ -1,0 +1,303 @@
+# Knowledge check for this module. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats086-010-40
+course_id: ATS086
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: module-40
+  title: Observing And Troubleshooting Policy
+placement:
+  position: after
+  reading: sections/section-010/module-40/course-100-summary.md
+questions:
+- id: ats086-010-q19
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: State how Cilium derives an identity
+  source_readings:
+  - sections/section-010/module-40/course-010-enforcement-modes-endpoints-and-identities.md
+  prompt: What does a Cilium security identity represent?
+  options:
+  - id: a
+    text: A numeric identity for the set of labels of an endpoint
+    explanation: Correct. Pods with the same labels in the same namespace share one identity, and policy rules match identities.
+  - id: b
+    text: The IP address of the pod
+    explanation: Addresses change, identities follow labels.
+  - id: c
+    text: The name of the node
+    explanation: All pods on a node would share the identity.
+  - id: d
+    text: The service account token
+    explanation: Tokens do not decide identity here.
+  correct_option: a
+  explanation: Pods with the same labels in the same namespace share one identity, and policy rules match identities.
+- id: ats086-010-q20
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Describe default enforcement
+  source_readings:
+  - sections/section-010/module-40/course-010-enforcement-modes-endpoints-and-identities.md
+  prompt: In the default enforcement mode of Cilium, what happens to an endpoint that no policy selects?
+  options:
+  - id: a
+    text: It denies all traffic
+    explanation: Only an endpoint selected by a policy is restricted.
+  - id: b
+    text: It accepts all traffic
+    explanation: Correct. The default mode restricts an endpoint only after a rule selects it.
+  - id: c
+    text: It accepts only traffic from its own node
+    explanation: No such rule exists.
+  - id: d
+    text: It is removed from the cluster
+    explanation: Enforcement does not remove endpoints.
+  correct_option: b
+  explanation: The default mode restricts an endpoint only after a rule selects it.
+- id: ats086-010-q36
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Describe the always enforcement mode
+  source_readings:
+  - sections/section-010/module-40/course-010-enforcement-modes-endpoints-and-identities.md
+  prompt: A cluster runs Cilium with the enforcement mode `always`. A new pod starts and no policy selects it. What happens to its traffic?
+  options:
+  - id: a
+    text: It is allowed in both directions until a policy selects the pod.
+    explanation: That is the mode `default`.
+  - id: b
+    text: It is dropped in both directions, DNS included, until a policy allows it.
+    explanation: Correct. In the mode `always` every pod is in default deny in both directions, with or without a policy.
+  - id: c
+    text: Only its ingress traffic is dropped.
+    explanation: The mode `always` covers both directions.
+  - id: d
+    text: Cilium records it as `AUDIT` and forwards it.
+    explanation: That is audit mode.
+  correct_option: b
+  explanation: In the mode `always` every pod is in default deny in both directions, with or without a policy.
+- id: ats086-010-q37
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Change the enforcement mode of a running cluster
+  source_readings:
+  - sections/section-010/module-40/course-010-enforcement-modes-endpoints-and-identities.md
+  prompt: You set the key `enable-policy` in the ConfigMap `cilium-config` from `never` to `default`, but policies still have no effect. What is missing?
+  options:
+  - id: a
+    text: A restart of the Cilium agents, which read the ConfigMap when they start
+    explanation: Correct. The running agents keep the old mode until they restart.
+  - id: b
+    text: A restart of the API server
+    explanation: The API server does not enforce network policy.
+  - id: c
+    text: A new CiliumNetworkPolicy named `enable-policy`
+    explanation: The mode is a ConfigMap key, not a policy.
+  - id: d
+    text: Nothing; the change takes effect at once
+    explanation: The agents read the key only when they start.
+  correct_option: a
+  explanation: The running agents keep the old mode until they restart.
+- id: ats086-010-q17
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Filter dropped flows in Hubble
+  source_readings:
+  - sections/section-010/module-40/course-020-hubble-flows-and-verdicts.md
+  prompt: Which command lists flows that a policy dropped?
+  options:
+  - id: a
+    text: hubble status --dropped
+    explanation: The status command shows the health of Hubble, not flows.
+  - id: b
+    text: kubectl get flows --dropped
+    explanation: kubectl has no flows resource.
+  - id: c
+    text: hubble observe --verdict DROPPED
+    explanation: Correct. The verdict filter picks flows by the decision that Cilium made.
+  - id: d
+    text: hubble observe --verdict FORWARDED
+    explanation: This lists the flows that were allowed.
+  correct_option: c
+  explanation: The verdict filter picks flows by the decision that Cilium made.
+- id: ats086-010-q38
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Choose the agent that records an ingress drop
+  source_readings:
+  - sections/section-010/module-40/course-020-hubble-flows-and-verdicts.md
+  prompt: '`probe` runs on node B and `shuttle` on node A. An ingress policy on `probe` drops a request from `shuttle`. In which agent do you run `hubble observe` to see the drop?'
+  options:
+  - id: a
+    text: The agent on node A
+    explanation: Node A sends the packet; the ingress decision happens on the node of the destination.
+  - id: b
+    text: The agent on node B
+    explanation: Correct. The ingress policy of `probe` is enforced on its own node, so that agent records the drop.
+  - id: c
+    text: Any agent, because every agent records every flow of the cluster
+    explanation: Each agent records only the flows of its own node; Hubble Relay combines them.
+  - id: d
+    text: None, because Hubble does not record dropped flows
+    explanation: Hubble records dropped flows with the verdict `DROPPED`.
+  correct_option: b
+  explanation: The ingress policy of `probe` is enforced on its own node, so that agent records the drop.
+- id: ats086-010-q39
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Filter policy decisions and print them as JSON
+  source_readings:
+  - sections/section-010/module-40/course-020-hubble-flows-and-verdicts.md
+  prompt: Which command prints, as JSON, the newest policy decision that dropped traffic from `starfleet/shuttle`?
+  options:
+  - id: a
+    text: '`hubble observe --type policy-verdict --verdict DROPPED --from-pod starfleet/shuttle -o json --last 1`'
+    explanation: Correct. `--type policy-verdict` picks the policy decisions, the other filters narrow them, and `-o json` prints the full record.
+  - id: b
+    text: '`hubble observe --verdict FORWARDED --to-pod starfleet/shuttle -o json`'
+    explanation: This shows allowed flows to `shuttle`, not drops from it.
+  - id: c
+    text: '`kubectl get ciliumnetworkpolicy -o json`'
+    explanation: This prints the policy objects, not the flows.
+  - id: d
+    text: '`hubble status -o json`'
+    explanation: This shows the health of Hubble.
+  correct_option: a
+  explanation: '`--type policy-verdict` picks the policy decisions, the other filters narrow them, and `-o json` prints the full record.'
+- id: ats086-010-q40
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Relate the Hubble UI to hubble observe
+  source_readings:
+  - sections/section-010/module-40/course-020-hubble-flows-and-verdicts.md
+  prompt: How do the flows in the Hubble UI relate to the output of `hubble observe`?
+  options:
+  - id: a
+    text: The UI shows only allowed flows.
+    explanation: The UI shows dropped flows too.
+  - id: b
+    text: The UI runs its own packet capture, so it can show other flows.
+    explanation: The UI captures nothing itself.
+  - id: c
+    text: The UI shows the same flows, collected from every node by Hubble Relay.
+    explanation: Correct. Hubble in each agent records the flows, Relay collects them and the UI draws them.
+  - id: d
+    text: The UI shows the policy objects, not flows.
+    explanation: The UI shows flows with their verdicts.
+  correct_option: c
+  explanation: Hubble in each agent records the flows, Relay collects them and the UI draws them.
+- id: ats086-010-q18
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain audit mode
+  source_readings:
+  - sections/section-010/module-40/course-030-monitor-audit-mode-and-metrics.md
+  prompt: What does audit mode do for an endpoint?
+  options:
+  - id: a
+    text: It drops all traffic and records it
+    explanation: That would be enforcement.
+  - id: b
+    text: It disables Hubble for the endpoint
+    explanation: Audit mode adds records, it does not remove them.
+  - id: c
+    text: It deletes the policies of the endpoint
+    explanation: Policies stay in place.
+  - id: d
+    text: It does not drop traffic that a policy would deny, and it records the flow with an audit verdict
+    explanation: Correct. Audit mode lets an administrator test a policy without cutting connections.
+  correct_option: d
+  explanation: Audit mode lets an administrator test a policy without cutting connections.
+- id: ats086-010-q41
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Enable audit mode for one endpoint
+  source_readings:
+  - sections/section-010/module-40/course-030-monitor-audit-mode-and-metrics.md
+  prompt: You enabled audit mode for the `probe` endpoint with `cilium-dbg endpoint config <id> PolicyAuditMode=Enabled`. Later the Cilium agent on that node restarts. What is true afterwards?
+  options:
+  - id: a
+    text: Audit mode is still on, because the setting is stored in the CiliumEndpoint object.
+    explanation: The per-endpoint option is not kept across an agent restart.
+  - id: b
+    text: Audit mode is on for every endpoint of the cluster.
+    explanation: Only the key `policy-audit-mode` in `cilium-config` turns it on for every endpoint.
+  - id: c
+    text: The endpoint is back in normal enforcement, so the policy drops traffic again.
+    explanation: Correct. The per-endpoint setting is lost when the agent restarts; set it again or use `policy-audit-mode` for a lasting setting.
+  - id: d
+    text: The policies of the endpoint are deleted.
+    explanation: Policies are Kubernetes objects and stay in place.
+  correct_option: c
+  explanation: The per-endpoint setting is lost when the agent restarts; set it again or use `policy-audit-mode` for a lasting setting.
+- id: ats086-010-q21
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Find the cause of a drop from a label typo
+  source_readings:
+  - sections/section-010/module-40/course-040-a-troubleshooting-method.md
+  prompt: A default deny policy exists. An allow policy names the label `shuttel` and `shuttle` pods are dropped. What do the flows show?
+  options:
+  - id: a
+    text: Forwarded flows, because the allow policy exists
+    explanation: The allow policy matches no pod, so it allows nothing.
+  - id: b
+    text: Audit flows, because policies are never enforced for typos
+    explanation: Enforcement is on.
+  - id: c
+    text: Dropped flows from `shuttle`, because the allow policy does not match the labels of that pod
+    explanation: Correct. A selector that matches no pod allows nothing, so the default deny policy drops the traffic.
+  - id: d
+    text: No flows, because Hubble does not see dropped traffic
+    explanation: Hubble shows dropped flows.
+  correct_option: c
+  explanation: A selector that matches no pod allows nothing, so the default deny policy drops the traffic.
+- id: ats086-010-q22
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Choose the check that proves a policy drop
+  source_readings:
+  - sections/section-010/module-40/course-040-a-troubleshooting-method.md
+  prompt: A request from `shuttle` to `probe` times out and a policy may be the cause. Which step shows whether a policy dropped it?
+  options:
+  - id: a
+    text: Restart every node
+    explanation: This hides the cause and takes the cluster down.
+  - id: b
+    text: Delete all policies
+    explanation: This removes protection and does not find the cause.
+  - id: c
+    text: Upgrade Cilium
+    explanation: An upgrade does not explain a policy decision.
+  - id: d
+    text: Look at the flows in Hubble for the verdict and the identities
+    explanation: Correct. The verdict and the identities show whether a policy dropped the traffic.
+  correct_option: d
+  explanation: The verdict and the identities show whether a policy dropped the traffic.
+- id: ats086-010-q42
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Read a curl exit code
+  source_readings:
+  - sections/section-010/module-40/course-040-a-troubleshooting-method.md
+  prompt: A request from `shuttle` ends with `curl` exit code `7`. What does that tell you?
+  options:
+  - id: a
+    text: A policy dropped the packets.
+    explanation: A policy drop usually shows as a timeout, exit code `28`.
+  - id: b
+    text: A packet reached the destination and nothing listens on that port, so the policy is not the cause.
+    explanation: Correct. Exit code `7` is a refused connection.
+  - id: c
+    text: The name did not resolve.
+    explanation: A failed name lookup is a different error.
+  - id: d
+    text: The server answered with HTTP `403`.
+    explanation: An HTTP answer means the connection worked.
+  correct_option: b
+  explanation: Exit code `7` is a refused connection.

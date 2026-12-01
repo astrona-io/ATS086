@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 400" width="840" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">PeerAuthentication scopes</title>
+  <desc id="desc">A mesh policy in istio-system applies to every workload. A namespace policy named default without a selector overrides it for one namespace. A workload policy with a selector overrides the namespace policy for matching pods, and portLevelMtls overrides one port of that workload. The narrowest scope decides.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="frame" x="30" y="30" width="780" height="330" rx="10"/>
+  <text class="label" x="46" y="53">Mesh: PeerAuthentication in istio-system, no selector</text>
+  <rect class="frame" x="60" y="80" width="720" height="260" rx="10"/>
+  <text class="label" x="76" y="103">Namespace starfleet: PeerAuthentication default, no selector, mode STRICT</text>
+  <rect class="frame" x="90" y="130" width="660" height="190" rx="10"/>
+  <text class="label" x="106" y="153">Workload: PeerAuthentication with selector app: probe, mode STRICT</text>
+  <rect class="drop" x="130" y="190" width="260" height="80" rx="8"/>
+  <text x="260" y="226" text-anchor="middle">port 9898</text>
+  <text x="260" y="244" text-anchor="middle">STRICT: plain client reset</text>
+  <rect class="ok" x="450" y="190" width="260" height="80" rx="8"/>
+  <text x="580" y="226" text-anchor="middle">port 9797 (portLevelMtls)</text>
+  <text x="580" y="244" text-anchor="middle">PERMISSIVE: plain client allowed</text>
+  <text class="label" x="420" y="388" text-anchor="middle">The narrowest scope that matches decides the mode.</text>
+</svg>

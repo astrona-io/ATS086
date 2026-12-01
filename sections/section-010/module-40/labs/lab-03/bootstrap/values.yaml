@@ -1,0 +1,28 @@
+# Cilium Helm values for this lab.
+# Images use tags, not digests, so that they match the preloaded images.
+operator:
+  replicas: 1
+  image:
+    useDigest: false
+image:
+  useDigest: false
+envoy:
+  image:
+    useDigest: false
+ipam:
+  mode: kubernetes
+policyEnforcementMode: never
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+    image:
+      useDigest: false
+  ui:
+    enabled: true
+    frontend:
+      image:
+        useDigest: false
+    backend:
+      image:
+        useDigest: false
