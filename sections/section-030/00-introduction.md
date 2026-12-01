@@ -19,7 +19,7 @@ The section moves from one HTTPS listener to TLS on every hop:
 
 Each module has its own playground: a private `kind` cluster that runs Kubernetes v1.37 with Envoy Gateway. Start it from the first page of the module and keep it running while you read, because every page has commands to try.
 
-When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks your result. Each module ends with a summary and a short knowledge check. The section ends with a capstone lab that combines the skills.
+When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks your result. Each module ends with a summary and a short knowledge check.
 
 ## By the end of this section
 

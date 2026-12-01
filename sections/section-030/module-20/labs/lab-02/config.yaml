@@ -1,0 +1,66 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-lab-030-02-02
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - docker.io/envoyproxy/gateway:v1.10.0
+    - docker.io/envoyproxy/envoy:distroless-v1.40.2
+    - quay.io/jetstack/cert-manager-cainjector:v1.22.0-alpha.0
+    - quay.io/jetstack/cert-manager-controller:v1.22.0-alpha.0
+    - quay.io/jetstack/cert-manager-startupapicheck:v1.22.0-alpha.0
+    - quay.io/jetstack/cert-manager-webhook:v1.22.0-alpha.0
+    - curlimages/curl:8.22.0
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    nodes:
+      workers: 1
+bootstrap:
+  init:
+  - name: seed-lab
+    description: Install Envoy Gateway v1.10.0 and cert-manager v1.22.0-alpha.0 with Gateway API support, then seed the ClusterIssuer starfleet-ca, the vault namespace, probe, the HTTPRoute bridge and shuttle.
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: certificate-ready-in-vault
+    description: The Certificate bridge-cert in vault-086-030-02-02 covers bridge.example.test, comes from the ClusterIssuer starfleet-ca, writes the Secret bridge-tls and is Ready
+    type: file
+    source: validation/validate-certificate-ready-in-vault.sh
+    points: 1
+  - name: reference-grant
+    description: A ReferenceGrant in vault-086-030-02-02 lets Gateways from starfleet-086-030-02-02 refer to the Secret bridge-tls
+    type: file
+    source: validation/validate-reference-grant.sh
+    points: 1
+  - name: gateway-resolves-secret-in-vault
+    description: Gateway bridge terminates TLS for bridge.example.test with the Secret bridge-tls from vault-086-030-02-02, and the listener is Programmed with resolved references
+    type: file
+    source: validation/validate-gateway-resolves-secret-in-vault.sh
+    points: 1
+  - name: https-with-ca-issuer
+    description: shuttle gets HTTP 200 from https://bridge.example.test/healthz with the starfleet-ca CA, and no copy of the Secret exists in starfleet-086-030-02-02
+    type: file
+    source: validation/validate-https-with-ca-issuer.sh
+    points: 1

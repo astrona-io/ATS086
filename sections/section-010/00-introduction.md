@@ -18,7 +18,7 @@ The section moves from the standard API to Cilium and back to the cluster as a w
 
 Each module has its own playground: a private `kind` cluster that runs Kubernetes v1.37 with Cilium 1.21.0-pre.4 as the network plugin. Start it from the first page of the module and keep it running while you read, because every page has commands to try.
 
-When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks your result by sending real requests. Each module ends with a summary and a short knowledge check, and the section ends with a capstone lab that locks down a whole namespace.
+When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks your result by sending real requests. Each module ends with a summary and a short knowledge check.
 
 ## By the end of this section
 

@@ -17,7 +17,7 @@ The section moves from proving identity to using it:
 
 Each module has its own playground: a private `kind` cluster that runs Kubernetes v1.37. The mesh modules add Istio 1.31.4 in sidecar mode. Start the playground from the first page of the module and keep it running while you read, because every page has commands to try.
 
-When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks the result with real requests from client pods. Each module ends with a summary and a short knowledge check. A capstone lab combines the skills of the section.
+When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks the result with real requests from client pods. Each module ends with a summary and a short knowledge check.
 
 ## By the end of this section
 

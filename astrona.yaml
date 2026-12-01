@@ -167,6 +167,37 @@ modules:
     title: Designing Policies For A Multi-Tier Application
     path: sections/section-010/module-20/course-040-designing-policies-for-a-multi-tier-application.md
   - type: reading
+    title: Lock Down A Namespace In Both Directions — Task
+    path: sections/section-010/module-20/labs/lab-03/question.md
+  - type: lab
+    title: Lock Down A Namespace In Both Directions
+    path: sections/section-010/module-20/labs/lab-03
+    difficulty: advanced
+    estimated_duration: 20m
+    topic: network-security-and-policy
+    task_kind: build
+    tags:
+    - ckne
+    - network-security-and-policy
+    - networkpolicy
+    - default-deny
+    - egress
+    - dns
+    - namespaceselector
+    - cilium
+    learning_goals:
+    - Close a namespace in both directions with a default deny policy
+    - Allow one client in the namespace and one labeled client in another namespace
+    - Verify the blocked paths from real clients
+    resources:
+    - name: Kubernetes network policies
+      url: https://kubernetes.io/docs/concepts/services-networking/network-policies/
+    - name: Declare network policy
+      url: https://kubernetes.io/docs/tasks/administer-cluster/declare-network-policy/
+  - type: reading
+    title: Lock Down A Namespace In Both Directions — Solution
+    path: sections/section-010/module-20/labs/lab-03/solution.md
+  - type: reading
     title: Summary
     path: sections/section-010/module-20/course-100-summary.md
   - type: quiz
@@ -472,37 +503,6 @@ modules:
     path: sections/section-010/module-50/quiz.yaml
     question_count: 11
     pass_score: 70
-  - type: reading
-    title: 'Capstone: Lock Down A Namespace — Task'
-    path: sections/section-010/capstone/labs/lab-01/question.md
-  - type: lab
-    title: 'Capstone: Lock Down A Namespace'
-    path: sections/section-010/capstone/labs/lab-01
-    difficulty: advanced
-    estimated_duration: 20m
-    topic: network-security-and-policy
-    task_kind: build
-    tags:
-    - ckne
-    - network-security-and-policy
-    - networkpolicy
-    - default-deny
-    - egress
-    - dns
-    - namespaceselector
-    - cilium
-    learning_goals:
-    - Close a namespace in both directions with a default deny policy
-    - Allow one client in the namespace and one labeled client in another namespace
-    - Verify the blocked paths from real clients
-    resources:
-    - name: Kubernetes network policies
-      url: https://kubernetes.io/docs/concepts/services-networking/network-policies/
-    - name: Declare network policy
-      url: https://kubernetes.io/docs/tasks/administer-cluster/declare-network-policy/
-  - type: reading
-    title: 'Capstone: Lock Down A Namespace — Solution'
-    path: sections/section-010/capstone/labs/lab-01/solution.md
 - id: module-020
   title: Implementing Node and Pod Level Encryption
   description: 'Explains transparent encryption in Cilium: WireGuard for pod traffic, encryption coverage and strict ingress mode, IPsec with its keys and rotation, strict mode, and how to prove encryption with tcpdump on the node.'
@@ -758,35 +758,6 @@ modules:
     path: sections/section-020/module-30/quiz.yaml
     question_count: 10
     pass_score: 70
-  - type: reading
-    title: Encrypt And Harden Cluster Traffic — Task
-    path: sections/section-020/capstone/labs/lab-01/question.md
-  - type: lab
-    title: Encrypt And Harden Cluster Traffic
-    path: sections/section-020/capstone/labs/lab-01
-    difficulty: advanced
-    estimated_duration: 20m
-    topic: network-security-and-policy
-    task_kind: build
-    tags:
-    - ckne
-    - network-security-and-policy
-    - cilium
-    - wireguard
-    - encryption
-    - node-encryption
-    learning_goals:
-    - Enable WireGuard pod encryption, strict ingress mode and strict egress mode in one upgrade
-    - Make every Cilium agent run the new configuration
-    - Verify that cross-node traffic is encrypted
-    resources:
-    - name: Cilium transparent encryption with WireGuard
-      url: https://docs.cilium.io/en/stable/security/network/encryption-wireguard/
-    - name: Cilium transparent encryption with IPsec
-      url: https://docs.cilium.io/en/stable/security/network/encryption-ipsec/
-  - type: reading
-    title: Encrypt And Harden Cluster Traffic — Solution
-    path: sections/section-020/capstone/labs/lab-01/solution.md
 - id: module-030
   title: Managing TLS Certificates for Gateway API
   description: Explains TLS termination on Gateway API listeners, certificate Secrets, cert-manager issuers and certificates, the Gateway annotation, ReferenceGrant, renewal, redirects and several certificates, BackendTLSPolicy, TLS passthrough with TLSRoute and client certificates on the Gateway.
@@ -856,6 +827,35 @@ modules:
   - type: reading
     title: Cross-Namespace References, Renewal And Troubleshooting
     path: sections/section-030/module-20/course-020-cross-namespace-references-renewal-and-troubleshooting.md
+  - type: reading
+    title: Use A Certificate From Another Namespace — Task
+    path: sections/section-030/module-20/labs/lab-02/question.md
+  - type: lab
+    title: Use A Certificate From Another Namespace
+    path: sections/section-030/module-20/labs/lab-02
+    difficulty: advanced
+    estimated_duration: 20m
+    topic: network-security-and-policy
+    task_kind: build
+    tags:
+    - ckne
+    - network-security-and-policy
+    - cert-manager
+    - gateway-api
+    - referencegrant
+    - tls
+    learning_goals:
+    - Issue a certificate in a separate namespace
+    - Grant a Gateway access to the Secret with a ReferenceGrant
+    - Verify the HTTPS request and the issuer
+    resources:
+    - name: Gateway API TLS
+      url: https://gateway-api.sigs.k8s.io/guides/tls/
+    - name: cert-manager Gateway API support
+      url: https://cert-manager.io/docs/usage/gateway/
+  - type: reading
+    title: Use A Certificate From Another Namespace — Solution
+    path: sections/section-030/module-20/labs/lab-02/solution.md
   - type: reading
     title: Issue A Gateway Certificate With cert-manager — Task
     path: sections/section-030/module-20/labs/lab-01/question.md
@@ -1057,35 +1057,6 @@ modules:
     path: sections/section-030/module-40/quiz.yaml
     question_count: 7
     pass_score: 70
-  - type: reading
-    title: Gateway Certificate Capstone — Task
-    path: sections/section-030/capstone/labs/lab-01/question.md
-  - type: lab
-    title: Gateway Certificate Capstone
-    path: sections/section-030/capstone/labs/lab-01
-    difficulty: advanced
-    estimated_duration: 20m
-    topic: network-security-and-policy
-    task_kind: build
-    tags:
-    - ckne
-    - network-security-and-policy
-    - cert-manager
-    - gateway-api
-    - referencegrant
-    - tls
-    learning_goals:
-    - Issue a certificate in a separate namespace
-    - Grant a Gateway access to the Secret with a ReferenceGrant
-    - Verify the HTTPS request and the issuer
-    resources:
-    - name: Gateway API TLS
-      url: https://gateway-api.sigs.k8s.io/guides/tls/
-    - name: cert-manager Gateway API support
-      url: https://cert-manager.io/docs/usage/gateway/
-  - type: reading
-    title: Gateway Certificate Capstone — Solution
-    path: sections/section-030/capstone/labs/lab-01/solution.md
 - id: module-040
   title: Implementing Pod-level Authentication and Authorization
   description: Explains workload identity and SPIFFE, sidecar mutual TLS, PeerAuthentication modes and scopes, DestinationRule TLS modes, AuthorizationPolicy rules, actions and evaluation order, ServiceAccount tokens with RBAC, and JWT checks with RequestAuthentication.
@@ -1364,34 +1335,6 @@ modules:
     path: sections/section-040/module-40/quiz.yaml
     question_count: 6
     pass_score: 70
-  - type: reading
-    title: Workload Identity Capstone — Task
-    path: sections/section-040/capstone/labs/lab-01/question.md
-  - type: lab
-    title: Workload Identity Capstone
-    path: sections/section-040/capstone/labs/lab-01
-    difficulty: advanced
-    estimated_duration: 20m
-    topic: network-security-and-policy
-    task_kind: build
-    tags:
-    - ckne
-    - network-security-and-policy
-    - istio
-    - mtls
-    - authorizationpolicy
-    learning_goals:
-    - Require strict mutual TLS
-    - Allow one identity with one method
-    - Verify every caller and method
-    resources:
-    - name: Istio mutual TLS
-      url: https://istio.io/latest/docs/tasks/security/authentication/authn-policy/
-    - name: Istio authorization
-      url: https://istio.io/latest/docs/tasks/security/authorization/authz-http/
-  - type: reading
-    title: Workload Identity Capstone — Solution
-    path: sections/section-040/capstone/labs/lab-01/solution.md
   - type: quiz
     title: 'Final Knowledge Check: Network Security and Policy'
     path: sections/final-domain-quiz.yaml

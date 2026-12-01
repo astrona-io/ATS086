@@ -42,7 +42,7 @@ The names have no technical meaning. They are just easy to tell apart in a comma
 
 ## How the course is laid out
 
-The course has one section for each objective. Each section starts with a short introduction and a list of what you will learn in it. A section then has several modules, and each module covers one topic. A capstone lab at the end of each section combines the skills of its modules in one task.
+The course has one section for each objective. Each section starts with a short introduction and a list of what you will learn in it. A section then has several modules, and each module covers one topic.
 
 A module has four kinds of pages. The landing page lists the goals, what you should know first and the order of the parts. The parts do the real teaching, one idea per part. A graded lab comes right after the part it practises. The summary page closes the module and repeats the key ideas, and a short knowledge check follows it.
 
