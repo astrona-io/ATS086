@@ -8,16 +8,30 @@ metadata:
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     nodes:
       workers: 1
     networking:
       disableDefaultCNI: true
       podSubnet: 10.244.0.0/16
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI, the web page that shows the flows Hubble records in the cluster
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
 bootstrap:
   init:
   - name: install-stack-and-seed
-    description: "Two-node kind cluster with Cilium 1.20.2 and WireGuard pod encryption, plus the `probe` Service and the `shuttle` pod, scheduled on different nodes."
+    description: "Two-node kind cluster with Cilium 1.21.0-pre.4 and WireGuard pod encryption, plus the `probe` Service and the `shuttle` pod, scheduled on different nodes."
     type: file
     source: bootstrap/setup.sh
 teardown:

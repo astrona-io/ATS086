@@ -1,21 +1,18 @@
----
-draft: true
-exam_objectives:
-- Implementing Node and Pod Level Encryption
----
 # Summary
 
-Proof of encryption comes from three places: the agent status, the packets on the node interface, and a rule that drops anything unencrypted. The encryption line of the agent status names WireGuard, the interface `cilium_wg0`, the port 51871 and the number of peers. The list of peers must contain every other node.
+Turning encryption on is only half the job. You also prove that it works and stop traffic from bypassing it.
 
-A packet capture on `cilium_wg0` shows plain pod packets, because encryption happens after that point. A capture on the node interface shows UDP packets on port 51871 and no plain pod traffic. The absence of the application port on the node interface is the proof.
+The configuration shows up in three places: the Helm values, the ConfigMap `cilium-config` and the running agent. `cilium-dbg config -r -o json` shows what an agent loaded when it started, and that is what decides the traffic. `cilium-dbg encrypt status` on every agent shows the mode, the interface `cilium_wg0`, the public key and the number of peers. `cilium-dbg status` adds the listen port 51871 on its `Encryption:` line.
 
-Strict mode turns that proof into a rule. It drops pod traffic between nodes that is not encrypted, within a CIDR that normally equals the pod range. It needs the correct range, peers on every node and, when node encryption is off, the option that allows remote node identities.
+`tcpdump` on the node gives the proof on the wire. Capture inside the agent container, because it runs in the host network of the node. On `cilium_wg0`, packets are plain, because that is the point before encryption. On `eth0`, WireGuard traffic is UDP on port 51871 with an unreadable payload. In the default tunnel mode, traffic that is not encrypted leaves `eth0` as VXLAN on UDP port 8472, and `tcpdump -A` prints the inner HTTP request as text. A host-network client that calls a pod on another node is such a flow until node encryption is on. IPsec traffic is ESP.
 
-Each agent creates its own key pair and publishes the public key on its `CiliumNode`. The header of WireGuard reduces the usable packet size by 60 bytes for IPv4. A fixed order of checks finds a broken tunnel: peers, keys, UDP port 51871 and the agent log.
+Strict egress mode drops pod traffic to a CIDR when it is not encrypted. The Helm values are `encryption.strictMode.egress.enabled`, `encryption.strictMode.egress.cidr` and `encryption.strictMode.egress.allowRemoteNodeIdentities`, which tunnel mode needs. Strict ingress mode, `encryption.strictMode.ingress.enabled`, drops unencrypted pod traffic that arrives at a node and needs WireGuard.
 
-- Status line: mode, interface, port and peers.
-- Node interface capture: UDP 51871 and no plain pod traffic.
-- Strict mode: drops unencrypted pod traffic.
-- Large responses that hang point to MTU.
+Key facts to remember:
+
+- Check the running agents, not only the Helm values.
+- `eth0`: UDP 51871 means encrypted, UDP 8472 with readable text means plain, ESP means IPsec.
+- Strict mode keys live under `encryption.strictMode.egress`. The old keys without `egress` are ignored.
+- A broken tunnel times out between nodes while same-node traffic works. Check peers, keys and UDP 51871.
 
 <!-- astrona:playground:destroy -->

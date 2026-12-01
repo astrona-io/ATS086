@@ -8,10 +8,10 @@ fi
 bootstrap_directory="$(cd "$(dirname "$0")" && pwd)"
 charts="$(mktemp -d)"
 trap 'rm -rf "$charts"' EXIT
-curl --fail --silent --show-error --location --max-time 120 https://helm.cilium.io/cilium-1.20.2.tgz -o "$charts/cilium.tgz"
+curl --fail --silent --show-error --location --max-time 120 https://helm.cilium.io/cilium-1.21.0-pre.4.tgz -o "$charts/cilium.tgz"
 python3 - "$charts/cilium.tgz" <<'CHECKSUM'
 import hashlib, sys
-assert hashlib.sha256(open(sys.argv[1], 'rb').read()).hexdigest() == 'b2afd87b7f75f875f92a14559f14f59b7babbb479d968e3fd625a20bf30ec20e', 'Chart checksum differs'
+assert hashlib.sha256(open(sys.argv[1], 'rb').read()).hexdigest() == 'c913f29730b65d916433a19eed24c557db2c6fa75d4039e03895f0aa09f51bb2', 'Chart checksum differs'
 CHECKSUM
 helm upgrade --install cilium "$charts/cilium.tgz" --namespace kube-system --values "$bootstrap_directory/values.yaml" --wait --timeout 300s
 kubectl -n kube-system rollout status daemonset/cilium --timeout=300s

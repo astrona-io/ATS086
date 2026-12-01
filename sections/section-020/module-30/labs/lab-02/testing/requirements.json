@@ -1,0 +1,63 @@
+{
+  "context": "kind-astro-ats-086-lab-020-03-02",
+  "cluster": "astro-ats-086-lab-020-03-02",
+  "namespace": "starfleet-086-020-03-02",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "probe",
+      "namespace": "starfleet-086-020-03-02",
+      "expected": {
+        "metadata": {
+          "name": "probe",
+          "namespace": "starfleet-086-020-03-02"
+        },
+        "spec": {
+          "replicas": 1,
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "probe"
+              }
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "shuttle",
+      "namespace": "starfleet-086-020-03-02",
+      "expected": {
+        "metadata": {
+          "name": "shuttle",
+          "namespace": "starfleet-086-020-03-02",
+          "labels": {
+            "app": "shuttle"
+          }
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "pod",
+      "name": "relay",
+      "namespace": "starfleet-086-020-03-02",
+      "expected": {
+        "metadata": {
+          "name": "relay",
+          "namespace": "starfleet-086-020-03-02",
+          "labels": {
+            "app": "relay"
+          }
+        },
+        "spec": {
+          "hostNetwork": true
+        }
+      },
+      "state": "pod"
+    }
+  ],
+  "behavior": []
+}

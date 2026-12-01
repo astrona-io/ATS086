@@ -1,56 +1,81 @@
----
-draft: true
-exam_objectives:
-- Implementing Node and Pod Level Encryption
----
 # Reading Status And Peers
 
-A working application does not show that its traffic is encrypted. The Cilium agent reports the encryption state of its node, and the node has a WireGuard interface that lists its peers. This part reads both, so that you can confirm the state before you test any packets.
+A working application does not show that its traffic is encrypted. The Cilium agent reports the encryption state of its node, and it can print the configuration it loaded when it started. This page reads both, so that you know the state before you look at any packet.
 
-## Enabling encryption
+## Enable WireGuard in the playground
 
-The playground starts without encryption. Enable WireGuard with the Helm chart, keep the existing values and restart the agents so that they read the new configuration.
+The playground starts without encryption. Save the values in `values-wireguard.yaml`:
 
-<!-- astrona:playground:renew -->
+```yaml
+encryption:
+  enabled: true
+  type: wireguard
+```
+
+Upgrade the release, keep the existing values and restart the agents:
 
 ```sh
 helm repo add cilium https://helm.cilium.io
-helm upgrade cilium cilium/cilium --version 1.20.2 --namespace kube-system --reuse-values --set encryption.enabled=true --set encryption.type=wireguard --wait --timeout 300s
+helm upgrade cilium cilium/cilium --version 1.21.0-pre.4 --namespace kube-system --reuse-values -f values-wireguard.yaml --wait --timeout 300s
 kubectl -n kube-system rollout restart daemonset/cilium
 kubectl -n kube-system rollout status daemonset/cilium --timeout=300s
 ```
 
-The Helm chart writes `enable-wireguard: "true"` to the ConfigMap `cilium-config`. The agents read the ConfigMap only at start, so the restart is needed.
+## Three places that show the configuration
+
+The same setting shows up in three places, and each one answers a different question:
+
+| Place | Command | Question it answers |
+| --- | --- | --- |
+| Helm release | `helm -n kube-system get values cilium` | What did the administrator ask for? |
+| ConfigMap | `kubectl -n kube-system get configmap cilium-config -o yaml` | What will an agent read when it starts? |
+| Running agent | `cilium-dbg config -r -o json` in the agent | What did this agent load when it started? |
+
+When the three disagree, the last one is the truth for traffic. An agent that started before a change still runs the old setting.
+
+`cilium-dbg config -r` prints the full runtime configuration of the agent. With `-o json` the output is JSON, and the field names match the agent options, for example `EncryptNode` or `EnableEncryptionStrictModeEgress`. Filter it on your machine:
+
+```sh
+kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg config -r -o json | grep -i encrypt
+```
 
 ## The agent status
 
-Each agent has a status command. The encryption line of its output names the mode and the tunnel interface.
-
-```sh
-kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg status | grep Encryption
-```
-
-The line starts with `Encryption: Wireguard`. It names the interface `cilium_wg0`, the public key of the node, the listening port 51871 and the number of peers. In a two-node cluster, each node has one peer. If the line says `Disabled`, the agent did not read the new setting.
-
-The command `ds/cilium` selects one pod of the DaemonSet. To read both nodes, list the agent pods and query each one by name.
-
-## The WireGuard interface
-
-The agent creates a network interface named `cilium_wg0` on the node. The `wg` tool is not part of the agent image, but Cilium prints the same information in its own command.
+`cilium-dbg encrypt status` prints the encryption state of one agent:
 
 ```sh
 kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg encrypt status
 ```
 
-The output lists the encryption mode, the interface and each peer with its allowed addresses. A peer that is missing here has no tunnel, and traffic to that node is not encrypted.
+With WireGuard, the output shows `Encryption: Wireguard`, the interface `cilium_wg0`, the public key of the node and the number of peers. In a two-node cluster, each node has one peer. If it shows `Disabled`, the agent runs with the old setting.
 
-## What you know now
+`cilium-dbg status` gives the same facts on one line. Its `Encryption:` line also names the listen port, 51871:
 
-The status line proves that the agent runs WireGuard, and the encrypt status lists the peers. A missing peer or a `Disabled` line means that the setting has not taken effect on that node. The next question is whether packets on the wire are really encrypted.
+```sh
+kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg status | grep Encryption
+```
+
+`ds/cilium` picks one pod of the DaemonSet. To read every node, loop over the agent pods:
+
+```sh
+for pod in $(kubectl -n kube-system get pods -l k8s-app=cilium -o name); do
+  kubectl -n kube-system exec "$pod" -c cilium-agent -- cilium-dbg encrypt status
+done
+```
+
+## The peers
+
+The debug output lists each peer of `cilium_wg0` with its public key, endpoint, allowed IPs and last handshake. `jq` runs on your machine and picks the `encryption` section:
+
+```sh
+kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg debuginfo --output json | jq .encryption
+```
+
+A peer that is missing here has no tunnel, and traffic to that node is not encrypted. A peer without a recent handshake has a tunnel that never came up.
 
 ## Common pitfalls
 
 > [!WARNING]
-> - **Changing the Helm values without a restart.** The agents keep the old setting.
-> - **Checking one node.** A second node can still have the old configuration.
-> - **Ignoring the peer count.** One peer fewer than the number of other nodes means a missing tunnel.
+> - **Changing the Helm values without a restart.** The ConfigMap changes, but the running agents keep the old setting.
+> - **Checking one node.** A second node can still run the old configuration.
+> - **Ignoring the peer count.** Fewer peers than other nodes means a missing tunnel.

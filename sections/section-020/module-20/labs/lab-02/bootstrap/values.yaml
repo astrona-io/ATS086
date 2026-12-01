@@ -1,0 +1,11 @@
+# Cilium Helm values for this environment.
+operator:
+  replicas: 1
+ipam:
+  mode: kubernetes
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+  ui:
+    enabled: true

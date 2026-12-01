@@ -1,23 +1,18 @@
----
-draft: true
-exam_objectives:
-- Implementing Node and Pod Level Encryption
----
 # Summary
 
-Pod encryption leaves node traffic in plain form: traffic between nodes, from pods to nodes and from nodes to pods. Node-to-node encryption closes this gap, and IPsec offers a second method for pod traffic.
+Pod encryption leaves node traffic plain: traffic between nodes, from pods to nodes, from nodes to pods and of host-network pods. Node-to-node encryption closes this gap for WireGuard. IPsec is the second way Cilium encrypts pod traffic.
 
-## What you learned
+Node-to-node encryption is an addition to WireGuard. You turn it on with `encryption.nodeEncryption=true`, and the chart writes `encrypt-node: "true"` to `cilium-config`. The agents add the node addresses to the allowed IPs of each peer, so node traffic uses the same tunnel. Nodes with the label `node-role.kubernetes.io/control-plane` opt out, because the tunnel setup needs the API server first. The `Encryption:` line of `cilium-dbg status` shows `NodeEncryption: Enabled` on a worker and `OptedOut` on a control-plane node. The feature is beta, and redirected load balancer traffic with XDP acceleration or DSR is not covered.
 
-Node-to-node encryption is an addition to WireGuard, and it is enabled with `encryption.nodeEncryption=true`. The agents add the node addresses to the allowed IPs of each peer, so node traffic uses the same tunnel as pod traffic. The ConfigMap key is `encrypt-node`. Control-plane nodes are opted out by default through the label `node-role.kubernetes.io/control-plane`, because the tunnel setup needs the API server. The feature is beta and has limits with some load balancer modes.
+IPsec reads a pre-shared key from the Secret `cilium-ipsec-keys` in the namespace of Cilium. The key line has four fields: key ID with a plus sign, algorithm, key in hexadecimal and size, for example `3+ rfc4106(gcm(aes)) <40 hex characters> 128`. The plus sign gives every pair of nodes its own derived key. The key ID is the SPI of the IPsec states, which you see with `ip xfrm state`. To rotate, write the next key ID, from 1 to 15 and then back to 1, with new key material. The agents watch the Secret and install the new key without a restart. They remove the old one after `encryption.ipsec.keyRotationDuration`.
 
-IPsec reads a pre-shared key from the Secret `cilium-ipsec-keys` in the namespace of Cilium. The value has four fields: key ID, algorithm, hexadecimal key and size. A plus sign after the key ID turns on per-tunnel keys. The traffic is ESP, and a capture that filters for ESP shows it. Key rotation patches the Secret with the next key ID, in the range 1 to 15, and the agents roll out the new key. Do not rotate during an upgrade, and do not change the algorithm or the size during a rotation.
+WireGuard suits clusters that want automatic keys. IPsec suits clusters that must name an approved algorithm. A service mesh with mTLS is a second way to encrypt pod traffic and also proves workload identity. Service traffic is encrypted because the Service address becomes a pod address before the packet leaves the node.
 
-- Pod encryption alone does not protect node traffic.
-- The control plane is opted out of node encryption by default.
-- The IPsec Secret must be in the same namespace as Cilium.
-- Rotation is a task that the operator runs.
+Key facts to remember:
 
-The choice between WireGuard and IPsec depends on the kernel, the required algorithms and the need for key rotation control. Encryption applies to traffic between pods and nodes, and the path through a Service must be checked too, because the destination pod can be on another node.
+- `encryption.nodeEncryption` works only with WireGuard. Control-plane nodes opt out.
+- The IPsec Secret is `cilium-ipsec-keys` in `kube-system`, with one key named `keys`.
+- Rotate with the next key ID and new key material. Keep the algorithm and size, and do not restart.
+- IPsec traffic is ESP, not TCP or UDP.
 
 <!-- astrona:playground:destroy -->

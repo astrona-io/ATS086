@@ -1,54 +1,73 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Encryption Capstone (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-086-lab-020-cap
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     nodes:
       workers: 1
     networking:
       disableDefaultCNI: true
       podSubnet: 10.244.0.0/16
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI, the web page that shows the flows Hubble records in the cluster
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
 bootstrap:
   init:
   - name: install-stack-and-seed
-    description: "Two-node kind cluster with Cilium 1.20.2 and no encryption, plus `probe` and `shuttle` in starfleet on different nodes."
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: wireguard-and-node-encryption-in-config
-    description: "The ConfigMap enables WireGuard and node encryption"
-    type: file
-    source: validation/validate-wireguard-and-node-encryption-in-config.sh
-    hint: "Set encryption.enabled, encryption.type=wireguard and encryption.nodeEncryption=true."
-  - name: agents-report-wireguard
-    description: "Every Cilium agent reports Wireguard encryption"
-    type: file
-    source: validation/validate-agents-report-wireguard.sh
-    hint: "Restart the DaemonSet and wait for the rollout."
-  - name: public-keys-published
-    description: "Every CiliumNode publishes a WireGuard public key"
-    type: file
-    source: validation/validate-public-keys-published.sh
-    hint: "Each agent writes the annotation network.cilium.io/wg-pub-key after it starts WireGuard."
-  - name: cross-node-traffic-works
-    description: "shuttle reaches probe on another node"
-    type: file
-    source: validation/validate-cross-node-traffic-works.sh
-    hint: "The request must return HTTP 200."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: wireguard-agents
+    description: Every Cilium agent reports Wireguard with one peer, and every CiliumNode publishes the public key that its agent reports
+    type: file
+    source: validation/validate-wireguard-agents.sh
+    points: 1
+  - name: node-encryption
+    description: The ConfigMap cilium-config has encrypt-node set to true, every running agent loaded it, and the worker reports NodeEncryption Enabled
+    type: file
+    source: validation/validate-node-encryption.sh
+    points: 1
+  - name: strict-egress
+    description: Every running agent loaded strict egress mode for 10.244.0.0/16 with remote node identities allowed
+    type: file
+    source: validation/validate-strict-egress.sh
+    points: 1
+  - name: traffic-encrypted
+    description: shuttle receives HTTP 200 from probe on the other node, and the requests arrive through cilium_wg0
+    type: file
+    source: validation/validate-traffic-encrypted.sh
+    points: 1

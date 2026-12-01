@@ -6,3 +6,9 @@ ipam:
 encryption:
   enabled: true
   type: wireguard
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+  ui:
+    enabled: true

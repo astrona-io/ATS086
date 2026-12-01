@@ -1,6 +1,10 @@
+---
+exam_objectives:
+- Implementing Node and Pod Level Encryption
+---
 # Overview: Verifying And Hardening Encryption (Playground)
 
-This is a playground, not a lab. It starts a fresh two-node kind cluster (Kubernetes v1.35.0) with Cilium 1.20.2 as the network plugin, creates the example workloads, and waits. There is no task, no `astrona submit` and no pass or fail.
+This is a playground, not a lab. It starts a fresh two-node kind cluster (Kubernetes v1.37) with Cilium 1.21.0-pre.4 as the network plugin, creates the example workloads, and waits. There is no task, no `astrona submit` and no pass or fail.
 
 Connect to it first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
 
@@ -15,12 +19,12 @@ export KUBECONFIG="$(astrona kubeconfig ats-086-playground-020-03)"
 | `starfleet` | Deployment `probe` and Service `probe` | A small HTTP server (podinfo) on port 9898 |
 | `starfleet` | Pod `shuttle` | A client pod with `curl`, scheduled on a different node than `probe` |
 
-Encryption is off at the start. WireGuard needs a kernel module on the machine that runs the container engine.
+Encryption is off at the start. WireGuard needs kernel support (Linux 5.6 or newer, or the WireGuard module) on the machine that runs the container engine.
 
 ## Practice tasks
 
 - Enable WireGuard with a Helm upgrade and restart the agents.
-- Read the encryption line of `cilium-dbg status` and the output of `cilium-dbg encrypt status` on each agent.
-- Install `tcpdump` in an agent container and capture on `cilium_wg0` and on `eth0` while `shuttle` sends requests.
-- Enable strict mode for the pod range `10.244.0.0/16` and repeat the request.
-- Print the `network.cilium.io/wg-pub-key` annotation of each `CiliumNode`.
+- Read `cilium-dbg encrypt status` and the `Encryption:` line of `cilium-dbg status` on each agent.
+- Install `tcpdump` in the agent container on the `probe` node. Capture on `eth0` with the filter `udp port 51871`, and on `cilium_wg0` with the filter `tcp port 9898`, while `shuttle` sends requests.
+- Enable strict egress mode with `encryption.strictMode.egress.enabled=true`, `cidr=10.244.0.0/16` and `allowRemoteNodeIdentities=true`, restart the agents and repeat the request.
+- Check what each agent loaded with `cilium-dbg config -r -o json`.

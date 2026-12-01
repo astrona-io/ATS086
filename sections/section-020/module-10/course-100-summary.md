@@ -1,25 +1,20 @@
----
-draft: true
-exam_objectives:
-- Implementing Node and Pod Level Encryption
----
 # Summary
 
-By default the traffic between pods on different nodes travels in plain form over the node network. Transparent encryption lets the network plugin protect it without any change in the application. In Cilium, WireGuard provides this protection.
+By default, traffic between pods on different nodes crosses the node network in plain form. Transparent encryption lets the network plugin protect it without any change in the application. In Cilium, WireGuard is the simplest way to do this.
 
-## What you learned
+WireGuard is a VPN protocol in the Linux kernel with fixed cryptography. When it is on, each Cilium agent creates the interface `cilium_wg0` and a key pair. The private key stays in a file on the node. The public key goes into the annotation `network.cilium.io/wg-pub-key` on the `CiliumNode` of that node. Each agent reads the keys of the other nodes and adds one peer per remote node, with the pod addresses of that node as allowed IPs. Encrypted traffic travels as UDP on port 51871. The handshake replaces the session keys about every two minutes.
 
-WireGuard is a kernel VPN protocol with fixed cryptography. Each Cilium agent creates the interface `cilium_wg0`, generates a key pair, keeps the private key on the node and publishes the public key in the annotation `network.cilium.io/wg-pub-key` on its `CiliumNode`. The agents read the keys of the other nodes through the Kubernetes API and configure one peer for each remote node, with the pod addresses of that node as allowed IPs. Encrypted traffic travels as UDP on port 51871.
+The datapath sends packets for pods on other nodes through `cilium_wg0`. Traffic that stays on one node is not encrypted. Traffic to or from the node itself, and traffic of host-network pods, is not covered by pod encryption.
 
-The datapath sends packets for pods on other nodes through the tunnel interface. Traffic that stays on one node is not encrypted. The default scope is traffic between Cilium-managed pods. Traffic that involves the node itself is not covered by this option.
+Two Helm values turn WireGuard on: `encryption.enabled=true` and `encryption.type=wireguard`. The chart sets `enable-wireguard` in the ConfigMap `cilium-config`, and the agents read it only at start, so restart the DaemonSet `cilium`. To prove the result, check every agent with `cilium-dbg encrypt status`, compare the public keys with the `CiliumNode` annotations, and watch the byte counters of `cilium_wg0` grow while pods talk across nodes.
 
-Two Helm values enable the feature: `encryption.enabled=true` and `encryption.type=wireguard`. They set `enable-wireguard` in the ConfigMap `cilium-config`, and the agents must restart to read it. The status line `Encryption: Wireguard` on every agent, the annotation on every node and the peer list with recent handshakes confirm that it works. The kernel must support WireGuard, and UDP port 51871 must be open between the nodes.
+Encryption protects traffic on the wire, and network policy decides which pods may talk. A cluster needs both. A service mesh with mutual TLS is a second way to encrypt pod traffic.
 
-- The application sees no difference, so only the node shows the proof.
-- The peer count equals the number of nodes minus one.
+Key facts to remember:
+
+- Interface `cilium_wg0`, UDP port 51871, one peer per other node.
+- The public key is on the `CiliumNode`. No Secret holds a WireGuard key.
 - Same-node traffic is not encrypted.
-- Check every agent and every node, not only one.
-
-WireGuard keys belong to each node. The Cilium agent creates the key pair, publishes the public key on the node and rotates session keys on its own. Encryption protects traffic on the wire and network policy decides which pods may talk, so a cluster needs both.
+- A changed setting needs an agent restart, and you check every agent, not one.
 
 <!-- astrona:playground:destroy -->

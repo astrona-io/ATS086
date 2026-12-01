@@ -1,6 +1,10 @@
+---
+exam_objectives:
+- Implementing Node and Pod Level Encryption
+---
 # Overview: Node Encryption And IPsec (Playground)
 
-This is a playground, not a lab. It starts a fresh two-node kind cluster (Kubernetes v1.35.0) with Cilium 1.20.2, enables WireGuard pod encryption, creates the example workloads and waits. There is no task, no `astrona submit` and no pass or fail.
+This is a playground, not a lab. It starts a fresh two-node kind cluster (Kubernetes v1.37) with Cilium 1.21.0-pre.4, enables WireGuard pod encryption, creates the example workloads and waits. There is no task, no `astrona submit` and no pass or fail.
 
 Connect to it first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
 
@@ -19,9 +23,8 @@ WireGuard pod encryption is on. Node-to-node encryption is off.
 
 ## Practice tasks
 
-- Print `encrypt-node` from the ConfigMap `cilium-config` and note the value.
-- Run `kubectl get nodes -L node-role.kubernetes.io/control-plane` and find the node that is opted out.
-- Enable node-to-node encryption with a Helm upgrade and restart the agents.
-- Read the encryption line on every agent and compare the lines of the two nodes.
-- Print the ConfigMap option `node-encryption-opt-out-labels`.
-- Write the IPsec Secret command into a file and explain each field. Do not apply it, because the cluster uses WireGuard.
+- Print `encrypt-node` from the ConfigMap `cilium-config`. The key is missing while node encryption is off.
+- Find the control-plane node with `kubectl get nodes -l node-role.kubernetes.io/control-plane`. Cilium opts this node out of node encryption.
+- Enable node-to-node encryption with a Helm upgrade that sets `encryption.nodeEncryption=true`, restart the agents and compare the `Encryption:` line of `cilium-dbg status` on the two nodes.
+- Print the ConfigMap key `node-encryption-opt-out-labels`.
+- Write the key line for an IPsec Secret and explain each field. Do not apply it, because this cluster uses WireGuard.

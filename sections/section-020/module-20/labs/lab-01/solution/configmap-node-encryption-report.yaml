@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: node-encryption-report
+  namespace: starfleet-086-020-02-01
+data:
+  opted-out: CONTROL_PLANE_NODE

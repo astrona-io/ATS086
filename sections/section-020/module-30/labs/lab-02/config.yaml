@@ -1,0 +1,68 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-lab-020-03-02
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    nodes:
+      workers: 1
+    networking:
+      disableDefaultCNI: true
+      podSubnet: 10.244.0.0/16
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI, the web page that shows the flows Hubble records in the cluster
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
+bootstrap:
+  init:
+  - name: install-stack-and-seed
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: wireguard-port
+    description: The ConfigMap capture-report records, in wireguard-port, the UDP port that carries the encrypted shuttle traffic between the nodes
+    type: file
+    source: validation/validate-wireguard-port.sh
+    points: 1
+  - name: plain-flow
+    description: The ConfigMap capture-report names, in plain-client, the client whose requests cross the node network unencrypted, and in plain-port the UDP port that carries them
+    type: file
+    source: validation/validate-plain-flow.sh
+    points: 1
+  - name: flight-code
+    description: The ConfigMap capture-report records, in flight-code, the value of the X-Flight-Code header that the plain client sends
+    type: file
+    source: validation/validate-flight-code.sh
+    points: 1

@@ -1,0 +1,73 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-lab-020-02-02
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    nodes:
+      workers: 1
+    networking:
+      disableDefaultCNI: true
+      podSubnet: 10.244.0.0/16
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI, the web page that shows the flows Hubble records in the cluster
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
+bootstrap:
+  init:
+  - name: install-stack-and-seed
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: ipsec-secret
+    description: "The Secret cilium-ipsec-keys in kube-system holds one key line: a key ID from 1 to 15 with a plus sign, rfc4106(gcm(aes)), 40 hexadecimal characters and the size 128"
+    type: file
+    source: validation/validate-ipsec-secret.sh
+    points: 1
+  - name: ipsec-config
+    description: The Helm release cilium enables encryption of type ipsec, and the ConfigMap cilium-config has enable-ipsec set to true
+    type: file
+    source: validation/validate-ipsec-config.sh
+    points: 1
+  - name: agents-ipsec
+    description: Every Cilium agent reports IPsec encryption with at least one key in use
+    type: file
+    source: validation/validate-agents-ipsec.sh
+    points: 1
+  - name: cross-node-esp
+    description: Every node has IPsec states whose SPI is the key ID of the Secret, and shuttle still receives HTTP 200 from probe
+    type: file
+    source: validation/validate-cross-node-esp.sh
+    points: 1

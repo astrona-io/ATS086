@@ -1,51 +1,98 @@
-# Enable WireGuard Pod Traffic Encryption: Solution
+# Enable WireGuard Pod Traffic Encryption — Solution
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+You solve this lab with one Helm upgrade and a restart of the Cilium agents. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
 
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-086-lab-020-01-01)"
-```
+## Step 1: look at the starting state
 
-## Step 1: Check the starting state
+Check where the pods run and what the agents report now:
 
 ```sh
-kubectl -n starfleet get pods -o wide
-kubectl -n kube-system exec ds/cilium -- cilium-dbg status | grep Encryption
+kubectl -n starfleet-086-020-01-01 get pods -o wide
+helm -n kube-system get values cilium
+kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg encrypt status
 ```
 
-The pods run on two different nodes. The encryption line shows that encryption is off.
+The `NODE` column shows `shuttle` and `probe` on different nodes. The encryption status shows `Disabled`.
 
-## Step 2: Upgrade the release
+## Step 2: enable WireGuard in the Helm release (check `wireguard-config`)
 
-The option `--reuse-values` keeps the values of the installed release. The two `--set` options enable encryption and select WireGuard.
+The Helm chart turns `encryption.enabled` and `encryption.type` into the ConfigMap key `enable-wireguard` in `cilium-config`. `--reuse-values` keeps the values the release already has, so the upgrade changes only encryption.
+
+Save this as `values-cilium.yaml`:
+
+```yaml
+encryption:
+  enabled: true
+  type: wireguard
+```
+
+Upgrade the release:
 
 ```sh
 helm repo add cilium https://helm.cilium.io
-helm upgrade cilium cilium/cilium --version 1.20.2 --namespace kube-system --reuse-values --set encryption.enabled=true --set encryption.type=wireguard --wait --timeout 300s
+helm upgrade cilium cilium/cilium --version 1.21.0-pre.4 --namespace kube-system --reuse-values --values values-cilium.yaml --wait --timeout 300s
 ```
 
-## Step 3: Restart the agents
+Then check the ConfigMap:
 
-The agents read the ConfigMap at start. Restart the DaemonSet and wait until it is ready.
+```sh
+kubectl -n kube-system get configmap cilium-config -o jsonpath='{.data.enable-wireguard}{"\n"}'
+```
+
+It prints `true`.
+
+## Step 3: restart the agents (check `agents-wireguard`)
+
+An agent reads `cilium-config` only when it starts. Restart the DaemonSet and wait for the rollout:
 
 ```sh
 kubectl -n kube-system rollout restart daemonset/cilium
 kubectl -n kube-system rollout status daemonset/cilium --timeout=300s
 ```
 
-## Step 4: Check every agent
+Read the status of every agent:
 
 ```sh
-kubectl -n kube-system get configmap cilium-config -o jsonpath='{.data.enable-wireguard}{"\n"}'
 for pod in $(kubectl -n kube-system get pods -l k8s-app=cilium -o name); do
-  kubectl -n kube-system exec "$pod" -c cilium-agent -- cilium-dbg status | grep Encryption
+  kubectl -n kube-system exec "$pod" -c cilium-agent -- cilium-dbg encrypt status
 done
-kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
 ```
 
-The ConfigMap value must be `true`, every line must start with `Encryption: Wireguard`, and the request must print 200. Submit with `astrona submit -c sections/section-020/module-10/labs/lab-01`, then remove the environment with `astrona destroy ats-086-lab-020-01-01`.
+Each agent shows `Encryption: Wireguard`, the interface `cilium_wg0` and one peer, the other node.
+
+## Step 4: compare the public keys (check `public-keys`)
+
+Each agent creates its own key pair and publishes the public key on its `CiliumNode`. The other agent reads it from there to set up its peer:
+
+```sh
+kubectl get ciliumnodes -o custom-columns='NAME:.metadata.name,KEY:.metadata.annotations.network\.cilium\.io/wg-pub-key'
+```
+
+Each key matches the `Public key:` line of the agent on the same node.
+
+## Step 5: test the encrypted path (check `cross-node-encrypted`)
+
+Find the `probe` node and read the received bytes of `cilium_wg0` in its agent, which runs in the host network of the node:
+
+```sh
+PROBE_NODE=$(kubectl -n starfleet-086-020-01-01 get pods -l app=probe -o jsonpath='{.items[0].spec.nodeName}')
+AGENT=$(kubectl -n kube-system get pods -l k8s-app=cilium --field-selector spec.nodeName="$PROBE_NODE" -o name)
+kubectl -n kube-system exec "$AGENT" -c cilium-agent -- cat /sys/class/net/cilium_wg0/statistics/rx_bytes
+kubectl -n starfleet-086-020-01-01 exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet-086-020-01-01:9898/healthz
+kubectl -n kube-system exec "$AGENT" -c cilium-agent -- cat /sys/class/net/cilium_wg0/statistics/rx_bytes
+```
+
+The request prints `200`, and the second byte count is higher than the first.
+
+## Step 6: submit
+
+When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> If an agent reports an error at start, the kernel of the machine that runs the container engine may not support WireGuard. Check the agent log with `kubectl -n kube-system logs <pod>`.
+> Do not leave out `--reuse-values`. Without it, Helm resets every other value of the release to the chart default.
+>
+> Do not stop after the Helm upgrade. The ConfigMap changes at once, but the running agents keep the old setting until they restart.
+>
+> Do not copy public keys by hand. The agents create and publish them.

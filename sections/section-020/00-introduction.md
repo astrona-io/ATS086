@@ -1,37 +1,31 @@
----
-draft: true
-exam_objectives:
-- Implementing Node and Pod Level Encryption
----
 # Implementing Node and Pod Level Encryption
 
-This section covers transparent encryption of traffic between nodes. It explains how Cilium agents build WireGuard tunnels, which traffic they cover, how node-to-node encryption closes the gap for node traffic and how IPsec uses a key Secret and a rotation procedure. The exercises use a two-node cluster and require WireGuard support in the kernel of the host.
+Picture two pods on two different nodes. When one pod sends a request to the other, the packet leaves the first node and crosses the network between the nodes. Out of the box, Kubernetes sends that packet in plain form: anyone who can read the network can read the request, its headers and its body.
 
-Each module has a landing page, several reading parts and a summary. The readings use a private playground for hands-on steps. Each module has one graded lab, and the section ends with a capstone lab and a knowledge check.
+Transparent encryption changes this without any change to the application. The network plugin, here Cilium, encrypts each packet before it leaves the node and decrypts it on the other node. Cilium can do this with WireGuard, a modern tunnel with keys that the nodes manage themselves, or with IPsec, the older standard that uses a pre-shared key.
 
-## Modules
+Encryption is easy to switch on and easy to get wrong. Some traffic is not covered, a running agent can keep an old setting, and a working application proves nothing about the wire. In this section, you learn how to turn encryption on, what it covers, and how to prove that it works.
 
-**Transparent Encryption With WireGuard**
+## What you will learn
 
-- Explain how agents create keys and peers.
-- Name the interface, port and protocol.
-- State which traffic is encrypted.
-- Read the status line and the peer count.
+The section moves from pod traffic to node traffic and then to proof:
 
-**Node Encryption And IPsec**
+- **Transparent Encryption With WireGuard.** How Cilium creates a WireGuard key pair on every node and shares the public keys, which traffic the tunnel covers and which it does not, how to read the encryption status of each agent, and how encryption and network policy work together.
+- **Node Encryption And IPsec.** Extend WireGuard to traffic between the nodes themselves, and see why the control-plane node opts out. Set up IPsec with a key Secret, rotate the key without downtime, and choose between WireGuard, IPsec and a service mesh.
+- **Verifying And Hardening Encryption.** Read what each agent loaded, prove encryption on the wire with `tcpdump`, find traffic that still crosses the network in plain form, and drop unencrypted pod traffic with strict mode.
 
-- Explain the control-plane opt-out.
-- Enable node-to-node encryption.
-- Create the IPsec key Secret.
-- Describe key rotation.
+## How this section works
 
-**Verifying And Hardening Encryption**
+Each module has its own playground: a private `kind` cluster with two nodes that runs Kubernetes v1.37 and Cilium. Start it from the first page of the module and keep it running while you read, because every page has commands to try. Encryption needs kernel support for WireGuard or IPsec on the machine that runs the container engine.
 
-- Read WireGuard status and peers.
-- Capture packets to prove that traffic is encrypted.
-- Enable strict mode.
-- Recognize key, packet size and failure signs.
+When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks your result. Each module ends with a summary and a short knowledge check, and the section ends with a capstone lab that combines the skills.
 
-## Labs and quiz
+## By the end of this section
 
-The labs are marked UNTESTED: they passed static checks and have not been run. The capstone lab combines the skills of the section. The quiz has single-choice questions and a pass score of 70 percent.
+You will be able to:
+
+- enable WireGuard encryption with Helm values and confirm on every agent that it runs, with its interface, port and peers;
+- explain which traffic WireGuard encrypts, and why traffic between pods on the same node is not encrypted;
+- add node-to-node encryption and explain why the control-plane node opts out;
+- create the IPsec key Secret and rotate the key with the next key ID;
+- prove encryption with `tcpdump` on the node, and enable strict mode so that unencrypted pod traffic is dropped.

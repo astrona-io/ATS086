@@ -1,0 +1,216 @@
+# Knowledge check for module-10 of section-020. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats086-020-01
+course_id: ATS086
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-020
+  title: Transparent Encryption With WireGuard
+placement:
+  position: after
+  reading: sections/section-020/module-10/course-100-summary.md
+questions:
+- id: ats086-020-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: State what pod traffic looks like without encryption
+  source_readings:
+  - sections/section-020/module-10/course-010-how-wireguard-encryption-works.md
+  prompt: Without transparent encryption, how does a packet from a pod on one node to a pod on another node cross the node network?
+  options:
+  - id: a
+    text: Encrypted by the kubelet.
+    explanation: The kubelet does not encrypt pod traffic.
+  - id: b
+    text: Encrypted by the API server.
+    explanation: The API server is not in the data path.
+  - id: c
+    text: In plain form, readable by anyone who can capture traffic on the network.
+    explanation: Correct. The network plugin adds no protection by default.
+  - id: d
+    text: Encrypted with the Service account token.
+    explanation: Tokens do not protect packets.
+  correct_option: c
+  explanation: The network plugin adds no protection by default.
+- id: ats086-020-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Name the interface, protocol and port of Cilium WireGuard
+  source_readings:
+  - sections/section-020/module-10/course-010-how-wireguard-encryption-works.md
+  prompt: Which interface and port do the Cilium agents use for WireGuard?
+  options:
+  - id: a
+    text: The interface `cilium_wg0` and UDP port 51871.
+    explanation: Correct. The agent creates `cilium_wg0` and listens on UDP 51871.
+  - id: b
+    text: The interface `wg-cilium` and TCP port 51820.
+    explanation: Both names are wrong.
+  - id: c
+    text: The interface `cilium_vxlan` and UDP port 8472.
+    explanation: That is the tunnel interface for VXLAN.
+  - id: d
+    text: The interface `eth0` and TCP port 443.
+    explanation: WireGuard uses its own interface and UDP.
+  correct_option: a
+  explanation: The agent creates `cilium_wg0` and listens on UDP 51871.
+- id: ats086-020-q03
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain how public keys are shared
+  source_readings:
+  - sections/section-020/module-10/course-010-how-wireguard-encryption-works.md
+  prompt: How does a Cilium agent learn the WireGuard public key of another node?
+  options:
+  - id: a
+    text: It reads the key from a Secret in `kube-system`.
+    explanation: The IPsec method uses a Secret, WireGuard does not.
+  - id: b
+    text: It reads the annotation `network.cilium.io/wg-pub-key` on the `CiliumNode` object of that node.
+    explanation: Correct. Each agent publishes its key on its own `CiliumNode`, and the others watch it.
+  - id: c
+    text: A certificate authority signs the key.
+    explanation: WireGuard needs no certificate authority.
+  - id: d
+    text: It asks the remote node over plain HTTP.
+    explanation: Keys are distributed through the API server.
+  correct_option: b
+  explanation: Each agent publishes its key on its own `CiliumNode`, and the others watch it.
+- id: ats086-020-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: State which traffic is not encrypted
+  source_readings:
+  - sections/section-020/module-10/course-010-how-wireguard-encryption-works.md
+  prompt: Which connection is not encrypted by WireGuard pod encryption?
+  options:
+  - id: a
+    text: A connection between two pods on the same node.
+    explanation: Correct. Packets that stay on one node are not encrypted, because the raw traffic can be seen on that node.
+  - id: b
+    text: A connection between two pods on different nodes.
+    explanation: This is the traffic that the option protects.
+  - id: c
+    text: A connection from a pod to a Service backend on another node.
+    explanation: The backend address is on another node, so it is encrypted.
+  - id: d
+    text: A connection from a pod on node A to a pod on node B through a Service.
+    explanation: The translated backend is on another node, so it is encrypted.
+  correct_option: a
+  explanation: Packets that stay on one node are not encrypted, because the raw traffic can be seen on that node.
+- id: ats086-020-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Read the status line
+  source_readings:
+  - sections/section-020/module-10/course-010-how-wireguard-encryption-works.md
+  - sections/section-020/module-10/course-020-inspecting-and-troubleshooting-the-tunnel.md
+  prompt: A cluster has three nodes with WireGuard enabled. What peer count does an agent report?
+  options:
+  - id: a
+    text: 3, one for each node.
+    explanation: The node does not peer with itself.
+  - id: b
+    text: The number of pods on the node.
+    explanation: Peers are nodes, not pods.
+  - id: c
+    text: 1, because only the control plane is a peer.
+    explanation: Every other node is a peer.
+  - id: d
+    text: 2, because the count is the number of nodes minus one.
+    explanation: Correct. Each node has one peer for every other node.
+  correct_option: d
+  explanation: Each node has one peer for every other node.
+- id: ats086-020-q06
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Diagnose a missing handshake
+  source_readings:
+  - sections/section-020/module-10/course-020-inspecting-and-troubleshooting-the-tunnel.md
+  prompt: The keys on all nodes look correct, but the peer list shows no recent handshake and cross-node requests time out. What is the most likely cause?
+  options:
+  - id: a
+    text: A firewall blocks UDP port 51871 between the nodes.
+    explanation: Correct. The handshake travels as UDP on that port.
+  - id: b
+    text: The ConfigMap is missing.
+    explanation: The keys exist, so the configuration was read.
+  - id: c
+    text: The pods run on the same node.
+    explanation: Then no tunnel is needed and requests would work.
+  - id: d
+    text: The Secret `cilium-ipsec-keys` is missing.
+    explanation: WireGuard does not use that Secret.
+  correct_option: a
+  explanation: The handshake travels as UDP on that port.
+- id: ats086-020-q17
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain why the agents must restart after a Helm upgrade
+  source_readings:
+  - sections/section-020/module-10/course-020-inspecting-and-troubleshooting-the-tunnel.md
+  prompt: 'After `helm upgrade` with `encryption.enabled=true` and `encryption.type=wireguard`, the ConfigMap `cilium-config` has `enable-wireguard: "true"`, but every agent still reports `Disabled`. What is missing?'
+  options:
+  - id: a
+    text: A restart of the DaemonSet `cilium`, because the agents read the ConfigMap only when they start.
+    explanation: Correct. The running agents keep the setting they loaded at start.
+  - id: b
+    text: The Secret `cilium-ipsec-keys`.
+    explanation: WireGuard does not use a key Secret.
+  - id: c
+    text: A restart of every application pod.
+    explanation: The agents, not the application pods, hold the encryption setting.
+  - id: d
+    text: A new kind cluster.
+    explanation: The setting can be changed on a running cluster.
+  correct_option: a
+  explanation: The chart writes the ConfigMap at once, but an agent reads it only at start. `kubectl -n kube-system rollout restart daemonset/cilium` loads the new setting.
+- id: ats086-020-q18
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain how encryption and network policy work together
+  source_readings:
+  - sections/section-020/module-10/course-040-encryption-and-network-policy-together.md
+  prompt: WireGuard encryption is on. Which statement about NetworkPolicy is true?
+  options:
+  - id: a
+    text: Policy is no longer needed, because the tunnel accepts only encrypted traffic.
+    explanation: The tunnel carries every connection that policy allows, from any pod.
+  - id: b
+    text: Policy still decides which pods may connect; encryption only hides the packets on the network between nodes.
+    explanation: Correct. They answer two different questions.
+  - id: c
+    text: Policy is ignored for traffic that goes through `cilium_wg0`.
+    explanation: Cilium enforces policy with or without encryption.
+  - id: d
+    text: Policy now encrypts the traffic it allows.
+    explanation: Policy never encrypts anything.
+  correct_option: b
+  explanation: Encryption decides who can read traffic between nodes. Policy decides which pods may talk at all. A cluster needs both.
+- id: ats086-020-q19
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Name a second way to encrypt pod traffic
+  source_readings:
+  - sections/section-020/module-10/course-040-encryption-and-network-policy-together.md
+  prompt: Besides encryption in the network plugin, which approach also encrypts pod-to-pod traffic?
+  options:
+  - id: a
+    text: A NetworkPolicy with an egress rule.
+    explanation: Policy filters traffic; it does not encrypt it.
+  - id: b
+    text: A Service of type `ClusterIP`.
+    explanation: A Service only gives a stable address.
+  - id: c
+    text: A service mesh such as Istio with mutual TLS (mTLS) between workloads.
+    explanation: Correct. The mesh encrypts each connection between the workloads.
+  - id: d
+    text: A ConfigMap that lists the pod addresses.
+    explanation: A ConfigMap holds configuration, not keys for traffic.
+  correct_option: c
+  explanation: A service mesh with mTLS encrypts at the application connection and also proves the identity of both workloads.

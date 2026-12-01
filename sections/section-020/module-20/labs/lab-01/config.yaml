@@ -1,54 +1,73 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Enable Node-To-Node Encryption (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-086-lab-020-02-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     nodes:
       workers: 1
     networking:
       disableDefaultCNI: true
       podSubnet: 10.244.0.0/16
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI, the web page that shows the flows Hubble records in the cluster
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
 bootstrap:
   init:
   - name: install-stack-and-seed
-    description: "Two-node kind cluster with Cilium 1.20.2 and WireGuard pod encryption, plus the `probe` Service and the `shuttle` pod, scheduled on different nodes."
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: node-encryption-enabled
-    description: "The Cilium ConfigMap enables node encryption"
-    type: file
-    source: validation/validate-node-encryption-enabled.sh
-    hint: "Upgrade the release with encryption.nodeEncryption=true."
-  - name: wireguard-still-enabled
-    description: "WireGuard pod encryption stays enabled"
-    type: file
-    source: validation/validate-wireguard-still-enabled.sh
-    hint: "Keep the existing values with --reuse-values."
-  - name: agents-report-wireguard
-    description: "Every Cilium agent reports Wireguard encryption"
-    type: file
-    source: validation/validate-agents-report-wireguard.sh
-    hint: "Wait for the DaemonSet rollout and restart it if needed."
-  - name: cross-node-traffic-works
-    description: "shuttle reaches probe on another node"
-    type: file
-    source: validation/validate-cross-node-traffic-works.sh
-    hint: "The request must still return HTTP 200."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: node-encryption-config
+    description: The Helm release cilium keeps WireGuard and sets encryption.nodeEncryption=true, and the ConfigMap cilium-config has encrypt-node and enable-wireguard set to true
+    type: file
+    source: validation/validate-node-encryption-config.sh
+    points: 1
+  - name: agents-node-encryption
+    description: "Every running agent loaded node encryption: the worker reports NodeEncryption Enabled and the control-plane node reports OptedOut"
+    type: file
+    source: validation/validate-agents-node-encryption.sh
+    points: 1
+  - name: opted-out-node
+    description: The ConfigMap node-encryption-report names, in the key opted-out, the node whose agent reports NodeEncryption OptedOut
+    type: file
+    source: validation/validate-opted-out-node.sh
+    points: 1
+  - name: pod-encryption-kept
+    description: Every agent still runs WireGuard with one peer, and shuttle reaches probe on the other node through cilium_wg0
+    type: file
+    source: validation/validate-pod-encryption-kept.sh
+    points: 1

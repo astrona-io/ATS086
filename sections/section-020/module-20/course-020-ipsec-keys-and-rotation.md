@@ -1,94 +1,122 @@
----
-draft: true
-exam_objectives:
-- Implementing Node and Pod Level Encryption
----
 # IPsec Encryption, Keys And Rotation
 
-Cilium can use IPsec instead of WireGuard. The goal is the same: transparent encryption of pod traffic between nodes. The mechanism is different. IPsec needs a key that you create and store in a Kubernetes Secret, and it needs a rotation process that you run. This part explains the Secret format, the Helm values, the rotation steps and the way to see the encrypted packets.
+Cilium can encrypt with IPsec instead of WireGuard. The goal is the same: transparent encryption of pod traffic between nodes. The way to get there is different. With IPsec, you create the key, store it in a Kubernetes Secret and replace it yourself from time to time. This page explains the Secret format, the Helm values, how to see that the agents use the key and how to rotate it.
 
 ## Why IPsec exists next to WireGuard
 
-IPsec is older and has wide support in Linux kernels, including kernels that have no WireGuard module. It supports a choice of algorithms, and in some environments a security policy demands algorithms that are approved for use. WireGuard has fixed algorithms and a small codebase but needs a recent kernel. The choice depends on the kernel, the policy and the operating experience of the team.
+IPsec is older and works on kernels without WireGuard support. It lets you choose the algorithm, and some security rules require a named, approved algorithm. WireGuard has fixed algorithms and needs Linux 5.6 or newer.
 
-The same rule as for WireGuard holds for IPsec: packets that are destined to the same node from which they were sent are not encrypted, because the raw traffic can be observed on that node anyway.
+The same rule as for WireGuard applies: packets between pods on the same node are not encrypted, because they never leave the node.
 
 ## The key Secret
 
-The agents read the pre-shared key from a Secret named `cilium-ipsec-keys`. It must be in the same namespace as Cilium, which is `kube-system` in the examples. The Secret has one key. Its value is a line in this format:
+The agents read the pre-shared key from a Secret named `cilium-ipsec-keys` in the namespace where Cilium runs, `kube-system`. The Helm value `encryption.ipsec.secretName` holds this name, and `cilium-ipsec-keys` is its default. The Secret has one key, called `keys`. Its value is one line in this format:
 
 ```text
-key-id encryption-algorithms PSK-in-hex-format key-size
+<key-id>+ <algorithm> <key-in-hex> <key-size>
 ```
 
-The documentation creates it with this command:
+Create it like this:
 
 ```sh
 kubectl create -n kube-system secret generic cilium-ipsec-keys \
   --from-literal=keys="3+ rfc4106(gcm(aes)) $(dd if=/dev/urandom count=20 bs=1 2> /dev/null | xxd -p -c 64) 128"
 ```
 
-The parts of the value are:
+The parts of the line are:
 
-- `3+` is the key ID `3` followed by a plus sign. The plus sign is strongly recommended. It makes Cilium derive a separate key for each tunnel from the secret. The older global keys are considered insecure and have been deprecated since version 1.16.
-- `rfc4106(gcm(aes))` is the algorithm: AES (Advanced Encryption Standard) in GCM (Galois/Counter Mode), which provides encryption and authentication together.
-- The hexadecimal text is the random key material. The command reads 20 random bytes.
-- `128` is the key size in bits.
+- `3+` is the key ID `3` and a plus sign. The key ID is a number from 1 to 15. The plus sign tells Cilium to derive a separate key for every pair of nodes from this secret. Without it, every node uses the same global key, which Cilium treats as insecure and deprecated.
+- `rfc4106(gcm(aes))` is the algorithm: AES (Advanced Encryption Standard) in GCM (Galois/Counter Mode). It encrypts and authenticates in one step.
+- The hexadecimal text is the random key material. `dd` reads 20 random bytes, and `xxd` prints them as 40 hexadecimal characters.
+- `128` is the size field of the format. For AES-GCM it is the length, in bits, of the integrity check that every packet carries.
+
+Create the Secret before you enable IPsec. An agent that starts with IPsec and finds no key cannot start its datapath.
 
 ## Enable IPsec
 
-Enable IPsec with Helm values after the Secret exists:
+Save the values in `values-ipsec.yaml`:
 
-```sh
-helm upgrade cilium cilium/cilium --version 1.20.2 --namespace kube-system --reuse-values --set encryption.enabled=true --set encryption.type=ipsec
+```yaml
+encryption:
+  enabled: true
+  type: ipsec
 ```
 
-The option `encryption.type` defaults to `ipsec`, so it can be omitted. The chart sets `enable-ipsec: "true"` and `ipsec-key-file` in the ConfigMap `cilium-config`, and it mounts the Secret into the agent pods. Restart the agents and check the status line, which names IPsec.
-
-When Cilium runs in a direct routing configuration, the documentation asks you to set the native routing CIDR (Classless Inter-Domain Routing range) correctly, because the datapath needs it to decide which destinations to encrypt.
-
-## Seeing the traffic
-
-IPsec traffic is ESP, the IP Encapsulating Security Payload. It is not TCP or UDP. A capture on the node network interface that filters for ESP shows the encrypted packets:
+The chart default of `encryption.type` is already `ipsec`, but writing it makes the intent clear. Upgrade and restart the agents:
 
 ```sh
-tcpdump -l -n -i eth0 esp
+helm upgrade cilium cilium/cilium --version 1.21.0-pre.4 --namespace kube-system --reuse-values -f values-ipsec.yaml
+kubectl -n kube-system rollout restart daemonset/cilium
+kubectl -n kube-system rollout status daemonset/cilium --timeout=300s
+kubectl -n kube-system get configmap cilium-config -o jsonpath='{.data.enable-ipsec}{"\n"}'
 ```
 
-The documentation shows lines with the two node addresses, the word `ESP`, an SPI (Security Parameter Index) and a sequence number. The payload is not readable. If the capture shows plain TCP between the pod addresses on the node interface, the traffic is not encrypted.
+The chart sets `enable-ipsec: "true"` in the ConfigMap `cilium-config` and mounts the Secret into the agent pods. The last command prints `true`.
+
+## Check the agents and the kernel state
+
+`cilium-dbg encrypt status` reports IPsec on every agent:
+
+```sh
+for pod in $(kubectl -n kube-system get pods -l k8s-app=cilium -o name); do
+  kubectl -n kube-system exec "$pod" -c cilium-agent -- cilium-dbg encrypt status
+done
+```
+
+With IPsec, the output shows `Encryption: IPsec`, the decryption interfaces, `Keys in use:` with the number of keys, the highest sequence number and an error count. The number of errors should stay at zero.
+
+The agent writes the key into the kernel as IPsec states. Each state has an SPI (Security Parameter Index), and Cilium uses the key ID as the SPI. The agent runs in the host network of its node, so it can list the states of that node:
+
+```sh
+kubectl -n kube-system exec ds/cilium -c cilium-agent -- ip xfrm state
+```
+
+Each state shows `proto esp` and `spi 0x00000003` for key ID 3. When a node shows no state with the key ID of the Secret, its agent has not loaded that key.
 
 ## Key rotation
 
-Keys should be replaced from time to time. The documentation gives this procedure: patch the Secret with a new key line that has the next key ID. The key ID goes from 1 to 15. After 15 it wraps to 1. The current key ID is read from the Secret, increased by one and written with a new random key.
+Replace the key from time to time, and at once when the key may have leaked. To rotate, write a new line with the next key ID and new random key material. The key ID goes from 1 to 15. After 15, it starts again at 1. The Cilium documentation reads the current ID and writes the next one in one step:
 
-The agents watch the Secret and, when it changes, install the new key. There is a delay so that all nodes get the new key before the old key is removed. The option `ipsec-key-rotation-duration` controls this delay, and in a large cluster it avoids a burst of work on all nodes at once.
+```sh
+KEYID=$(kubectl get secret -n kube-system cilium-ipsec-keys -o go-template --template={{.data.keys}} | base64 -d | grep -oP "^\d+")
+if [[ $KEYID -ge 15 ]]; then KEYID=0; fi
+data=$(echo "{\"stringData\":{\"keys\":\"$((($KEYID+1)))+ rfc4106(gcm(aes)) $(dd if=/dev/urandom count=20 bs=1 2> /dev/null | xxd -p -c 64) 128\"}}")
+kubectl patch secret -n kube-system cilium-ipsec-keys -p="${data}" -v=1
+```
 
-Three rules apply:
+`grep -oP` needs GNU grep. On a machine without it, read the line with `kubectl get secret ... | base64 -d`, note the ID and write the next one by hand.
 
-- Do not rotate keys during an upgrade or downgrade of Cilium.
-- Do not change the key length or the algorithm during a rotation. Cilium delays the change if you try.
-- With Cluster Mesh, apply the rotation to all clusters in the mesh.
+You do not restart the agents. Each agent watches the Secret and installs the new key on its own. The Helm value `encryption.ipsec.keyWatcher` turns this on, and its default is `true`. For a while, every node keeps the old states and the new ones side by side. That way a node that already uses the new key can still talk to a node that has not loaded it yet. The agents remove the old key after `encryption.ipsec.keyRotationDuration`, which defaults to 5 minutes.
 
-## Choosing between IPsec and WireGuard
+![The new key ID appears as a second SPI next to the old one](images/ipsec-key-rotation.svg)
 
-Pick WireGuard when the kernel supports it and no policy requires specific algorithms: there is no secret to create, and the keys are handled by the agents. Pick IPsec when the kernel lacks WireGuard or the policy needs an algorithm choice, and plan the rotation as a recurring task.
+Check the rotation on every node. The states with the new SPI must appear:
 
-## What you know now
+```sh
+kubectl -n kube-system exec ds/cilium -c cilium-agent -- ip xfrm state | grep spi
+```
 
-IPsec needs the Secret `cilium-ipsec-keys` in `kube-system`, with the line format key ID, algorithm, hexadecimal key and size. The plus sign enables per-tunnel keys. The Helm values are `encryption.enabled=true` and `encryption.type=ipsec`. You see the traffic as ESP on the node interface, and you rotate keys by patching the Secret with the next key ID.
+Three rules apply to rotation:
 
-## Checks after enabling IPsec
+- Do not rotate the key during a Cilium upgrade or downgrade.
+- Keep the algorithm and the key size. Change only the key ID and the key material.
+- With Cluster Mesh, rotate the key in every cluster of the mesh.
 
-After the upgrade and the agent restart, check these points on every node:
+## Seeing the traffic
 
-- The Secret exists and has one key named `keys`.
-- The ConfigMap `cilium-config` has `enable-ipsec` set to `true`.
-- The agent status line names IPsec and does not report an error about the key file.
-- A capture that filters for ESP on the node interface shows packets while pods on different nodes talk to each other.
+IPsec traffic is ESP. It is not TCP or UDP. In native routing mode, a capture on the node interface that filters for ESP shows the encrypted packets:
+
+```sh
+tcpdump -n -i eth0 esp
+```
+
+Each line shows the two node addresses, the word `ESP`, the SPI and a sequence number. The payload is not readable. In the default tunnel mode, the ESP packets travel inside VXLAN, so on the node interface they look like UDP on port 8472. Capture `esp` on the interface `cilium_vxlan` instead.
 
 ## Common pitfalls
 
-- Creating the Secret in a namespace other than the one where Cilium runs.
-- Leaving out the plus sign and so using the deprecated global key.
-- Rotating the key during a Cilium upgrade.
-- Looking for TCP or UDP in the capture. IPsec traffic is ESP.
+> [!WARNING]
+> - **Creating the Secret in another namespace.** It must be in the namespace where Cilium runs.
+> - **Leaving out the plus sign.** All node pairs then share one global key.
+> - **Reusing the key ID in a rotation.** The nodes cannot tell the new key from the old one. Use the next ID.
+> - **Restarting the agents to rotate.** The key watcher installs the new key. A restart only interrupts traffic.
+> - **Looking for TCP in the capture.** IPsec traffic is ESP.
