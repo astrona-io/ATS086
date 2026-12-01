@@ -125,7 +125,22 @@ Strict guidelines:
   folder (shown with `![Diagram: what it shows](images/<name>.svg)`): light
   box fills with dark text so it reads on light and dark pages, green for
   allowed, red dashed for dropped, real names in monospace, a `<title>` and
-  `<desc>`. Mermaid is still fine for a quick flow. Keep either under about
+  `<desc>`. When an image has a version for each theme, name the pair
+  `<name>.light.svg` and `<name>.dark.svg` (or `.png`) and show it with a
+  `<picture>` element, the dark file as the `prefers-color-scheme: dark`
+  source and the light file as the `<img>`:
+
+  ```html
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/pod-network.dark.png">
+    <img src="images/pod-network.light.png" alt="Two pods talking through the CNI">
+  </picture>
+  ```
+
+  A dark image without `.dark.` in its name is shown on the light theme, so
+  never give a dark drawing a plain name. One image that reads on both
+  themes keeps a plain name and the Markdown image link above.
+  Mermaid is still fine for a quick flow. Keep either under about
   12 boxes, and follow it with one sentence that says what it shows.
 - **Labs come right after the part they practise.** Do not collect all
   graded labs at the end of a module. In `astrona.yaml`, put each lab (its

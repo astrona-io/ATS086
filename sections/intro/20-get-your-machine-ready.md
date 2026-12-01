@@ -45,11 +45,11 @@ The `astrona connect` command keeps a link open between your computer and the we
 
 ### The browser workspace
 
-When a playground or a lab starts, `astrona` opens the browser workspace. This is a web page that `astrona` serves from your own computer, and it is where you do all the hands-on work in this course. The page first shows the playground while it is being built. When it is ready, it looks like this:
+When a playground or a lab starts, `astrona` opens the browser workspace. This is a web page that `astrona` serves from your own computer, and it is where you do all the hands-on work in this course. The page first shows the playground while it is being built. When it is ready, it has this layout:
 
-![The browser workspace of a kind playground, with kubectl output in the terminal](images/browser-workspace.png)
+![Diagram: the browser workspace, with the task panel on the left and the Terminal and Hubble UI tabs on the right](images/browser-workspace.svg)
 
-The screenshot shows the workspace of a network policy playground. The two commands in the terminal, `kubectl get nodes` and `kubectl -n starfleet get pods`, were typed straight into the browser.
+The drawing shows the parts of the workspace. Commands such as `kubectl get nodes` and `kubectl -n starfleet get pods` are typed straight into the terminal in the browser.
 
 The workspace has a few parts:
 
