@@ -1,0 +1,44 @@
+{
+  "context": "kind-astro-ats-086-lab-030-02-02",
+  "cluster": "astro-ats-086-lab-030-02-02",
+  "namespace": "starfleet-086-030-02-02",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "probe",
+      "namespace": "starfleet-086-030-02-02",
+      "expected": {
+        "metadata": {
+          "name": "probe",
+          "namespace": "starfleet-086-030-02-02"
+        },
+        "spec": {
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "probe"
+              }
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "shuttle",
+      "namespace": "starfleet-086-030-02-02",
+      "expected": {
+        "metadata": {
+          "name": "shuttle",
+          "namespace": "starfleet-086-030-02-02",
+          "labels": {
+            "app": "shuttle"
+          }
+        }
+      },
+      "state": "pod"
+    }
+  ],
+  "behavior": []
+}

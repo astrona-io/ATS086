@@ -23,7 +23,7 @@ After this module, you can:
 
 You start with **Issuers, Certificates And The Gateway Annotation**, which explains the objects of cert-manager and lets it issue a certificate for a listener. **Cross-Namespace References, Renewal And Troubleshooting** then keeps the certificate in a separate namespace, explains renewal and walks the chain of objects to find a fault. **ACME And Let's Encrypt With Gateway API** shows how a public certificate authority checks that you control a domain. **Certificate Properties And Renewal Tuning** closes the module with the fields that set the lifetime and the key of a certificate.
 
-A graded lab lets you issue a Gateway certificate with cert-manager from a clean start, so you can practise the skill right away.
+Two graded labs let you practise from a clean start: one issues a Gateway certificate with cert-manager, and one uses a certificate from another namespace through a ReferenceGrant.
 
 ## Before you start
 

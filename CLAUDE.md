@@ -236,8 +236,7 @@ context guard stays in every lab. In short:
 
 - **Own namespaces.** Name each namespace `<role>-<training>-<section>-<module>-<lab>`
   from the lab's `metadata.name`: `starfleet-086-010-10-01`,
-  `outpost-086-010-10-01`. A section capstone (`ats-086-lab-<section>-cap`)
-  uses `starfleet-086-010-cap`. Never a bare `starfleet`, `outpost` or `dock`.
+  `outpost-086-010-10-01`. Never a bare `starfleet`, `outpost` or `dock`.
   Platform namespaces that the installed tool owns (`kube-system`,
   `istio-system`, `envoy-gateway-system`, `cert-manager`) keep their names.
 - **Keep the context guard; no hardcoded cluster.** Every script and helper
@@ -345,8 +344,10 @@ expose it as a lab or playground browser tab.
 ### Playground and graded lab scope
 
 Each module has one private, ungraded playground (`module-N0/playground/`) and
-graded labs (`module-N0/labs/lab-NN/`). Each section ends with a capstone lab
-(`section-0N0/capstone/labs/lab-01`, named `ats-086-lab-0N0-cap`). Register
+graded labs (`module-N0/labs/lab-NN/`). There is no section-wide lab: every
+graded skill has a lab in the module that teaches it, and a task that combines
+skills (default deny in both directions, a certificate in another namespace)
+is a module lab after the part that teaches the last of them. Register
 each graded task, its launch entry and its solution directly after the reading
 it practises. Use context guards and bounded waits; node commands may target
 only this environment's containers.
@@ -405,10 +406,8 @@ running image is the preloaded one. Images inside the kind node image
 (CoreDNS, kindnet, kube-proxy) are not listed. When you add or bump an image,
 update the preload list of every environment that uses it.
 
-**Capstones are an exception.** A section capstone
-(`ats-086-lab-0N0-cap`) may have more than five checks and take more than 20
-minutes; keep it as it is. Every other graded lab follows the 3 to 5 checks
-and 20-minute limits below.
+Every graded lab follows the 3 to 5 checks and the 20-minute limit; there
+are no exceptions.
 
 Example workloads use `ghcr.io/stefanprodan/podinfo:6.15.0` as the server
 (`probe`, `bridge`, `scout`) and `curlimages/curl:8.22.0` as the client
@@ -423,7 +422,7 @@ scratch `KUBECONFIG`, and never touch an environment you did not create.
 ### Naming
 
 - Playground: `ats-086-playground-<section>-<module>`.
-- Lab: `ats-086-lab-<section>-<module>-<lab>`; capstone `ats-086-lab-<section>-cap`.
+- Lab: `ats-086-lab-<section>-<module>-<lab>`.
   Lab names are older than the step-ten folder names (`module-10` holds
   `ats-086-lab-010-01-01`); never rename them.
 - Repository: `ssh://git@github.com/astrona-io/ATS086.git`.

@@ -1,0 +1,14 @@
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: starfleet-gateways
+  namespace: vault-086-030-02-02
+spec:
+  from:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    namespace: starfleet-086-030-02-02
+  to:
+  - group: ""
+    kind: Secret
+    name: bridge-tls

@@ -27,7 +27,7 @@ if [ "${1:-}" = "--changed-since" ]; then
     [ -d "$environment" ] && paths+=("$environment")
   done < <(
     {
-      grep -oE '^sections/section-[0-9]+/(module-[0-9]+|capstone)/(labs/lab-[0-9]+|playground)/' <<<"$changed" || true
+      grep -oE '^sections/section-[0-9]+/module-[0-9]+/(labs/lab-[0-9]+|playground)/' <<<"$changed" || true
       if grep -qx 'scripts/ci/test-playground.sh' <<<"$changed"; then
         find sections -type d -path '*/module-*/playground'
       fi

@@ -18,7 +18,7 @@ The section moves from pod traffic to node traffic and then to proof:
 
 Each module has its own playground: a private `kind` cluster with two nodes that runs Kubernetes v1.37 and Cilium. Start it from the first page of the module and keep it running while you read, because every page has commands to try. Encryption needs kernel support for WireGuard or IPsec on the machine that runs the container engine.
 
-When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks your result. Each module ends with a summary and a short knowledge check, and the section ends with a capstone lab that combines the skills.
+When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks your result. Each module ends with a summary and a short knowledge check.
 
 ## By the end of this section
 

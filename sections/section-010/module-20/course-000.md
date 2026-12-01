@@ -19,7 +19,7 @@ After this module, you can:
 
 You start with **Peers: Pods, Namespaces And IP Blocks**, which covers the three peer types and how they combine. **Ports, Egress And DNS** then adds ports and closes the egress of a client while keeping name lookups working. **Common Namespace Patterns** shows the policy shapes that most namespaces need, and **Designing Policies For A Multi-Tier Application** closes the module with a method for a whole application.
 
-A lab follows each hands-on page on egress and on namespace patterns, so you can practise the skill right away.
+A lab follows each hands-on page on egress, on namespace patterns and on policies for a multi-tier application, so you can practise the skill right away.
 
 ## Before you start
 
