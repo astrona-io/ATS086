@@ -1,30 +1,33 @@
-# Restrict Egress To A Port And DNS: Solution
+# Limit Egress And Keep DNS Working — Solution
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+You solve this lab with one egress NetworkPolicy. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
 
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-086-lab-010-02-01)"
-```
+## Step 1: look at the starting state
 
-## Step 1: Check the starting state
-
-Both Services answer before any policy exists.
+Check the labels of the pods and of CoreDNS:
 
 ```sh
-kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
-kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://ledger.starfleet:9898/healthz
+kubectl -n starfleet-086-010-02-01 get pods --show-labels
+kubectl -n kube-system get pods -l k8s-app=kube-dns
+kubectl get namespace kube-system --show-labels
 ```
 
-## Step 2: Write the egress policy
+The `kube-system` namespace carries `kubernetes.io/metadata.name: kube-system`. Kubernetes sets this label on every namespace, and nobody can change it, so it is a safe way to select a namespace by name.
 
-The top-level `podSelector` selects the sender. The first egress item allows the `probe` pods on TCP 9898. The second item allows the DNS pods: one item with a `namespaceSelector` and a `podSelector` combines them with AND. Save this as `shuttle-egress.yaml`:
+## Step 2: write the egress policy (checks `egress-policy-isolates-shuttle`, `shuttle-reaches-probe`, `shuttle-blocked-from-ledger` and `dns-rule-present`)
+
+The policy selects `shuttle` and lists only `Egress` in `policyTypes`. From then on, `shuttle` can open only the connections an egress rule allows. The first rule allows TCP 9898 to the `probe` pods. The second rule allows port 53 to CoreDNS: its `namespaceSelector` and `podSelector` sit in the same list item, so both must match.
+
+`shuttle` reaches `probe` through its Service name. Without the DNS rule the name lookup fails, and the request never starts.
+
+Save this as `networkpolicy-shuttle-egress.yaml`:
 
 ```yaml
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: shuttle-egress
-  namespace: starfleet
+  namespace: starfleet-086-010-02-01
 spec:
   podSelector:
     matchLabels:
@@ -56,19 +59,30 @@ spec:
 Apply it:
 
 ```sh
-kubectl apply -f shuttle-egress.yaml
+kubectl apply -f networkpolicy-shuttle-egress.yaml
 ```
 
-## Step 3: Check both destinations
+## Step 3: test the result
 
 ```sh
-kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
-kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://ledger.starfleet:9898/healthz
+kubectl -n starfleet-086-010-02-01 exec shuttle -- curl -s -m 3 -o /dev/null -w '%{http_code}\n' http://probe.starfleet-086-010-02-01:9898/healthz
+kubectl -n starfleet-086-010-02-01 exec shuttle -- curl -s -m 3 -o /dev/null -w '%{http_code}\n' http://ledger.starfleet-086-010-02-01:9898/healthz
+kubectl -n starfleet-086-010-02-01 exec shuttle -- nslookup kubernetes.default.svc.cluster.local
 ```
 
-The first command must print 200. The second must print 000 after the timeout. Submit with `astrona submit -c sections/section-010/module-20/labs/lab-01`, then remove the environment with `astrona destroy ats-086-lab-010-02-01`.
+The first command prints `200`. The second prints `000` after three seconds and exits with code 28, a timeout. The lookup prints the address of the `kubernetes` Service.
+
+## Step 4: submit
+
+When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> If the request to `probe` fails after you apply the policy, check the DNS item first. Without it the name `probe.starfleet` does not resolve, and the failure looks like a blocked connection.
+> Do not forget DNS. Once a pod is isolated for egress, name lookups fail unless a rule allows port 53, and every request by Service name fails with them.
+>
+> Do not allow only UDP 53. DNS falls back to TCP for large answers.
+>
+> Do not split `namespaceSelector` and `podSelector` into two list items. Two items mean OR: the rule would then allow any pod in `kube-system`, or any pod labelled `k8s-app: kube-dns` in `starfleet-086-010-02-01`.
+>
+> Do not use `podSelector: {}` for the policy. It also isolates `probe` and `ledger` for egress.

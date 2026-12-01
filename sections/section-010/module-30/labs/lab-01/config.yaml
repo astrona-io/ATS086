@@ -1,54 +1,76 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Allow One HTTP Path With CiliumNetworkPolicy (LAB). UNTESTED: static checks only. Graded against the live cluster.
+# Allow One HTTP Path With CiliumNetworkPolicy (LAB). Checked by reading, not tested.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-086-lab-010-03-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     nodes:
       workers: 1
     networking:
       disableDefaultCNI: true
       podSubnet: 10.244.0.0/16
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI, the web page that shows the flows Hubble records in the cluster
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
 bootstrap:
   init:
-  - name: install-stack-and-seed
-    description: "Two-node kind cluster with Cilium as the only network plugin, plus the `probe` Service, the `shuttle` pod and the `drifter` pod. No policy exists."
+  - name: seed-lab
+    description: Install Cilium 1.21.0-pre.4 from the pinned chart and create the starting workloads
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: policy-exists
-    description: "A CiliumNetworkPolicy named probe-l7 exists in starfleet"
+    description: "The CiliumNetworkPolicy probe-l7 selects the probe pods and allows only GET /healthz from shuttle on TCP 9898"
     type: file
     source: validation/validate-policy-exists.sh
-    hint: "Create kind CiliumNetworkPolicy with the name probe-l7 in the namespace starfleet."
+    points: 1
   - name: healthz-allowed
-    description: "shuttle receives HTTP 200 from /healthz"
+    description: "shuttle gets HTTP 200 from GET /healthz on the probe Service"
     type: file
     source: validation/validate-healthz-allowed.sh
-    hint: "Allow GET on the path /healthz from pods with the label app=shuttle on TCP 9898."
+    points: 1
   - name: version-denied
-    description: "shuttle receives HTTP 403 from /version"
+    description: "shuttle gets HTTP 403 from GET /version and from POST /healthz"
     type: file
     source: validation/validate-version-denied.sh
-    hint: "The http rule lists only /healthz, so Cilium answers 403 for every other path."
+    points: 1
   - name: drifter-blocked
-    description: "drifter cannot reach the probe Service"
+    description: "drifter times out to the probe Service"
     type: file
     source: validation/validate-drifter-blocked.sh
-    hint: "The from entry names the label app=shuttle in starfleet only."
-teardown:
-  keepCluster: false
+    points: 1

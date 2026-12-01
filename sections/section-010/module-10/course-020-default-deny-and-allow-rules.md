@@ -1,11 +1,6 @@
----
-draft: true
-exam_objectives:
-- Securing Traffic with Network Policies
----
 # Default Deny And Allow Rules
 
-An unprotected namespace relies on every author to remember a policy for every new workload. A namespace with default deny reverses that: new pods start with no access, and each connection that must work is allowed on purpose. This part builds that pattern in three steps. It starts with the default deny policy, adds a narrow allow rule and then checks the result from the client side.
+An unprotected namespace relies on every author to remember a policy for every new workload. A namespace with default deny reverses that: new pods start with no access, and each connection that must work is allowed on purpose. This page builds that pattern in three steps. It starts with the default deny policy, adds a narrow allow rule and then checks the result from the client side.
 
 ## The three default deny policies
 
@@ -31,7 +26,9 @@ Apply it:
 kubectl apply -f default-deny-ingress.yaml
 ```
 
-To deny all egress, write the same policy with `Egress` in `policyTypes`. To deny both directions in one object, list both types. The three policies have the same effect as one policy per direction. Many teams keep one object per direction because each can be removed on its own.
+To deny all egress, write the same policy with `Egress` in `policyTypes`. To deny both directions in one object, list both types. One object for both directions has the same effect as one policy per direction. Many teams keep one object per direction because each can be removed on its own.
+
+This object isolates both directions:
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -46,7 +43,7 @@ spec:
   - Egress
 ```
 
-The object above isolates both directions. Do not apply it to the playground yet, because the steps below use the ingress-only policy.
+Do not apply it to the playground yet, because the steps below use the ingress-only policy.
 
 ## Check what deny did
 
@@ -85,17 +82,45 @@ spec:
       port: 9898
 ```
 
-Apply it and repeat the two checks:
+Apply it:
 
 ```sh
 kubectl apply -f allow-shuttle-to-probe.yaml
 ```
+
+Then repeat the two checks.
 
 The request from `shuttle` returns `200` again. The request from `drifter` still times out, for two reasons: `drifter` is in another namespace, and the `from` entry has a `podSelector` only. A `podSelector` without a `namespaceSelector` matches pods in the namespace of the policy.
 
 ## How the policies combine
 
 The pod `probe` is now selected by two policies: the default deny, which allows nothing, and the allow policy, which allows one peer and one port. The allowed set is the union of the allow rules, so the result is exactly the rule of the allow policy. The default deny still protects every other pod of the namespace, including `shuttle` itself. Nobody can connect to `shuttle` because no policy allows ingress to it.
+
+The picture shows the same two policies with a second server, `ledger`, as you meet it in the lab after this page. No policy allows ingress to `ledger`, so the default deny drops every request to it.
+
+![Diagram: in namespace starfleet, default-deny-ingress selects every pod; allow-shuttle-to-probe lets shuttle reach probe on TCP 9898, while drifter and every request to ledger are dropped](images/default-deny-with-one-allowance.svg)
+
+## Allow all traffic in one direction
+
+The opposite of a default deny is an allow-all policy. It selects every pod and has one rule that is empty. An empty rule has no `from` and no `ports`, so it matches every peer on every port. This policy allows all ingress to every pod of the namespace:
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-all-ingress
+  namespace: starfleet
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  ingress:
+  - {}
+```
+
+Because policies add, this object wins over every other ingress policy in the namespace: no other policy can take away what it allows. An allow-all egress policy has the same shape, with `Egress` in `policyTypes` and `egress: [{}]`. Use it to open a namespace on purpose, for example during a migration, and keep in mind that it hides every narrower rule while it exists. Do not apply it to the playground.
+
+The difference between allow all and deny all is one line. `ingress: [{}]` holds one rule that matches everything. Leaving out `ingress` while `policyTypes` lists `Ingress` holds no rule, so nothing matches.
 
 ## Reading a failure correctly
 
@@ -120,7 +145,13 @@ A rule that names `app: shuttle` allows pods in one namespace only. The remainin
 
 ## Common pitfalls
 
-- Applying a default deny and forgetting that the monitoring and the ingress controller pods need an allow rule too.
-- Using `podSelector: {}` inside a `from` entry and expecting it to match other namespaces. It matches only the pods of the policy namespace.
-- Writing the allow rule so that it selects the client pods instead of the server pods. The `podSelector` at the top must select the pods that receive the traffic.
-- Putting both `Ingress` and `Egress` in `policyTypes` and then adding only ingress rules. The pods then have no egress at all.
+> [!WARNING]
+> Do not forget the system pods. A default deny also closes the path that monitoring and the ingress controller use, and each of them needs its own allow rule.
+>
+> Do not expect `podSelector: {}` inside a `from` entry to match other namespaces. It matches only the pods of the policy namespace.
+>
+> Do not select the client pods in the allow policy. The `podSelector` at the top must select the pods that receive the traffic.
+>
+> Do not list both `Ingress` and `Egress` in `policyTypes` and then write only ingress rules. The pods then have no egress at all.
+>
+> Do not leave an allow-all policy in place by mistake. While it exists, every narrower rule for that direction is irrelevant.

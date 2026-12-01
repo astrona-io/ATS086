@@ -1,19 +1,12 @@
----
-draft: true
-exam_objectives:
-- Securing Traffic with Network Policies
----
 # Labels Decide Which Policy Applies
 
-A NetworkPolicy never names a pod. It names labels, and the network plugin re-evaluates the match every time a pod or a policy changes. This means that a single label edit can move a pod into a policy or out of it. This part shows what that does to a running pod, because it is the most common reason why a policy that was correct yesterday stops working today.
+A NetworkPolicy never names a pod. It names labels, and the network plugin re-evaluates the match every time a pod or a policy changes. This means that a single label edit can move a pod into a policy or out of it. This page shows what that does to a running pod, because it is the most common reason why a policy that was correct yesterday stops working today.
 
 ## Selection is continuous
 
 The Cilium agent on each node watches pods, namespaces and policies. When the labels of a pod change, the agent computes the pod's identity again and applies the policies that match the new labels. No restart of the pod is needed and the pod keeps its IP address.
 
-Start from the state of the previous part: the policies `default-deny-ingress` and `allow-shuttle-to-probe` exist in `starfleet`. The `allow-shuttle-to-probe` policy lets pods with the label `app: shuttle` reach the `probe` pods. First, confirm that `shuttle` still reaches `probe`.
-
-<!-- astrona:playground:renew -->
+Start from the state that the page on default deny left: the policies `default-deny-ingress` and `allow-shuttle-to-probe` exist in `starfleet`. The `allow-shuttle-to-probe` policy lets pods with the label `app: shuttle` reach the `probe` pods. First, confirm that `shuttle` still reaches `probe`.
 
 ```sh
 kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
@@ -69,11 +62,13 @@ kubectl get namespace outpost --show-labels
 
 A policy matches labels, and the match is checked again after every label change. A pod moves into or out of a policy as soon as its labels change, and its IP address stays the same. Labels on a Deployment template apply to all replicas, and labels on a single pod apply to that pod only. The right to change labels is, in effect, a part of the right to change policy.
 
-The open question is how to test a policy so that you can tell a block from other failures. The next part answers it.
+The open question is how to test a policy so that you can tell a block from other failures.
 
 ## Common pitfalls
 
 > [!WARNING]
-> - **Changing a label on one pod to test something and forgetting it.** The pod stays outside its policy until you restore the label.
-> - **Selecting by a label that users can edit.** Anyone who can patch pods can then change which policy applies.
-> - **Editing labels on a running pod instead of the Deployment template.** The next rollout removes the edit, and the change confuses you in between.
+> Do not change a label on one pod to test something and then forget it. The pod stays outside its policy until you restore the label.
+>
+> Do not select by a label that many users can edit. Anyone who can patch pods can then change which policy applies.
+>
+> Do not edit labels on a running pod when you mean to change the workload. Change the Deployment template, so every replica gets the same labels.

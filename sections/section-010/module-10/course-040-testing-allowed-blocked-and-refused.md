@@ -1,11 +1,6 @@
----
-draft: true
-exam_objectives:
-- Securing Traffic with Network Policies
----
 # Testing Allowed, Blocked And Refused
 
-A policy that you have not tested is a guess. Testing a policy means sending real requests and reading how they fail, because a failed request can mean three different things. This part teaches how to tell them apart with the exit code of `curl`, so a test gives a clear answer.
+A policy that you have not tested is a guess. Testing a policy means sending real requests and reading how they fail, because a failed request can mean three different things. This page teaches how to tell them apart with the exit code of `curl`, so a test gives a clear answer.
 
 ## Three results for one request
 
@@ -21,9 +16,7 @@ A drop by a network plugin gives no signal on purpose. That is why a blocked con
 
 The command `curl` returns an exit code that says which of the three results happened. Exit code `0` means the request completed, `7` means the connection failed or was refused, and `28` means the time limit ended. The option `-m 5` sets the time limit, and `-w` prints the HTTP status. The `-w` status is `000` when no HTTP response arrived.
 
-Start from a clean state. Delete any policies from the earlier parts and check the three results without a policy first.
-
-<!-- astrona:playground:renew -->
+Start from a clean state. Delete the policies you created on the earlier pages and check the three results without a policy first.
 
 ```sh
 kubectl -n starfleet delete networkpolicy --all
@@ -33,7 +26,7 @@ kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\
 
 The first request prints `200` and `exit=0`. The second request goes to a port where nothing listens, and the connection is refused at once, so the status is `000` and the exit code is `7`. Because the exit code goes through `kubectl exec`, `echo "exit=$?"` shows the exit code of the whole command.
 
-Now save a default deny policy as `default-deny-ingress.yaml`:
+Now close the namespace again. Save this as `default-deny-ingress.yaml`:
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -47,10 +40,15 @@ spec:
   - Ingress
 ```
 
-Apply it and send the same two requests.
+Apply it:
 
 ```sh
 kubectl apply -f default-deny-ingress.yaml
+```
+
+Then send the same two requests:
+
+```sh
 kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz; echo "exit=$?"
 kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9999/healthz; echo "exit=$?"
 ```
@@ -67,7 +65,7 @@ A good test has a matrix: each client that must succeed, and each client that mu
 | `drifter` | `probe` on 9898 | timeout, exit code 28 |
 | `shuttle` | `probe` on 9999 | timeout, exit code 28 |
 
-A short shell function keeps the checks readable. Save it in a file and load it into the shell.
+A short shell function keeps the checks readable. Paste it into your shell:
 
 ```sh
 check_request() {
@@ -95,6 +93,8 @@ A request can succeed, be refused or time out. A policy drop is always a timeout
 ## Common pitfalls
 
 > [!WARNING]
-> - **Reading every timeout as a policy block.** A pod that is not ready or a Service without endpoints looks the same, so check the pods and the endpoints.
-> - **Testing only the allowed path.** A policy that allows too much also passes that test.
-> - **Testing from the workstation.** A request that does not start in a pod does not pass through the pod policy.
+> Do not read every timeout as a policy block. A pod that is not ready or a Service without endpoints looks the same, so check the pods and the endpoints first.
+>
+> Do not test only the allowed path. A policy that allows too much also passes that test.
+>
+> Do not test from your workstation. A request that does not start in a pod does not pass through the pod policy.

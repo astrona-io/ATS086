@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Use Port Ranges, Named Ports And IP Exceptions (LAB). Checked by reading, not tested.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-lab-010-05-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    nodes:
+      workers: 1
+    networking:
+      disableDefaultCNI: true
+      podSubnet: 10.244.0.0/16
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI, the web page that shows the flows Hubble records in the cluster
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
+bootstrap:
+  init:
+  - name: seed-lab
+    description: Install Cilium 1.21.0-pre.4 from the pinned chart and create the starting workloads
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: shuttle-egress-isolated
+    description: "The shuttle-egress policy selects only shuttle for egress and shuttle times out to ledger port 9999"
+    type: file
+    source: validation/validate-shuttle-egress-isolated.sh
+    points: 1
+  - name: dns-allowed
+    description: "Egress rules allow UDP and TCP 53 to kube-dns in kube-system, and shuttle resolves a Service name"
+    type: file
+    source: validation/validate-dns-allowed.sh
+    points: 1
+  - name: ledger-port-range
+    description: "A rule allows TCP 9797 to 9898 with endPort to ledger only; 9797 and 9898 answer and 9999 times out"
+    type: file
+    source: validation/validate-ledger-port-range.sh
+    points: 1
+  - name: probe-named-port
+    description: "A rule allows the named port http to probe only; probe 9898 answers and probe 9797 times out"
+    type: file
+    source: validation/validate-probe-named-port.sh
+    points: 1
+  - name: external-https-except
+    description: "An ipBlock rule allows TCP 443 to 0.0.0.0/0 except 10.0.0.0/8 and 169.254.169.254/32"
+    type: file
+    source: validation/validate-external-https-except.sh
+    points: 1

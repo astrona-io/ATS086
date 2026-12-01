@@ -1,15 +1,12 @@
----
-draft: true
-exam_objectives:
-- Securing Traffic with Network Policies
----
 # CiliumNetworkPolicy Structure
 
-The standard NetworkPolicy is the same on every network plugin. A CiliumNetworkPolicy is not: it works only on Cilium, and in return it can express more. Before you use the extra features, you need to know how the basic structure maps to the standard one, because the same ideas appear under different field names.
+A standard NetworkPolicy works the same on every network plugin. A CiliumNetworkPolicy works only on Cilium, and in return it can express more. Before you use the extra features, learn how its basic structure maps to the standard one, because the same ideas appear under other field names.
 
 ## The same policy in two forms
 
-The standard policy from earlier lets `shuttle` reach `probe` on port 9898. In Cilium, the same intent looks like this. Save it as `ciliumnetworkpolicy-probe-from-shuttle.yaml`:
+A NetworkPolicy that lets `shuttle` reach `probe` on port 9898 has a `podSelector` for `probe` and an ingress rule with a `podSelector` for `shuttle`. In Cilium, the same intent looks like this.
+
+Save this as `ciliumnetworkpolicy-probe-from-shuttle.yaml`:
 
 ```yaml
 apiVersion: cilium.io/v2
@@ -31,9 +28,7 @@ spec:
         protocol: TCP
 ```
 
-<!-- astrona:playground:renew -->
-
-Apply it and test both clients.
+Apply it and test both clients:
 
 ```sh
 kubectl apply -f ciliumnetworkpolicy-probe-from-shuttle.yaml
@@ -41,27 +36,32 @@ kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\
 kubectl -n outpost exec drifter -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
 ```
 
-The first request prints `200`, and the second prints `000` after the time limit. The result is the same as with a NetworkPolicy. The Cilium agent enforces both kinds, and the policies from both kinds add up.
+The first request prints `200`. The second prints `000` after five seconds, and curl ends with exit code 28, a timeout. The result is the same as with a NetworkPolicy. The Cilium agent enforces both kinds, and the allow rules of all policies that select a pod add up.
 
 ## Field mapping
 
 | NetworkPolicy | CiliumNetworkPolicy |
 | --- | --- |
 | `podSelector` | `endpointSelector` |
-| `ingress[].from[].podSelector` | `ingress[].fromEndpoints[].matchLabels` |
+| `ingress[].from[].podSelector` | `ingress[].fromEndpoints[]` |
+| `egress[].to[].podSelector` | `egress[].toEndpoints[]` |
 | `ingress[].ports[]` | `ingress[].toPorts[].ports[]` |
-| `policyTypes` | not needed, the presence of `ingress` or `egress` decides |
-| empty `podSelector` | empty `endpointSelector` (`{}`) selects all |
+| `policyTypes` | not used: an `ingress` or `egress` section decides |
+| empty `podSelector` | empty `endpointSelector` (`{}`) selects every pod in the namespace |
 
-Ports are strings in Cilium (`"9898"`). In a `toPorts` entry the word `to` names the destination port of the connection, also for ingress rules.
+Write ports as strings (`"9898"`). In a `toPorts` entry, `to` means the destination port of the connection, also in an ingress rule.
 
 ## When a Cilium policy isolates a pod
 
-A pod is isolated for ingress when at least one policy selects it and has an `ingress` or `ingressDeny` section. The same applies to egress. A policy that selects a pod and has no `ingress` section leaves ingress open. To create a default deny with a CiliumNetworkPolicy, give the policy an `endpointSelector: {}` and an `ingress` list that holds one empty rule, written `- {}`. The Cilium documentation uses this form: the section turns on ingress isolation, and the empty rule does not allow any peer. Because this form is easy to misread, many teams keep the default deny as a standard NetworkPolicy and use Cilium policies for the extra features.
+A pod is in default deny for ingress as soon as at least one policy selects it and has an `ingress` or `ingressDeny` section. The same holds for egress with `egress` or `egressDeny`. In default deny, the pod accepts only what an allow rule allows. A policy that selects a pod and has no section for a direction leaves that direction open.
+
+To create a default deny with a CiliumNetworkPolicy, select every pod with `endpointSelector: {}` and give the policy an `ingress` list that holds one empty rule, written `- {}`. The section turns on default deny, and the empty rule allows no peer. Many teams keep the default deny as a standard NetworkPolicy, because that form is easier to read, and use Cilium policies for the extra features.
+
+A policy can opt out of default deny. With `enableDefaultDeny: {ingress: false}` in its spec, the policy adds its rules without putting the selected pods into default deny for ingress. Teams use this for a policy that only adds a deny rule or a layer 7 rule on top of whatever other policies allow.
 
 ## Namespaces in labels
 
-Inside a namespaced CiliumNetworkPolicy, `fromEndpoints` selects pods of the same namespace unless the selector names another namespace. To select pods of another namespace, use the label `k8s:io.kubernetes.pod.namespace`:
+In a namespaced CiliumNetworkPolicy, `fromEndpoints` and `toEndpoints` select pods of the policy's own namespace, unless the selector names another namespace. Cilium gives every pod the label `io.kubernetes.pod.namespace`. Use it to select pods of another namespace:
 
 ```yaml
 fromEndpoints:
@@ -70,26 +70,30 @@ fromEndpoints:
     app: drifter
 ```
 
-The prefix `k8s:` tells Cilium that the label comes from Kubernetes. Without the namespace label, a rule never matches pods in other namespaces.
+The prefix `k8s:` tells Cilium that the label comes from Kubernetes. You may leave it out. Without the namespace label, a rule never matches pods of another namespace.
 
-## Inspecting Cilium policies
+## Inspect Cilium policies
 
-The short name of the resource is `cnp`.
+The short name of the resource is `cnp`:
 
 ```sh
 kubectl -n starfleet get cnp
 kubectl -n starfleet describe cnp probe-from-shuttle
 ```
 
-The `describe` output prints the status of the policy. Because Cilium validates the object when it loads it, a policy with a bad field shows an error in the status, and a policy that the API server rejects never reaches the agent.
+The API server checks the object against the schema of the custom resource and rejects a bad field name at once. The Cilium agent reads the accepted policy, and the status of the object shows whether the agents could use it. Delete the policy before you go on:
+
+```sh
+kubectl delete -f ciliumnetworkpolicy-probe-from-shuttle.yaml
+```
 
 ## What you know now
 
-A CiliumNetworkPolicy uses `endpointSelector`, `fromEndpoints` and `toPorts`. It is enforced by the same agent as the standard NetworkPolicy, and both kinds add up. Selecting pods of another namespace needs the namespace label.
+A CiliumNetworkPolicy uses `endpointSelector`, `fromEndpoints`, `toEndpoints` and `toPorts`. The same agent enforces it next to the standard NetworkPolicy, and the allow rules of all policies add up. A section for a direction puts the selected pods into default deny for that direction. Selecting pods of another namespace needs the namespace label.
 
 ## Common pitfalls
 
 > [!WARNING]
-> - **Writing the port as a number.** Cilium expects a string.
-> - **Omitting the namespace label for a peer in another namespace.** The rule then matches nothing.
-> - **Assuming that Cilium policies replace NetworkPolicies.** Both are active at the same time.
+> - **Writing the port as a number.** Write `"9898"`, a string.
+> - **Leaving out the namespace label for a peer in another namespace.** The rule then matches nothing.
+> - **Expecting Cilium policies to replace NetworkPolicies.** Both are active at the same time.

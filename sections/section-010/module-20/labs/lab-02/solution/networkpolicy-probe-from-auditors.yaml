@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: probe-from-auditors
+  namespace: starfleet-086-010-02-02
+spec:
+  podSelector:
+    matchLabels:
+      app: probe
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: outpost-086-010-02-02
+      podSelector:
+        matchLabels:
+          role: auditor
+    ports:
+    - protocol: TCP
+      port: 9898

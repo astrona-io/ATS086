@@ -1,19 +1,20 @@
----
-draft: true
-exam_objectives:
-- Securing Traffic with Network Policies
----
 # Layer 7 HTTP Rules
 
-A port rule allows or blocks every request on a port. That is too wide when one port serves a health endpoint and an administration endpoint. A layer 7 rule looks inside the HTTP request and allows a method and a path. This part adds such a rule and shows how its failure differs from a layer 4 drop.
+A port rule allows or blocks every request on a port. That is too wide when one port serves both a health endpoint and an administration endpoint. A layer 7 rule looks inside each HTTP request and allows only the methods and paths you list. This page adds such a rule and shows how its failure differs from a dropped connection.
 
 ## How Cilium reads HTTP
 
-When a rule has an `http` section, Cilium sends the matching traffic through an Envoy proxy that runs next to the agent on the node. Envoy reads each HTTP request and compares the method and path with the rules. The traffic that matches no rule is rejected by the proxy with an HTTP response. Traffic from sources that the rule does not name is dropped before it reaches the proxy.
+When a `toPorts` entry has a `rules.http` section, Cilium sends the matching connections through an Envoy proxy that runs on the node next to the Cilium agent. Envoy reads each HTTP request and compares its method and path with the rules:
+
+- A request that matches a rule goes on to the pod.
+- A request that matches no rule gets an answer from Envoy itself: HTTP `403` with the text `Access denied`.
+- A connection from a source that the rule does not name never reaches Envoy. Cilium drops its packets, and the client waits until it gives up.
+
+![Diagram: shuttle passes the layer 4 check and reaches the Envoy proxy, which forwards GET /healthz to probe and answers GET /version with HTTP 403 at once; drifter fails the layer 4 check, its packets are dropped and curl times out with exit code 28](images/l7-vs-l4-failure.svg)
 
 ## A rule for one method and one path
 
-Save this as `ciliumnetworkpolicy-probe-l7.yaml`. It allows `shuttle` to send `GET /healthz` to `probe`:
+This policy allows `shuttle` to send `GET /healthz` to `probe`, and nothing else. Save it as `ciliumnetworkpolicy-probe-l7.yaml`:
 
 ```yaml
 apiVersion: cilium.io/v2
@@ -39,38 +40,50 @@ spec:
           path: /healthz
 ```
 
-<!-- astrona:playground:renew -->
-
-Apply it and send three requests: the allowed path, another path and the allowed path from `drifter`.
+Apply it and send four requests: the allowed request, another path, another method, and the allowed request from `drifter`:
 
 ```sh
 kubectl apply -f ciliumnetworkpolicy-probe-l7.yaml
 kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
 kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/version
+kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' -X POST http://probe.starfleet:9898/healthz
 kubectl -n outpost exec drifter -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
 ```
 
-The first request prints `200`. The second prints `403`: the connection is allowed and the proxy rejects the path. The third prints `000` after the time limit, because `drifter` is not in `fromEndpoints` and its packets are dropped.
+The first request prints `200`. The second and third print `403` at once: the connection is allowed, and Envoy rejects the request. The last prints `000` after five seconds, and curl ends with exit code 28, because `drifter` is not in `fromEndpoints` and its packets are dropped.
 
 ## Two kinds of failure
 
-This is the main lesson of the part. A layer 4 drop gives no answer, and the client waits. A layer 7 denial gives an answer at once: the proxy returns HTTP `403` with the text `Access denied`. When you see a `403` on a path that the application serves, suspect a layer 7 rule. When you see a timeout, suspect a layer 3 or layer 4 rule.
+A layer 4 drop gives no answer, and the client waits until its time limit. A layer 7 denial answers at once with HTTP `403`. When a path that the application serves returns `403`, suspect a layer 7 rule. When a request times out, suspect a layer 3 or layer 4 rule.
 
 ## Matching fields
 
-A rule in `http` can use `method`, `path`, `host` and `headers`. The values for `method`, `path` and `host` are regular expressions. The path `/healthz` matches that path only. A prefix needs a pattern such as `/api/.*`. A rule list holds alternatives: a request is allowed when at least one entry matches, and all fields inside one entry must match.
+An entry in `http` can use `method`, `path`, `host` and `headers`. The values of `method`, `path` and `host` are regular expressions that must match the whole value:
+
+- `path: /healthz` matches that path only.
+- `path: /api/.*` matches every path below `/api/`.
+- `method: GET|HEAD` matches both methods.
+
+The entries of the `http` list are alternatives: a request is allowed when at least one entry matches. Inside one entry, every field must match. An entry with no fields matches every request.
 
 ## Limits
 
-A layer 7 rule applies to the ports listed in the same `toPorts` entry. HTTPS traffic is encrypted, so the proxy cannot read it without terminating TLS, which this module does not cover. Other protocols have their own rule kinds, such as DNS and Kafka.
+A layer 7 rule applies only to the ports in the same `toPorts` entry. HTTPS traffic is encrypted, so Envoy cannot read the method or the path unless it terminates TLS, which this module does not cover. DNS has its own layer 7 rule, `rules.dns`, which the next page uses. Deny rules cannot hold layer 7 rules.
+
+Delete the policy before you continue:
+
+```sh
+kubectl delete -f ciliumnetworkpolicy-probe-l7.yaml
+```
 
 ## What you know now
 
-A layer 7 rule redirects the traffic to Envoy, which allows requests by method, path, host and header. A denied request returns HTTP `403`, and a request from an unlisted source times out. Method, path and host are regular expressions.
+A `rules.http` section sends the connections on its ports through Envoy, which allows requests by method, path, host and header. A request that no entry matches gets HTTP `403` at once, and a source that no rule names times out. Method, path and host are regular expressions.
 
 ## Common pitfalls
 
 > [!WARNING]
-> - **Expecting a timeout from a layer 7 denial.** The client receives `403` at once.
+> - **Expecting a timeout from a layer 7 denial.** The client gets `403` at once.
 > - **Writing a path prefix without a pattern.** `/api` matches only `/api`. Write `/api/.*` for everything below it.
-> - **Putting a layer 7 rule on an HTTPS port.** The proxy cannot read encrypted requests.
+> - **Adding an entry with no fields to the `http` list.** It matches every request and opens all paths.
+> - **Putting a layer 7 rule on an HTTPS port.** Envoy cannot read encrypted requests.

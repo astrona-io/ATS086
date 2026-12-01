@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: starfleet-086-010-04-04
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: outpost-086-010-04-04
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: probe
+  namespace: starfleet-086-010-04-04
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: probe
+  template:
+    metadata:
+      labels:
+        app: probe
+    spec:
+      containers:
+      - name: probe
+        image: ghcr.io/stefanprodan/podinfo:6.15.0
+        ports:
+        - containerPort: 9898
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 9898
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: probe
+  namespace: starfleet-086-010-04-04
+spec:
+  selector:
+    app: probe
+  ports:
+  - port: 9898
+    targetPort: 9898
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: shuttle
+  namespace: starfleet-086-010-04-04
+  labels:
+    app: shuttle
+spec:
+  containers:
+  - name: client
+    image: curlimages/curl:8.22.0
+    command: ["sh", "-c", "while true; do curl -s -m 3 -o /dev/null http://probe.starfleet-086-010-04-04:9898/healthz; sleep 5; done"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: drifter
+  namespace: outpost-086-010-04-04
+  labels:
+    app: drifter
+spec:
+  containers:
+  - name: client
+    image: curlimages/curl:8.22.0
+    command: ["sh", "-c", "while true; do curl -s -m 3 -o /dev/null http://probe.starfleet-086-010-04-04:9898/healthz; sleep 5; done"]

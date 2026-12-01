@@ -1,0 +1,12 @@
+# Cilium Helm values for this lab.
+operator:
+  replicas: 1
+ipam:
+  mode: kubernetes
+policyEnforcementMode: never
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+  ui:
+    enabled: true

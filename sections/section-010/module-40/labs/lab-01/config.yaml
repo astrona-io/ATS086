@@ -1,54 +1,76 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Find And Fix A Broken NetworkPolicy (LAB). UNTESTED: static checks only. Graded against the live cluster.
+# Find And Fix A Broken NetworkPolicy (LAB). Checked by reading, not tested.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-086-lab-010-04-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     nodes:
       workers: 1
     networking:
       disableDefaultCNI: true
       podSubnet: 10.244.0.0/16
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI, the web page that shows the flows Hubble records in the cluster
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
 bootstrap:
   init:
-  - name: install-stack-and-seed
-    description: "Two-node kind cluster with Cilium as the only network plugin, plus the `probe` Service, the `shuttle` pod, the `drifter` pod and two policies, one of them wrong."
+  - name: seed-lab
+    description: Install Cilium 1.21.0-pre.4 from the pinned chart and create the starting workloads
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: default-deny-kept
-    description: "The policy default-deny-ingress still exists"
-    type: file
-    source: validation/validate-default-deny-kept.sh
-    hint: "Do not delete default-deny-ingress. Fix only allow-shuttle-to-probe."
-  - name: shuttle-reaches-probe
-    description: "shuttle receives HTTP 200 from the probe Service"
-    type: file
-    source: validation/validate-shuttle-reaches-probe.sh
-    hint: "Compare the port and the label in the allow policy with the real pod label and container port."
-  - name: drifter-blocked
-    description: "drifter cannot reach the probe Service"
-    type: file
-    source: validation/validate-drifter-blocked.sh
-    hint: "Fix the policy without opening it to the namespace outpost."
-  - name: allow-policy-fixed
-    description: "allow-shuttle-to-probe allows app=shuttle on TCP 9898"
-    type: file
-    source: validation/validate-allow-policy-fixed.sh
-    hint: "Use kubectl get networkpolicy allow-shuttle-to-probe -o yaml and read the from entry and the port."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: allow-policy-fixed
+    description: "The allow-shuttle-to-probe policy selects the probe pods for ingress and admits only pods labelled app=shuttle on TCP 9898"
+    type: file
+    source: validation/validate-allow-policy-fixed.sh
+    points: 1
+  - name: shuttle-reaches-probe
+    description: "shuttle gets HTTP 200 from the probe Service"
+    type: file
+    source: validation/validate-shuttle-reaches-probe.sh
+    points: 1
+  - name: drifter-blocked
+    description: "drifter times out to the probe Service"
+    type: file
+    source: validation/validate-drifter-blocked.sh
+    points: 1
+  - name: default-deny-kept
+    description: "default-deny-ingress still selects every pod with no rules, and no other policy exists"
+    type: file
+    source: validation/validate-default-deny-kept.sh
+    points: 1

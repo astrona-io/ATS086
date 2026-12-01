@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 300" width="840" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">What fills the gaps of NetworkPolicy</title>
+  <desc id="desc">NetworkPolicy covers pod, namespace and IP block peers on TCP, UDP and SCTP ports. Cilium policies add explicit deny, layer 7 rules, DNS names and cluster-wide rules. A service mesh adds TLS, workload identity and a common gateway. Hubble adds flow logs and drop verdicts.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="ok" x="300" y="110" width="240" height="80" rx="8"/>
+  <text class="strong" x="420" y="142" text-anchor="middle">NetworkPolicy</text>
+  <text x="420" y="164" text-anchor="middle">pods, namespaces, IP blocks,</text>
+  <text x="420" y="182" text-anchor="middle">ports: allow only</text>
+
+  <rect class="ask" x="20" y="20" width="240" height="100" rx="8"/>
+  <text class="strong" x="140" y="50" text-anchor="middle">Cilium policies</text>
+  <text x="140" y="72" text-anchor="middle">explicit deny, HTTP rules,</text>
+  <text x="140" y="92" text-anchor="middle">DNS names, cluster-wide,</text>
+  <text x="140" y="112" text-anchor="middle">node and entity peers</text>
+  <rect class="ask" x="580" y="20" width="240" height="100" rx="8"/>
+  <text class="strong" x="700" y="50" text-anchor="middle">Service mesh</text>
+  <text x="700" y="72" text-anchor="middle">mutual TLS, workload</text>
+  <text x="700" y="92" text-anchor="middle">identity, a common</text>
+  <text x="700" y="112" text-anchor="middle">gateway for traffic</text>
+  <rect class="ask" x="20" y="180" width="240" height="100" rx="8"/>
+  <text class="strong" x="140" y="210" text-anchor="middle">Hubble</text>
+  <text x="140" y="232" text-anchor="middle">flow logs, drop verdicts,</text>
+  <text x="140" y="252" text-anchor="middle">which policy decided</text>
+  <rect class="ask" x="580" y="180" width="240" height="100" rx="8"/>
+  <text class="strong" x="700" y="210" text-anchor="middle">ClusterNetworkPolicy</text>
+  <text x="700" y="232" text-anchor="middle">admin rules for every</text>
+  <text x="700" y="252" text-anchor="middle">namespace, Deny and Pass</text>
+
+  <path class="line" d="M296 130 L264 100" marker-end="url(#arrow)"/>
+  <path class="line" d="M544 130 L576 100" marker-end="url(#arrow)"/>
+  <path class="line" d="M296 170 L264 200" marker-end="url(#arrow)"/>
+  <path class="line" d="M544 170 L576 200" marker-end="url(#arrow)"/>
+</svg>

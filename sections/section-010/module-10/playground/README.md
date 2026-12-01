@@ -1,9 +1,9 @@
 # NetworkPolicy Model And Default Deny (Playground)
 
 - **Slug:** ats-086-playground-010-01
-- **Type:** Astrona playground. A clean environment with no task and no grading. UNTESTED: static checks only.
+- **Type:** Astrona playground. A clean environment with no task and no grading. Checked by reading, not tested.
 
-The namespace `starfleet` has a `probe` Service, a `shuttle` client and no policy. The namespace `outpost` has a `drifter` client.
+The namespace `starfleet` has a `probe` Service and a `shuttle` client. The namespace `outpost` has a `drifter` client. No policy exists.
 
 ## Run it
 

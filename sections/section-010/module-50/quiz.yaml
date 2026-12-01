@@ -1,0 +1,259 @@
+# Knowledge check for section 010. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats086-010-05
+course_id: ATS086
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-010
+  title: Edge Cases And Cluster-Wide Policies
+placement:
+  position: after
+  reading: sections/section-010/module-50/course-100-summary.md
+questions:
+- id: ats086-010-q09
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Write a port range
+  source_readings:
+  - sections/section-010/module-50/course-020-port-ranges-named-ports-and-ip-exceptions.md
+  prompt: A rule must allow TCP ports 32000 to 32768. Which fields do you use?
+  options:
+  - id: a
+    text: '`port: 32000` with `endPort: 32768` and `protocol: TCP`.'
+    explanation: Correct. `endPort` closes the range, and both ends are included.
+  - id: b
+    text: '`port: 32000-32768`'
+    explanation: The port field takes one number or a name.
+  - id: c
+    text: '`ports: [32000, 32768]`'
+    explanation: That lists two ports, not a range.
+  - id: d
+    text: '`portRange: 32000/768`'
+    explanation: No such field exists.
+  correct_option: a
+  explanation: '`endPort` closes the range, and both ends are included.'
+- id: ats086-010-05-q02
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: State the rules of endPort
+  source_readings:
+  - sections/section-010/module-50/course-020-port-ranges-named-ports-and-ip-exceptions.md
+  prompt: Which `ports` entry is valid?
+  options:
+  - id: a
+    text: '`port: http` with `endPort: 9898`.'
+    explanation: A range needs a numeric start; a named port cannot start it.
+  - id: b
+    text: '`endPort: 9898` without `port`.'
+    explanation: '`endPort` requires `port`.'
+  - id: c
+    text: '`port: 9898` with `endPort: 9797`.'
+    explanation: '`endPort` must be equal to or greater than `port`.'
+  - id: d
+    text: '`protocol: TCP`, `port: 9797` and `endPort: 9898`.'
+    explanation: Correct. Both ends are numeric and the end is not smaller than the start.
+  correct_option: d
+  explanation: Both ends are numeric and the end is not smaller than the start.
+- id: ats086-010-05-q03
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Explain endPort on a plugin without support
+  source_readings:
+  - sections/section-010/module-50/course-020-port-ranges-named-ports-and-ip-exceptions.md
+  prompt: 'A plugin does not support `endPort`. A rule allows `port: 9797` with `endPort: 9898`. What does the plugin allow?'
+  options:
+  - id: a
+    text: Only port 9797.
+    explanation: Correct. A plugin without `endPort` support applies the rule to the single `port`.
+  - id: b
+    text: Every port from 9797 to 9898.
+    explanation: That needs a plugin that supports `endPort`.
+  - id: c
+    text: No port, and the policy is marked invalid.
+    explanation: The API server accepts the policy; only the plugin behaviour changes.
+  - id: d
+    text: Every port, because the range is ignored.
+    explanation: The single `port` still applies.
+  correct_option: a
+  explanation: A plugin without `endPort` support applies the rule to the single `port`.
+- id: ats086-010-05-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Make a pod resilient to delayed policy
+  source_readings:
+  - sections/section-010/module-50/course-010-pod-lifecycle-host-network-and-existing-connections.md
+  prompt: A new pod must reach a database before its application starts, and the policies that allow it were created at the same time. What does Kubernetes recommend?
+  options:
+  - id: a
+    text: Restart the network plugin before the pod starts.
+    explanation: There is no API to tell when the plugin is done, and a restart does not help.
+  - id: b
+    text: Add an init container that waits until the database answers.
+    explanation: Correct. Policies apply eventually, so the pod waits for its destinations before the application containers start.
+  - id: c
+    text: 'Add `hostNetwork: true` to skip policies at start.'
+    explanation: That changes how the pod is networked and is not a fix.
+  - id: d
+    text: Nothing, because the API server applies policies before it stores them.
+    explanation: The plugin applies policies some time after they are stored.
+  correct_option: b
+  explanation: Policies apply eventually, so the pod waits for its destinations before the application containers start.
+- id: ats086-010-05-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain policy for host network pods
+  source_readings:
+  - sections/section-010/module-50/course-010-pod-lifecycle-host-network-and-existing-connections.md
+  prompt: 'On the most common kind of plugin, how is a pod with `hostNetwork: true` treated when a rule uses a `podSelector` that matches its labels?'
+  options:
+  - id: a
+    text: Exactly like any other pod with those labels.
+    explanation: That is possible, but it is the less common behaviour.
+  - id: b
+    text: The API server rejects the policy.
+    explanation: The API server does not know which pods use the host network.
+  - id: c
+    text: The pod is ignored by the selector, and its traffic is treated like other traffic of the node address.
+    explanation: Correct. Most plugins cannot tell its traffic from node traffic, and Kubernetes leaves the behaviour undefined.
+  - id: d
+    text: The pod is always blocked.
+    explanation: No behaviour blocks it by default.
+  correct_option: c
+  explanation: Most plugins cannot tell its traffic from node traffic, and Kubernetes leaves the behaviour undefined.
+- id: ats086-010-05-q06
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Describe existing connections after a policy change
+  source_readings:
+  - sections/section-010/module-50/course-010-pod-lifecycle-host-network-and-existing-connections.md
+  prompt: A connection is open when you apply a policy that would deny it. What does Kubernetes promise?
+  options:
+  - id: a
+    text: The connection is closed at once.
+    explanation: Kubernetes does not promise that.
+  - id: b
+    text: The connection always runs until it ends.
+    explanation: Kubernetes does not promise that either.
+  - id: c
+    text: The API server rejects the policy while the connection is open.
+    explanation: The API server does not track connections.
+  - id: d
+    text: 'Nothing: whether the change affects the open connection is up to the plugin.'
+    explanation: Correct. The effect on existing connections is implementation defined, so do not rely on either behaviour.
+  correct_option: d
+  explanation: The effect on existing connections is implementation defined, so do not rely on either behaviour.
+- id: ats086-010-05-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Name what fills the TLS gap
+  source_readings:
+  - sections/section-010/module-50/course-030-what-networkpolicy-cannot-do.md
+  prompt: A requirement says that all traffic between two workloads must use mutual TLS. What fills it?
+  options:
+  - id: a
+    text: A service mesh.
+    explanation: Correct. NetworkPolicy has nothing about TLS; a service mesh adds mutual TLS and workload identity.
+  - id: b
+    text: A NetworkPolicy with port 443 only.
+    explanation: A port rule does not enforce encryption.
+  - id: c
+    text: An `ipBlock` for the certificate authority.
+    explanation: Address rules do not check certificates.
+  - id: d
+    text: A default deny policy.
+    explanation: Deny rules say nothing about encryption.
+  correct_option: a
+  explanation: NetworkPolicy has nothing about TLS; a service mesh adds mutual TLS and workload identity.
+- id: ats086-010-05-q08
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Name what records dropped connections
+  source_readings:
+  - sections/section-010/module-50/course-030-what-networkpolicy-cannot-do.md
+  prompt: You need a record of the connections that a policy dropped. Which tool gives it on a Cilium cluster?
+  options:
+  - id: a
+    text: The `status` field of the NetworkPolicy.
+    explanation: NetworkPolicy has no status that records traffic.
+  - id: b
+    text: Hubble.
+    explanation: Correct. NetworkPolicy cannot log; Hubble records the flows that Cilium handles with their verdicts.
+  - id: c
+    text: The kubelet log on each node.
+    explanation: The kubelet does not enforce or record network policy.
+  - id: d
+    text: '`kubectl describe networkpolicy`.'
+    explanation: It shows the rules, not the traffic.
+  correct_option: b
+  explanation: NetworkPolicy cannot log; Hubble records the flows that Cilium handles with their verdicts.
+- id: ats086-010-05-q09
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Order the ClusterNetworkPolicy tiers
+  source_readings:
+  - sections/section-010/module-50/course-040-cluster-wide-rules-with-clusternetworkpolicy.md
+  prompt: In which order is a connection checked?
+  options:
+  - id: a
+    text: NetworkPolicy, then the Admin tier, then the Baseline tier.
+    explanation: The Admin tier comes before NetworkPolicy.
+  - id: b
+    text: The Baseline tier, then NetworkPolicy, then the Admin tier.
+    explanation: That is the reverse order.
+  - id: c
+    text: The Admin tier, then NetworkPolicy, then the Baseline tier, then the default allow.
+    explanation: Correct. Admin rules override namespace policies, and Baseline rules apply only where no NetworkPolicy selects the pod.
+  - id: d
+    text: All tiers at once, and a Deny anywhere wins.
+    explanation: The tiers are checked in order, and Accept in the Admin tier is final too.
+  correct_option: c
+  explanation: Admin rules override namespace policies, and Baseline rules apply only where no NetworkPolicy selects the pod.
+- id: ats086-010-05-q10
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Explain the Pass action
+  source_readings:
+  - sections/section-010/module-50/course-040-cluster-wide-rules-with-clusternetworkpolicy.md
+  prompt: 'An Admin tier rule with `action: Pass` matches a connection. What happens next?'
+  options:
+  - id: a
+    text: The connection is allowed.
+    explanation: That is `Accept`.
+  - id: b
+    text: The connection is dropped.
+    explanation: That is `Deny`.
+  - id: c
+    text: The next Admin tier policy with the same priority decides.
+    explanation: Pass skips the rest of the Admin tier.
+  - id: d
+    text: The rest of the Admin tier is skipped, and the NetworkPolicy tier decides next.
+    explanation: Correct. Pass hands the decision on to the next tier.
+  correct_option: d
+  explanation: Pass hands the decision on to the next tier.
+- id: ats086-010-05-q11
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Name the predecessors of ClusterNetworkPolicy
+  source_readings:
+  - sections/section-010/module-50/course-040-cluster-wide-rules-with-clusternetworkpolicy.md
+  prompt: Which resources did ClusterNetworkPolicy replace?
+  options:
+  - id: a
+    text: AdminNetworkPolicy and BaselineAdminNetworkPolicy.
+    explanation: Correct. ClusterNetworkPolicy merges both into one kind with a `tier` field.
+  - id: b
+    text: NetworkPolicy and CiliumNetworkPolicy.
+    explanation: Both still exist and are used side by side with it.
+  - id: c
+    text: PodSecurityPolicy and NetworkPolicy.
+    explanation: PodSecurityPolicy is unrelated to network traffic.
+  - id: d
+    text: CiliumClusterwideNetworkPolicy.
+    explanation: That is a Cilium resource and still exists.
+  correct_option: a
+  explanation: ClusterNetworkPolicy merges both into one kind with a `tier` field.

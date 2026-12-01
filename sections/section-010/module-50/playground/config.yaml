@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Edge Cases And Cluster-Wide Policies (PLAYGROUND). Checked by reading, not tested. Ungraded sandbox: no task, no submit.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-playground-010-05
+  docs:
+    guide: docs/overview.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    nodes:
+      workers: 1
+    networking:
+      disableDefaultCNI: true
+      podSubnet: 10.244.0.0/16
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI, the web page that shows the flows Hubble records in the cluster
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
+bootstrap:
+  init:
+  - name: install-stack-and-seed
+    description: "Two-node kind cluster with Cilium as the only network plugin, the probe and ledger pods with named http, http-metrics and grpc ports, the shuttle pod in starfleet and the drifter pod in outpost. No NetworkPolicy exists."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false

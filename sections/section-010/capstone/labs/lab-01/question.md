@@ -1,23 +1,12 @@
----
-draft: true
-exam_objectives:
-- Securing Traffic with Network Policies
----
-# Network Policy Capstone
+# Capstone: Lock Down A Namespace
 
-Solve this question on: `terminal`
+Namespace `starfleet-086-010-cap` runs the `probe` and `ledger` pods (TCP 9898) and the client pod `shuttle`. Namespace `outpost-086-010-cap` runs the clients `auditor` (label `role: auditor`) and `drifter`. Today every pod reaches every other pod.
 
-The namespace `starfleet` runs the `probe` and `ledger` Services (both on TCP 9898) and the client `shuttle`. The namespace `outpost` runs the pods `drifter` and `auditor`; only `auditor` carries the label `role: auditor`. Everything is open today. Close the namespace and open only the paths that the application needs.
+In `starfleet-086-010-cap`:
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+1. create a NetworkPolicy named `default-deny-all` that selects every pod and denies all ingress and egress, so `drifter` cannot reach `ledger`;
+2. create a NetworkPolicy named `shuttle-egress` that lets `shuttle` reach the Service `probe` by name, which needs DNS to the `k8s-app: kube-dns` pods in `kube-system` over UDP and TCP 53;
+3. allow `shuttle` egress only to the `probe` pods on TCP 9898, besides DNS, so it cannot reach `ledger`;
+4. create a NetworkPolicy named `probe-ingress` that allows TCP 9898 into the `probe` pods from `shuttle` and from pods labelled `role: auditor` in `outpost-086-010-cap`, selected by namespace name, so `auditor` gets through and `drifter` does not.
 
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-086-lab-010-cap)"
-```
-
-1. Create a NetworkPolicy named `default-deny-all` in `starfleet` that isolates ingress and egress of every pod and has no rules.
-2. Allow the `probe` pods to receive TCP 9898 from the `shuttle` pod and from pods labeled `role: auditor` in the namespace `outpost` (both selectors in one list item). Name the policy `probe-ingress`.
-3. Allow the `shuttle` pod to send traffic to the `probe` pods on TCP 9898 and to the cluster DNS pods on port 53 (UDP and TCP). Name the policy `shuttle-egress`.
-4. When you finish, `shuttle` and `auditor` must receive HTTP 200 from `http://probe.starfleet:9898/healthz`. `drifter` must fail, and `shuttle` must fail towards `http://ledger.starfleet:9898/healthz`.
-
-Use the standard Kubernetes `NetworkPolicy` kind. Do not delete the policies afterwards.
+Do not create any NetworkPolicy in `outpost-086-010-cap`.

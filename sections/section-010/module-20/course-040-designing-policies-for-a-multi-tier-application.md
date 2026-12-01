@@ -1,11 +1,6 @@
----
-draft: true
-exam_objectives:
-- Securing Traffic with Network Policies
----
 # Designing Policies For A Multi-Tier Application
 
-Writing one policy is easy. Writing a set of policies that protects a real application, and that a team can still read a year later, needs a method. This part gives a method: list the flows first, write one small policy per flow, add the default deny last, and test the matrix.
+Writing one policy is easy. Writing a set of policies that protects a real application, and that a team can still read a year later, needs a method. This page gives a method: list the flows first, write one small policy per flow, add the default deny last, and test the matrix.
 
 ## Start from the flows, not from the YAML
 
@@ -38,9 +33,7 @@ The order below keeps the application running while you tighten it.
 
 Step 2 deserves care. An allow policy that lists `Ingress` in `policyTypes` isolates the pods it selects, so the pods that it selects accept only the listed peers from that moment. Create each allow policy with the full list of clients for its server. If you forget a client, the client fails when you apply the policy, not when you apply the default deny.
 
-Try the order in the playground. Apply the two policies from the earlier parts of the module in this order, and read the policies after each step.
-
-<!-- astrona:playground:renew -->
+Try the order in the playground. Apply the allow policies from the earlier pages first and the default deny last, and read the policies after each step:
 
 ```sh
 kubectl -n starfleet get networkpolicy
@@ -68,6 +61,8 @@ A policy set starts as a table of flows. Each flow gets one small policy. Allow 
 ## Common pitfalls
 
 > [!WARNING]
-> - **Applying the default deny before the allow policies.** Every flow breaks at once and the first fault report arrives from users.
-> - **Forgetting the egress side of a flow when egress is isolated.** The server accepts the connection, but the client cannot send it.
-> - **Putting many flows into one policy.** A change to one flow then needs a review of all the others.
+> Do not apply the default deny before the allow policies. Every flow breaks at once and the first fault report arrives from users.
+>
+> Do not forget the egress side of a flow when egress is isolated. The server accepts the connection, but the client cannot send it.
+>
+> Do not put many flows into one policy. A change to one flow then needs a review of all the others.

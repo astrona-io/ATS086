@@ -1,27 +1,9 @@
 #!/usr/bin/env bash
-# Reference solution. Run only by `astrona test`.
 set -euo pipefail
-kubectl apply -f - <<'POLICY'
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: probe-l7
-  namespace: starfleet
-spec:
-  endpointSelector:
-    matchLabels:
-      app: probe
-  ingress:
-  - fromEndpoints:
-    - matchLabels:
-        app: shuttle
-    toPorts:
-    - ports:
-      - port: "9898"
-        protocol: TCP
-      rules:
-        http:
-        - method: GET
-          path: /healthz
-POLICY
-sleep 10
+context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-086-lab-010-03-01}"
+if [[ "$(kubectl config current-context)" != "$context" ]]; then
+  printf 'Refusing to operate on another Kubernetes context\n' >&2
+  exit 1
+fi
+solution_directory="$(cd "$(dirname "$0")" && pwd)"
+kubectl apply -f "$solution_directory/ciliumnetworkpolicy-probe-l7.yaml"

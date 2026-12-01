@@ -1,15 +1,10 @@
----
-draft: true
-exam_objectives:
-- Securing Traffic with Network Policies
----
 # Ports, Egress And DNS
 
-A rule with a peer and no ports allows every port. A narrow policy limits the port as well. Egress adds one more subject: a pod that may send traffic only to certain peers must also be allowed to ask the cluster DNS service for the address of those peers. This part covers the port fields and builds a complete egress policy.
+A rule with a peer and no ports allows every port. A narrow policy limits the port as well. Egress adds one more subject: a pod that may send traffic only to certain peers must also be allowed to ask the cluster DNS service for the address of those peers. This page covers the port fields and builds a complete egress policy.
 
 ## Ports
 
-Each rule can carry a `ports` list. A connection matches when its destination port and protocol match one entry. The protocol is `TCP` by default, and `UDP` and `SCTP` are also valid.
+Each rule can carry a `ports` list. A connection matches when its destination port and protocol match one entry. The protocol is `TCP` by default, and `UDP` and `SCTP` are also valid. A rule for SCTP works only when the network plugin supports SCTP.
 
 ```yaml
 ports:
@@ -17,16 +12,17 @@ ports:
   port: 9898
 ```
 
-A range of ports uses the field `endPort`. The range includes both ends, and `endPort` must not be smaller than `port`.
+A port can also be a name. The name refers to a `containerPort` name on the pods at the destination of the connection. In an ingress rule, those are the pods that the policy selects. In an egress rule, they are the peer pods in `to`. The plugin looks up the number on each destination pod, so the policy keeps working when the number changes:
 
 ```yaml
 ports:
 - protocol: TCP
-  port: 32000
-  endPort: 32768
+  port: http
 ```
 
-A port can also be a name. The name refers to a `containerPort` name in the pods that the rule selects. The policy then keeps working when the number changes. Named ports are valid only where the selected pods define them, so they suit ingress rules, where the policy selects the destination pods.
+The `probe` pods in the playground name their container port `http`, and the `probe` Service sends its traffic to that name. A named port that no destination pod defines matches nothing.
+
+A rule can also cover a range of ports with the field `endPort`, which has rules of its own.
 
 ## Egress rules
 
@@ -42,9 +38,13 @@ When egress is closed for `shuttle`, this request is dropped too. The applicatio
 
 The CoreDNS pods carry the label `k8s-app: kube-dns`. Select them with both a namespace selector and a pod selector in one item, so that only the DNS pods of `kube-system` match.
 
+![Diagram: shuttle is isolated for egress; rule one allows UDP and TCP 53 to kube-dns in kube-system, rule two allows TCP 9898 to probe, and the request to ledger matches no rule and is dropped](images/egress-needs-dns.svg)
+
 ## A complete egress policy
 
-Save this as `shuttle-egress.yaml`. It isolates the egress of `shuttle`, allows the `probe` pods on TCP 9898 and allows DNS:
+This policy isolates the egress of `shuttle`, allows the `probe` pods on TCP 9898 and allows DNS.
+
+Save this as `shuttle-egress.yaml`:
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -101,21 +101,19 @@ A pod sends its request to the cluster IP of a Service. Cilium translates the Se
 
 ## What a NetworkPolicy cannot do
 
-The standard API has clear limits, and exam questions often test them:
-
-- It cannot match HTTP paths, methods or headers, only addresses and ports.
-- It cannot write an explicit deny rule or a rule order. Rules only allow.
-- It cannot select a node as a peer or select traffic to the node itself in a general way.
-- It cannot match a DNS name, such as `api.example.com`. Name-based rules need a plugin extension.
-- It cannot log a dropped packet. Logging is a feature of the plugin.
+The standard API has clear limits. It matches addresses and ports, not HTTP paths, methods or headers. It has no explicit deny rule and no rule order, because rules only allow. It cannot match a DNS name such as `api.example.com`, and it cannot log a dropped packet. Keep these limits in mind when a requirement sounds like one of them: the answer is then not a NetworkPolicy.
 
 ## What you know now
 
-You can limit a rule by port, by a range or by a named port. You can write an egress policy that names the allowed destinations, and you know that DNS needs its own rule on UDP and TCP port 53. You can also say which requirements the standard API cannot meet.
+You can limit a rule by port number or by a named port. You can write an egress policy that names the allowed destinations, and you know that DNS needs its own rule on UDP and TCP port 53. You can also say which requirements the standard API cannot meet.
 
 ## Common pitfalls
 
-- Forgetting TCP port 53. Large DNS responses and some resolvers use it.
-- Allowing the DNS namespace but not the pods, or the other way around. The combined item is more precise.
-- Using a policy on the client for a rule that belongs to the server, and the reverse. Decide which pods the policy protects first.
-- Expecting a rule for `ledger` to be created by the absence of a rule. Anything not listed in an isolated direction is dropped.
+> [!WARNING]
+> Do not forget TCP port 53. Large DNS responses and some resolvers use it.
+>
+> Do not allow the DNS namespace without the DNS pods, or the other way around. The combined item is more precise.
+>
+> Do not put a rule in the policy of the client when it belongs to the server, or the reverse. Decide which pods the policy protects first.
+>
+> Do not expect a missing rule to mean "allowed". Anything not listed in an isolated direction is dropped.

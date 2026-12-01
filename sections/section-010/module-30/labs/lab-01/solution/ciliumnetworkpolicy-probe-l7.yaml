@@ -1,0 +1,21 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: probe-l7
+  namespace: starfleet-086-010-03-01
+spec:
+  endpointSelector:
+    matchLabels:
+      app: probe
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        app: shuttle
+    toPorts:
+    - ports:
+      - port: "9898"
+        protocol: TCP
+      rules:
+        http:
+        - method: GET
+          path: /healthz

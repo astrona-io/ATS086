@@ -27,7 +27,9 @@ spec:
       - name: probe
         image: ghcr.io/stefanprodan/podinfo:6.15.0
         ports:
-        - containerPort: 9898
+        - name: http
+          containerPort: 9898
+          protocol: TCP
         readinessProbe:
           httpGet:
             path: /readyz
@@ -42,8 +44,9 @@ spec:
   selector:
     app: probe
   ports:
-  - port: 9898
-    targetPort: 9898
+  - name: http
+    port: 9898
+    targetPort: http
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -64,7 +67,9 @@ spec:
       - name: ledger
         image: ghcr.io/stefanprodan/podinfo:6.15.0
         ports:
-        - containerPort: 9898
+        - name: http
+          containerPort: 9898
+          protocol: TCP
         readinessProbe:
           httpGet:
             path: /readyz
@@ -79,8 +84,9 @@ spec:
   selector:
     app: ledger
   ports:
-  - port: 9898
-    targetPort: 9898
+  - name: http
+    port: 9898
+    targetPort: http
 ---
 apiVersion: v1
 kind: Pod
@@ -107,4 +113,3 @@ spec:
   - name: client
     image: curlimages/curl:8.22.0
     command: ["sh", "-c", "while true; do sleep 30; done"]
----

@@ -1,0 +1,21 @@
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: starfleet-lockdown
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:io.kubernetes.pod.namespace: starfleet-086-010-03-02
+  ingressDeny:
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: outpost-086-010-03-02
+  ingress:
+  - fromEntities:
+    - cluster
+  egressDeny:
+  - toEntities:
+    - world
+  egress:
+  - toEntities:
+    - all

@@ -1,54 +1,76 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Restrict Egress To A Port And DNS (LAB). UNTESTED: static checks only. Graded against the live cluster.
+# Limit Egress And Keep DNS Working (LAB). Checked by reading, not tested.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-086-lab-010-02-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     nodes:
       workers: 1
     networking:
       disableDefaultCNI: true
       podSubnet: 10.244.0.0/16
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI, the web page that shows the flows Hubble records in the cluster
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
 bootstrap:
   init:
-  - name: install-stack-and-seed
-    description: "Two-node kind cluster with Cilium as the only network plugin, plus the `probe` and `ledger` Services, the `shuttle` pod and the `drifter` pod. No NetworkPolicy exists."
+  - name: seed-lab
+    description: Install Cilium 1.21.0-pre.4 from the pinned chart and create the starting workloads
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: egress-policy-isolates-shuttle
-    description: "A policy shuttle-egress isolates the egress of the shuttle pod"
+    description: "The shuttle-egress policy selects only shuttle for egress and shuttle times out to the Kubernetes API Service"
     type: file
     source: validation/validate-egress-policy-isolates-shuttle.sh
-    hint: "Select app=shuttle and list Egress in policyTypes."
+    points: 1
   - name: shuttle-reaches-probe
-    description: "shuttle receives HTTP 200 from the probe Service by name"
+    description: "The shuttle pod gets HTTP 200 from the probe Service by name"
     type: file
     source: validation/validate-shuttle-reaches-probe.sh
-    hint: "The request needs the probe pods on TCP 9898 and the DNS rule on port 53."
+    points: 1
   - name: shuttle-blocked-from-ledger
-    description: "shuttle cannot reach the ledger Service"
+    description: "The non-DNS egress rules allow only TCP 9898 to the probe pods, and shuttle times out to ledger"
     type: file
     source: validation/validate-shuttle-blocked-from-ledger.sh
-    hint: "Do not allow the ledger pods. Only the probe pods are an allowed destination."
+    points: 1
   - name: dns-rule-present
-    description: "The policy allows port 53 towards the kube-dns pods"
+    description: "Egress rules allow UDP and TCP 53 to kube-dns in kube-system, and shuttle resolves a Service name"
     type: file
     source: validation/validate-dns-rule-present.sh
-    hint: "Allow UDP and TCP 53 to pods labeled k8s-app=kube-dns in kube-system."
-teardown:
-  keepCluster: false
+    points: 1

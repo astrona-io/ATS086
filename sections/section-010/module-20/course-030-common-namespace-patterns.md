@@ -1,11 +1,6 @@
----
-draft: true
-exam_objectives:
-- Securing Traffic with Network Policies
----
 # Common Namespace Patterns
 
-Most clusters use the same few policy shapes again and again. Knowing them saves time and avoids mistakes, because each shape solves a problem that every multi-team cluster has. This part shows four patterns: same-namespace only, a shared monitoring namespace, access to the cluster DNS and access to the Kubernetes API server.
+Most clusters use the same few policy shapes again and again. Knowing them saves time and avoids mistakes, because each shape solves a problem that every multi-team cluster has. This page shows four patterns: same-namespace only, a shared monitoring namespace, access to the cluster DNS and access to the Kubernetes API server.
 
 ## Allow only the same namespace
 
@@ -28,12 +23,15 @@ spec:
     - podSelector: {}
 ```
 
-<!-- astrona:playground:renew -->
-
-Apply it and test from both clients.
+Apply it:
 
 ```sh
 kubectl apply -f allow-same-namespace.yaml
+```
+
+Then test from both clients:
+
+```sh
 kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
 kubectl -n outpost exec drifter -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
 ```
@@ -44,7 +42,9 @@ The first request prints `200`. The second prints `000`, because `drifter` runs 
 
 The second pattern opens the namespace to a shared service in another namespace, for example a monitoring system that scrapes metrics. The rule names the namespace with the label that the API server sets on every namespace, and it narrows the access to one port.
 
-Save this as `allow-monitoring.yaml`. It assumes a namespace called `monitoring`; the policy is valid even when the namespace does not exist yet.
+This policy assumes a namespace called `monitoring`. It is valid even when the namespace does not exist yet.
+
+Save this as `allow-monitoring.yaml`:
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -66,7 +66,13 @@ spec:
       port: 9797
 ```
 
-Apply it with `kubectl apply -f allow-monitoring.yaml`. Policies add up, so the namespace now accepts its own pods on every port, and the `monitoring` namespace on port 9797 only.
+Apply it:
+
+```sh
+kubectl apply -f allow-monitoring.yaml
+```
+
+Policies add up, so the namespace now accepts its own pods on every port, and the `monitoring` namespace on port 9797 only.
 
 ## Keep DNS working when egress is closed
 
@@ -101,8 +107,15 @@ spec:
 
 The two selectors sit in one list entry, so they combine with AND: the pods must be in `kube-system` and carry the DNS label. Applying this policy by itself already isolates egress for every pod in `starfleet`, so only DNS leaves the namespace after it is applied. A policy that allows DNS is therefore always paired with allow rules for the real traffic.
 
+Apply it:
+
 ```sh
 kubectl apply -f allow-dns-egress.yaml
+```
+
+Then look up a name and send a request:
+
+```sh
 kubectl -n starfleet exec shuttle -- nslookup probe.starfleet.svc.cluster.local
 kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
 ```
@@ -111,7 +124,9 @@ The name lookup works, but the HTTP request now fails with `000`, because egress
 
 ## Allow egress to one service in the same namespace
 
-Save this as `allow-egress-to-probe.yaml`. It lets pods with the label `app: shuttle` connect to pods with the label `app: probe` on port 9898.
+This policy lets pods with the label `app: shuttle` connect to pods with the label `app: probe` on port 9898.
+
+Save this as `allow-egress-to-probe.yaml`:
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -135,8 +150,15 @@ spec:
       port: 9898
 ```
 
+Apply it:
+
 ```sh
 kubectl apply -f allow-egress-to-probe.yaml
+```
+
+Then send the request again:
+
+```sh
 kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
 ```
 
@@ -144,7 +166,13 @@ The request prints `200` again. Egress and ingress are separate decisions: this 
 
 ## The API server
 
-Pods that call the Kubernetes API server, for example operators, need an egress rule for it. The address of the API server is the cluster IP of the Service `kubernetes` in the `default` namespace. A selector cannot match that Service, so the rule uses an `ipBlock` with the address that `kubectl get service kubernetes -n default` prints, on port 443. Plugins such as Cilium also offer a special `kube-apiserver` entity in their own policy kind, which a later module explains.
+Pods that call the Kubernetes API server, for example operators, need an egress rule for it. A selector cannot match the API server, because it does not run as a pod that the policy can select by label. The plugin translates the address of the Service `kubernetes` to the addresses of its endpoints before it checks the policy, so a rule must name those endpoint addresses, not the Service address. Print them:
+
+```sh
+kubectl get endpointslices -n default -l kubernetes.io/service-name=kubernetes
+```
+
+The endpoint addresses are node addresses, on port 6443 in a `kind` cluster. Whether an `ipBlock` can match a node address depends on the plugin. Cilium does not match cluster nodes with address ranges unless it is configured to do so, and offers the `kube-apiserver` entity in its own policy kind instead.
 
 ## What you know now
 
@@ -153,6 +181,8 @@ Four shapes cover most namespaces: an empty `podSelector` peer for the same name
 ## Common pitfalls
 
 > [!WARNING]
-> - **Allowing DNS with UDP only.** Large answers use TCP, so open both protocols.
-> - **Writing the DNS peer as two list entries.** Then any pod in `kube-system` and any pod labeled `k8s-app: kube-dns` in any namespace match.
-> - **Closing egress without testing a real request.** A name lookup that works proves DNS only.
+> Do not allow DNS with UDP only. Large answers use TCP, so open both protocols.
+>
+> Do not write the DNS peer as two list items. Then any pod in `kube-system` and any pod labelled `k8s-app: kube-dns` in any namespace match.
+>
+> Do not close egress without testing a real request. A name lookup that works proves DNS only.

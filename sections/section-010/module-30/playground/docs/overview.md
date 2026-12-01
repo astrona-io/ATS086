@@ -1,28 +1,44 @@
-# Overview: Cilium Policies: Layer 7, Entities And DNS (Playground)
+---
+exam_objectives:
+- Securing Traffic with Network Policies
+---
+# Playground Guide: Cilium Policies For Layer 7, Entities And DNS
 
-This is a playground, not a lab. It starts a fresh two-node kind cluster (Kubernetes v1.35.0) with Cilium 1.20.2 as the network plugin, creates the example workloads, and waits. There is no task, no `astrona submit` and no pass or fail.
-
-Connect to it first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+Work in a shell on your own computer. `kubectl`, the Kubernetes command-line tool, normally already points at the playground cluster after the playground starts. A kubeconfig is the file that tells `kubectl` which cluster to use and which credentials to send. To be sure that you work on the playground and not on another cluster, select the playground's kubeconfig and check the context:
 
 ```sh
 export KUBECONFIG="$(astrona kubeconfig ats-086-playground-010-03)"
+test "$(kubectl config current-context)" = "kind-astro-ats-086-playground-010-03" || exit 1
 ```
 
-## What is in the cluster
+The `test` line stops the shell when the context belongs to another cluster. Keep this shell open while you work through the pages of the module.
 
-| Namespace | Object | What it is |
-| --- | --- | --- |
-| `starfleet` | Deployment `probe` and Service `probe` | A small HTTP server (podinfo) on port 9898 |
-| `starfleet` | Pod `shuttle` | A client pod with `curl`, in the same namespace as `probe` |
-| `outpost` | Pod `drifter` | A client pod with `curl`, in another namespace |
+## Look at the starting state
 
-No policy exists at the start.
+This playground is a two-node `kind` cluster with Cilium 1.21.0-pre.4 as the only network plugin. The `starfleet` namespace runs the `probe` pod (podinfo on TCP 9898) behind the `probe` Service, and the `shuttle` client pod. The `outpost` namespace runs the `drifter` client pod. Both clients contain `curl` and `nslookup`. No policy exists.
 
-## Practice tasks
+```sh
+kubectl -n starfleet get pods --show-labels
+kubectl -n outpost get pods --show-labels
+kubectl get networkpolicy,ciliumnetworkpolicy -A
+kubectl get ciliumclusterwidenetworkpolicy
+```
 
-- Request `http://probe.starfleet:9898/healthz` and `/version` from `shuttle`. Both succeed.
-- Create a CiliumNetworkPolicy that selects `app: probe` and allows `app: shuttle` on TCP 9898. Check that `drifter` is blocked.
-- Add an `http` rule that allows only `GET` on `/healthz`. Request `/version` and read the HTTP 403 response.
-- Run `kubectl -n starfleet get cnp` and `kubectl -n starfleet describe cnp` to read the status.
-- Create a CiliumClusterwideNetworkPolicy and compare it with a namespaced policy.
+Without a policy, both clients reach every path of `probe`:
 
+```sh
+kubectl -n starfleet exec shuttle -- curl -s -m 3 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/version
+kubectl -n outpost exec drifter -- curl -s -m 3 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
+```
+
+Both print `200`.
+
+## Try it
+
+Write each policy to a file and apply it with `kubectl apply -f`. Then repeat the two requests above and compare the answers:
+
+- A CiliumNetworkPolicy that admits `shuttle` to `probe` on TCP 9898 with an HTTP rule for `GET /healthz`. `/version` now gets `403`, and `drifter` times out.
+- A CiliumClusterwideNetworkPolicy for the `starfleet` namespace with an `ingressDeny` rule for `outpost` and an `ingress` rule for the `cluster` entity.
+- An egress policy for `shuttle` with a DNS rule and a `toFQDNs` rule. Read what the DNS proxy learned with `cilium-dbg fqdn cache list` in the Cilium agent on the node of `shuttle`.
+
+Delete a policy with `kubectl delete -f` before you try the next one, so that only one policy acts at a time.

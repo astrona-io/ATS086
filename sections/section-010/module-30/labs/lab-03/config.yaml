@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Allow Egress By DNS Name And Entities (LAB). Checked by reading, not tested.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-086-lab-010-03-03
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    nodes:
+      workers: 1
+    networking:
+      disableDefaultCNI: true
+      podSubnet: 10.244.0.0/16
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI, the web page that shows the flows Hubble records in the cluster
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
+bootstrap:
+  init:
+  - name: seed-lab
+    description: Install Cilium 1.21.0-pre.4 from the pinned chart and create the starting workloads
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: dns-proxy-rule
+    description: "The shuttle-egress policy sends DNS queries to CoreDNS through the Cilium DNS proxy, and shuttle resolves the probe Service name"
+    type: file
+    source: validation/validate-dns-proxy-rule.sh
+    points: 1
+  - name: fqdn-learned
+    description: "A toFQDNs rule allows only example.com on TCP 443, and the Cilium DNS proxy on the node of shuttle has learned example.com"
+    type: file
+    source: validation/validate-fqdn-learned.sh
+    points: 1
+  - name: apiserver-allowed
+    description: "A rule allows the kube-apiserver entity and shuttle gets an HTTP answer from the API server"
+    type: file
+    source: validation/validate-apiserver-allowed.sh
+    points: 1
+  - name: host-allowed
+    description: "A rule allows the host entity on TCP 10250 only and shuttle gets an HTTP answer from the kubelet on its node"
+    type: file
+    source: validation/validate-host-allowed.sh
+    points: 1
+  - name: probe-blocked
+    description: "No rule allows world, cluster, remote-node, all or an address range, and shuttle times out to the probe Service"
+    type: file
+    source: validation/validate-probe-blocked.sh
+    points: 1

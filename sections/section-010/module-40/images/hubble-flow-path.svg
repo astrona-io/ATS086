@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">Where Hubble flows come from</title>
+  <desc id="desc">The eBPF programs of the Cilium agent on each node see every packet and its verdict. Hubble inside each agent keeps the recent flows of that node, and hubble observe run inside an agent reads them. Hubble Relay collects the flows of every node, and Hubble UI shows the flows from Relay. Both views show the same flows.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="box" x="20" y="30" width="370" height="150" rx="8"/>
+  <text class="label" x="205" y="52" text-anchor="middle">node of probe</text>
+  <rect class="ask" x="40" y="70" width="150" height="90" rx="8"/>
+  <text x="115" y="100" text-anchor="middle" class="strong">eBPF datapath</text>
+  <text x="115" y="122" text-anchor="middle" class="good">FORWARDED</text>
+  <text x="115" y="142" text-anchor="middle" class="bad">DROPPED</text>
+  <rect class="ok" x="220" y="70" width="150" height="90" rx="8"/>
+  <text x="295" y="100" text-anchor="middle" class="strong">Hubble</text>
+  <text x="295" y="122" text-anchor="middle">in the agent</text>
+  <text x="295" y="142" text-anchor="middle">recent flows</text>
+  <path class="line" d="M190 115 H216" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="20" y="210" width="370" height="60" rx="8"/>
+  <text class="label" x="205" y="236" text-anchor="middle">other nodes: one agent with Hubble each</text>
+  <text class="label" x="205" y="256" text-anchor="middle">each records the flows of its own node</text>
+
+  <rect class="ask" x="470" y="90" width="160" height="60" rx="8"/>
+  <text x="550" y="125" text-anchor="middle" class="strong">Hubble Relay</text>
+  <rect class="ok" x="690" y="90" width="150" height="60" rx="8"/>
+  <text x="765" y="125" text-anchor="middle" class="strong">Hubble UI</text>
+  <path class="line" d="M370 115 H466" marker-end="url(#arrow)"/>
+  <path class="line" d="M390 240 H550 V154" marker-end="url(#arrow)"/>
+  <path class="line" d="M630 120 H686" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="470" y="20" width="370" height="44" rx="8"/>
+  <text class="code" x="655" y="47" text-anchor="middle">kubectl exec agent -- hubble observe</text>
+  <path class="line" d="M470 42 H420 V66 H380" marker-end="url(#arrow)"/>
+  <text class="label" x="655" y="200" text-anchor="middle">same flows, same verdicts</text>
+</svg>
