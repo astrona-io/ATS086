@@ -31,7 +31,7 @@ You should know how a Gateway terminates TLS (Transport Layer Security) with a c
 
 ## Your playground
 
-Your playground is a `kind` cluster that runs Kubernetes v1.37 with Envoy Gateway v1.10.0 and cert-manager v1.21.3. cert-manager runs with its Gateway API support switched on. The cluster has an issuer that signs with a private CA (certificate authority), made for this course. The cluster already holds these objects:
+Your playground is a `kind` cluster that runs Kubernetes v1.37 with Envoy Gateway v1.10.0 and cert-manager v1.22.0-alpha.0. cert-manager runs with its Gateway API support switched on. The cluster has an issuer that signs with a private CA (certificate authority), made for this course. The cluster already holds these objects:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

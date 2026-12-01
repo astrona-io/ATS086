@@ -1,6 +1,6 @@
 # Overview: Issue Gateway Certificates With cert-manager (Playground)
 
-This is a playground, not a lab. It starts a fresh `kind` cluster that runs Kubernetes v1.37.0 with Envoy Gateway v1.10.0 and cert-manager v1.21.3. It creates a private CA (certificate authority) issuer and the example workloads, and then waits. There is no task, no `astrona submit` and no pass or fail.
+This is a playground, not a lab. It starts a fresh `kind` cluster that runs Kubernetes v1.37.0 with Envoy Gateway v1.10.0 and cert-manager v1.22.0-alpha.0. It creates a private CA (certificate authority) issuer and the example workloads, and then waits. There is no task, no `astrona submit` and no pass or fail.
 
 cert-manager runs with its Gateway API support switched on, through the setting `gatewayAPI.enabled: true` in its controller configuration.
 

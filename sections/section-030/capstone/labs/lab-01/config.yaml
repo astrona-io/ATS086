@@ -10,12 +10,21 @@ runtime:
   type: kind
   kind:
     image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - docker.io/envoyproxy/gateway:v1.10.0
+    - docker.io/envoyproxy/envoy:distroless-v1.40.2
+    - quay.io/jetstack/cert-manager-cainjector:v1.22.0-alpha.0
+    - quay.io/jetstack/cert-manager-controller:v1.22.0-alpha.0
+    - quay.io/jetstack/cert-manager-startupapicheck:v1.22.0-alpha.0
+    - quay.io/jetstack/cert-manager-webhook:v1.22.0-alpha.0
+    - curlimages/curl:8.22.0
+    - ghcr.io/stefanprodan/podinfo:6.15.0
     nodes:
       workers: 1
 bootstrap:
   init:
   - name: seed-lab
-    description: Install Envoy Gateway v1.10.0 and cert-manager v1.21.3 with Gateway API support, then seed the ClusterIssuer starfleet-ca, the vault namespace, probe, the HTTPRoute bridge and shuttle.
+    description: Install Envoy Gateway v1.10.0 and cert-manager v1.22.0-alpha.0 with Gateway API support, then seed the ClusterIssuer starfleet-ca, the vault namespace, probe, the HTTPRoute bridge and shuttle.
     type: file
     source: bootstrap/setup.sh
 teardown:

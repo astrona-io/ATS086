@@ -360,8 +360,10 @@ because 1.21 is the first Cilium line tested on Kubernetes 1.37; move to
 v1.21.0 when it ships, and take the image tags from `helm template` of that
 chart. Section 030 uses Envoy Gateway (v1.10.0, which supports Kubernetes
 1.37 and bundles Gateway API v1.6.1; no separate Gateway API CRD pin) and
-cert-manager (v1.21.3, tested upstream up to Kubernetes 1.36; move to 1.22
-once it is released). Section 040 uses Istio (1.31.4, which supports
+cert-manager (the pre-release `v1.22.0-alpha.0`, chart from
+`charts.jetstack.io` checked by SHA-256, because v1.21.3 lists Kubernetes
+1.36 as its newest; move to v1.22.0 GA when it ships, and take the image
+tags from `helm template` of that chart). Section 040 uses Istio (1.31.4, which supports
 Kubernetes 1.37; charts from `blob.istio.io`, checked by SHA-256). Exact versions and checksums
 are in each `bootstrap/setup.sh`.
 Pin new tools the same way and never invent a version: copy a pin the repo
@@ -373,6 +375,22 @@ Every environment that runs Cilium enables Hubble Relay and Hubble UI in
 target port 80, host port 28081, as in ATS087) and a top-level `tabs` entry
 of `type: browser`. No grader checks the UI; it shows the same flows as
 `hubble observe`.
+
+Every lab and playground `config.yaml` lists `runtime.kind.preloadImages`,
+with no exceptions: every image the environment pulls from its bootstrap
+manifests, setup scripts, solution and graders. That is `curlimages/curl` and
+`podinfo` where used; for Cilium the agent, `operator-generic`,
+`cilium-envoy`, Hubble Relay, `hubble-ui` and `hubble-ui-backend`; for Envoy
+Gateway `envoyproxy/gateway` and the proxy image
+`envoyproxy/envoy:distroless-v1.40.2`; for cert-manager the controller,
+webhook, cainjector and startupapicheck; for Istio `pilot` and `proxyv2`.
+Tags must match the manifests exactly, and for a Helm chart the tags that
+`helm template` renders for the pinned chart. The Cilium values set
+`useDigest: false` on every image, and the EnvoyProxy resource sets the
+proxy image by tag (the Envoy Gateway default carries a digest), so that the
+running image is the preloaded one. Images inside the kind node image
+(CoreDNS, kindnet, kube-proxy) are not listed. When you add or bump an image,
+update the preload list of every environment that uses it.
 
 **Capstones are an exception.** A section capstone
 (`ats-086-lab-0N0-cap`) may have more than five checks and take more than 20
