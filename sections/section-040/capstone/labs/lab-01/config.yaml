@@ -1,51 +1,57 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Workload Identity Capstone (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-086-lab-040-cap
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     nodes:
       workers: 1
 bootstrap:
   init:
-  - name: install-stack-and-seed
-    description: "Kind cluster with Istio 1.30.7 (sidecar mode). Namespace starfleet is injected and runs probe, shuttle and scout. Namespace outpost is not injected and runs drifter."
+  - name: seed-lab
+    description: "Kind cluster with Istio 1.31.4 in sidecar mode. Namespace starfleet-086-040-cap is injected and runs probe, shuttle and scout. Namespace outpost-086-040-cap is not injected and runs drifter. The mesh is in its default permissive mode and no policy exists."
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: strict-mtls
-    description: "starfleet requires STRICT mutual TLS"
+    description: "The PeerAuthentication default in starfleet-086-040-cap has no selector and sets mtls.mode STRICT"
     type: file
     source: validation/validate-strict-mtls.sh
-    hint: "Create a namespace-wide PeerAuthentication with mode STRICT."
-  - name: policy-shuttle-get
-    description: "An ALLOW policy allows only the shuttle identity with the GET method"
+    points: 1
+  - name: read-only-policy
+    description: "The AuthorizationPolicy probe-read-only-shuttle selects app=probe and allows only GET from the principal cluster.local/ns/starfleet-086-040-cap/sa/shuttle"
     type: file
-    source: validation/validate-policy-shuttle-get.sh
-    hint: "Put the principal under from and the method GET under to in the same rule."
-  - name: shuttle-get-ok-post-denied
-    description: "shuttle GET returns 200 and shuttle POST returns 403"
+    source: validation/validate-read-only-policy.sh
+    points: 1
+  - name: shuttle-reads-only
+    description: "shuttle gets HTTP 200 for GET and HTTP 403 for POST"
     type: file
-    source: validation/validate-shuttle-get-ok-post-denied.sh
-    hint: "A method that is not listed is denied by the ALLOW policy."
-  - name: scout-and-drifter-refused
-    description: "scout receives 403 and drifter cannot connect"
+    source: validation/validate-shuttle-reads-only.sh
+    points: 1
+  - name: others-refused
+    description: "scout gets HTTP 403, and drifter in outpost-086-040-cap without a sidecar has its connection reset"
     type: file
-    source: validation/validate-scout-and-drifter-refused.sh
-    hint: "scout has a different identity. drifter has no sidecar and is refused by STRICT mode."
-teardown:
-  keepCluster: false
+    source: validation/validate-others-refused.sh
+    points: 1

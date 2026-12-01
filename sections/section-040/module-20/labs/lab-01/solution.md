@@ -1,31 +1,29 @@
-# Allow One Workload Identity: Solution
+# Allow One Workload Identity — Solution
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+You solve this lab with one AuthorizationPolicy. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
 
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-086-lab-040-02-01)"
-```
-
-## Step 1: Check the starting state
+## Step 1: look at the starting state
 
 ```sh
-kubectl -n starfleet get peerauthentication
-kubectl -n starfleet get pods --show-labels
-kubectl -n starfleet exec scout -c client -- curl -s -m 8 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
+kubectl -n starfleet-086-040-02-01 get authorizationpolicy,peerauthentication
+kubectl -n starfleet-086-040-02-01 get pods -o custom-columns=NAME:.metadata.name,SA:.spec.serviceAccountName
+kubectl -n starfleet-086-040-02-01 exec scout -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet-086-040-02-01:9898/
 ```
 
-Strict mode is on, the pod `probe` has the label `app=probe` and `scout` can still call it.
+There is no AuthorizationPolicy, so `scout` gets `200`.
 
-## Step 2: Write the policy
+## Step 2: write the policy (check `allow-policy`)
 
-The identity of `shuttle` is `cluster.local/ns/starfleet/sa/shuttle`. Save this as `probe-allow-shuttle.yaml`:
+With strict mutual TLS, the sidecar of `probe` knows the identity of each caller from its certificate. Istio writes that identity as a SPIFFE ID, `spiffe://cluster.local/ns/<namespace>/sa/<service account>`. In `principals` you leave out the `spiffe://` prefix.
+
+Save this as `authorizationpolicy-probe-allow-shuttle.yaml`:
 
 ```yaml
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
   name: probe-allow-shuttle
-  namespace: starfleet
+  namespace: starfleet-086-040-02-01
 spec:
   selector:
     matchLabels:
@@ -35,27 +33,33 @@ spec:
   - from:
     - source:
         principals:
-        - cluster.local/ns/starfleet/sa/shuttle
+        - cluster.local/ns/starfleet-086-040-02-01/sa/shuttle
 ```
 
 Apply it:
 
 ```sh
-kubectl apply -f probe-allow-shuttle.yaml
+kubectl apply -f authorizationpolicy-probe-allow-shuttle.yaml
 ```
 
-## Step 3: Check both clients
-
-Wait a few seconds for the sidecars to receive the rule, then run:
+## Step 3: test both clients (checks `shuttle-allowed` and `scout-denied`)
 
 ```sh
-kubectl -n starfleet exec shuttle -c client -- curl -s -m 8 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
-kubectl -n starfleet exec scout -c client -- curl -s -m 8 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
+kubectl -n starfleet-086-040-02-01 exec shuttle -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet-086-040-02-01:9898/
+kubectl -n starfleet-086-040-02-01 exec scout -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet-086-040-02-01:9898/
 ```
 
-The first request prints 200 and the second prints 403. Submit with `astrona submit -c sections/section-040/module-20/labs/lab-01`, then remove the environment with `astrona destroy ats-086-lab-040-02-01`.
+The first prints `200` and the second prints `403`. Once an ALLOW policy selects a workload, every request that matches no ALLOW rule is denied. The policy takes a few seconds to reach the sidecar, so repeat a request that still shows the old result.
+
+## Step 4: submit
+
+When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> A wrong service account name in the principal denies every caller, including `shuttle`, because no rule matches.
+> Writing `spiffe://cluster.local/ns/...` in `principals` matches nobody, so `shuttle` also gets 403.
+>
+> A principal exists only when the caller uses mutual TLS. If you weaken the PeerAuthentication, a plain caller has no principal and an ALLOW rule on principals never matches it.
+>
+> A policy with `spec: {}` denies every request. Do not leave out `rules`.

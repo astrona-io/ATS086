@@ -1,56 +1,50 @@
----
-draft: true
-exam_objectives:
-- Implementing Pod-level Authentication and Authorization
----
 # Pod Identity With ServiceAccount Tokens And RBAC
 
-A pod that calls the Kubernetes API server must prove who it is, and the API server must decide what that identity may do. Kubernetes does this without any service mesh: each pod runs as a ServiceAccount, receives a signed token, and the API server checks the token and the role bindings. This module teaches that path and the settings that limit it.
+A pod that calls the Kubernetes API server must prove who it is. The API server must then decide what that identity may do. Kubernetes does this without any service mesh. Each pod runs as a ServiceAccount and receives a signed token. The API server checks the token and then the role bindings. This module teaches that path and the settings that limit it.
 
-## Learning objectives
+## What you will learn
 
-After this module you can:
+After this module, you can:
 
-- Explain what a ServiceAccount is and which token a pod receives.
-- Call the API server from a pod with its token and read a 401 or 403 response.
-- Write a Role and a RoleBinding that give one ServiceAccount a narrow permission.
-- Test permissions with `kubectl auth can-i`.
-- Limit tokens with `automountServiceAccountToken`, audiences and lifetimes.
+- explain what a ServiceAccount is and which token a pod receives;
+- call the API server from a pod with its token and read a `401` or `403` response;
+- write a Role and a RoleBinding that give one ServiceAccount a narrow permission;
+- test permissions with `kubectl auth can-i --as`;
+- limit tokens with `automountServiceAccountToken`, audiences and lifetimes.
+
+## How the module is laid out
+
+**ServiceAccounts And The Token A Pod Receives** shows the identity and the mounted token. **Calling The API Server From A Pod** sends a request with that token and reads the two failure codes. **Roles And RoleBindings** grants a narrow permission, and a graded lab follows it. **Limiting Tokens: Automount, Audience And Lifetime** closes the module with the settings that reduce the risk of a stolen token.
 
 ## Before you start
 
-You need to know pods, namespaces and YAML. The playground is a two-node kind cluster with the default network plugin and no mesh:
+You should know pods, namespaces and YAML, and be able to use `kubectl apply` and `kubectl exec`.
+
+## Your playground
+
+Your playground is a `kind` cluster that runs Kubernetes v1.37 with the default network plugin and no mesh. The cluster runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |
-| `starfleet` | ServiceAccount and Pod `shuttle` | A client pod with `curl`, running as the ServiceAccount `shuttle` |
-| `starfleet` | ServiceAccount and Pod `scout` | A client pod with `curl`, running as the ServiceAccount `scout` |
+| `starfleet` | ServiceAccount and pod `shuttle` | A client pod with `curl`, running as the ServiceAccount `shuttle` |
+| `starfleet` | ServiceAccount and pod `scout` | A client pod with `curl`, running as the ServiceAccount `scout` |
 | `outpost` | Namespace | A second namespace for permission tests |
 
-Launch the playground:
+Start your playground now and keep it running while you read:
 
 <!-- astrona:playground -->
 
-Check that both pods run.
+Check that both pods run and which ServiceAccount each one uses:
 
 ```sh
-kubectl -n starfleet get pods -o wide
+kubectl -n starfleet get pods -o custom-columns=NAME:.metadata.name,SA:.spec.serviceAccountName,STATUS:.status.phase
 ```
 
-## How the module is organised
+No Role or RoleBinding exists in `starfleet` yet, so neither ServiceAccount can read pods.
 
-The first part shows the token that a pod receives. The second part calls the API server with it. The third part writes the Role and RoleBinding, and a graded lab follows it. The fourth part limits tokens. A summary closes the module.
+## Terms used in this module
 
-## Words used in this module
-
-- **ServiceAccount** is a Kubernetes object that gives the processes in a pod an identity.
-- **Token** is a signed JSON Web Token (JWT) that proves the identity of a ServiceAccount to the API server.
-- **RBAC** (role-based access control) is the API server feature that allows or denies a request from the roles bound to the caller.
-- **Verb** is the action in a request, such as `get`, `list` or `create`.
-
-## Common pitfalls
-
-> [!WARNING]
-> - Confusing authentication and authorization. A valid token proves who you are and grants nothing.
-> - Using the `default` ServiceAccount for every workload. All of them then share one identity.
-> - Granting a ClusterRole by default where a namespaced Role is enough.
+- **ServiceAccount**: a Kubernetes object that gives the processes in a pod an identity.
+- **Token**: a signed JSON Web Token (JWT) that proves the identity of a ServiceAccount to the API server.
+- **RBAC** (role-based access control): the API server feature that allows or denies a request from the roles bound to the caller.
+- **Verb**: the action in a request, such as `get`, `list` or `create`.

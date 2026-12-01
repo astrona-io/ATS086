@@ -1,35 +1,11 @@
 #!/usr/bin/env bash
-# Reference solution. Run only by `astrona test`.
 set -euo pipefail
-jwks="$(kubectl -n starfleet get configmap jwt-demo -o jsonpath='{.data.jwks}')"
-kubectl apply -f - <<Y
-apiVersion: security.istio.io/v1
-kind: RequestAuthentication
-metadata:
-  name: probe-jwt
-  namespace: starfleet
-spec:
-  selector:
-    matchLabels:
-      app: probe
-  jwtRules:
-  - issuer: testing@starfleet.example
-    jwks: '${jwks}'
----
-apiVersion: security.istio.io/v1
-kind: AuthorizationPolicy
-metadata:
-  name: probe-require-jwt
-  namespace: starfleet
-spec:
-  selector:
-    matchLabels:
-      app: probe
-  action: ALLOW
-  rules:
-  - from:
-    - source:
-        requestPrincipals:
-        - "*"
-Y
-sleep 12
+context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-086-lab-040-04-01}"
+if [[ "$(kubectl config current-context)" != "$context" ]]; then
+  printf 'Refusing to operate on another Kubernetes context\n' >&2
+  exit 1
+fi
+solution_directory="$(cd "$(dirname "$0")" && pwd)"
+jwks="$(kubectl -n starfleet-086-040-04-01 get configmap jwt-demo -o jsonpath='{.data.jwks}')"
+sed "s|JWKS_FROM_CONFIGMAP|${jwks}|" "$solution_directory/requestauthentication-probe-jwt.yaml" | kubectl apply -f -
+kubectl apply -f "$solution_directory/authorizationpolicy-probe-require-jwt.yaml"

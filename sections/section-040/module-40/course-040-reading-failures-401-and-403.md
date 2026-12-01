@@ -1,13 +1,10 @@
----
-draft: true
-exam_objectives:
-- Implementing Pod-level Authentication and Authorization
----
 # Reading Failures: 401 And 403
 
-JWT failures all look like a refused request, but the two status codes mean different things and have different fixes. This part lists the causes of each and the evidence that shows them.
+JWT failures all look like a refused request, but the two status codes mean different things and have different fixes. This page lists the causes of each and the evidence that shows them.
 
 ## Two codes, two components
+
+![A request token is verified by RequestAuthentication, which returns 401 on a bad token, then checked by AuthorizationPolicy, which returns 403 on refusal](images/jwt-401-403.svg)
 
 A `401` comes from the verification step of the sidecar proxy: the token is present but invalid. A `403` comes from the authorization step: the token is valid, or absent, but no policy allows the request. Fix a `401` in the token or in the RequestAuthentication. Fix a `403` in the AuthorizationPolicy.
 
@@ -20,10 +17,8 @@ A `401` comes from the verification step of the sidecar proxy: the token is pres
 
 The response body names the reason. Print it.
 
-<!-- astrona:playground:renew -->
-
 ```sh
-kubectl -n starfleet exec shuttle -- curl -s -m 5 -H "Authorization: Bearer not-a-token" http://probe.starfleet:9898/healthz; echo
+kubectl -n starfleet exec shuttle -c client -- curl -s -m 5 -H "Authorization: Bearer not-a-token" http://probe.starfleet:9898/healthz; echo
 ```
 
 The body is a short text from the Envoy JWT filter, for example that the token is expired, that the issuer is not configured, or that the verification failed. Read it before you change anything.
@@ -35,7 +30,7 @@ The body is a short text from the Envoy JWT filter, for example that the token i
 - Another policy, such as a DENY policy, matches first.
 - The policy selector or namespace is wrong.
 
-For a 403, the text `RBAC: access denied` is in the body, because Envoy implements AuthorizationPolicy with its role-based access control filter.
+For a 403, the body is a short text from the Envoy RBAC (role-based access control) filter, which is the filter that enforces AuthorizationPolicy.
 
 ## Evidence from the proxy
 

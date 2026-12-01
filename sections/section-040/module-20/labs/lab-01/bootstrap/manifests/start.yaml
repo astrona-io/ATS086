@@ -1,32 +1,27 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: starfleet
+  name: starfleet-086-040-02-01
   labels:
     istio-injection: enabled
----
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: outpost
 ---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: shuttle
-  namespace: starfleet
+  namespace: starfleet-086-040-02-01
 ---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: scout
-  namespace: starfleet
+  namespace: starfleet-086-040-02-01
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: probe
-  namespace: starfleet
+  namespace: starfleet-086-040-02-01
 spec:
   replicas: 1
   selector:
@@ -41,7 +36,8 @@ spec:
       - name: probe
         image: ghcr.io/stefanprodan/podinfo:6.15.0
         ports:
-        - containerPort: 9898
+        - name: http
+          containerPort: 9898
         readinessProbe:
           httpGet:
             path: /readyz
@@ -51,19 +47,20 @@ apiVersion: v1
 kind: Service
 metadata:
   name: probe
-  namespace: starfleet
+  namespace: starfleet-086-040-02-01
 spec:
   selector:
     app: probe
   ports:
-  - port: 9898
+  - name: http
+    port: 9898
     targetPort: 9898
 ---
 apiVersion: v1
 kind: Pod
 metadata:
   name: shuttle
-  namespace: starfleet
+  namespace: starfleet-086-040-02-01
   labels:
     app: shuttle
 spec:
@@ -77,7 +74,7 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: scout
-  namespace: starfleet
+  namespace: starfleet-086-040-02-01
   labels:
     app: scout
 spec:
@@ -87,25 +84,11 @@ spec:
     image: curlimages/curl:8.22.0
     command: ["sh", "-c", "while true; do sleep 30; done"]
 ---
-apiVersion: v1
-kind: Pod
-metadata:
-  name: drifter
-  namespace: outpost
-  labels:
-    app: drifter
-spec:
-  containers:
-  - name: client
-    image: curlimages/curl:8.22.0
-    command: ["sh", "-c", "while true; do sleep 30; done"]
----
 apiVersion: security.istio.io/v1
 kind: PeerAuthentication
 metadata:
   name: default
-  namespace: starfleet
+  namespace: starfleet-086-040-02-01
 spec:
   mtls:
     mode: STRICT
----

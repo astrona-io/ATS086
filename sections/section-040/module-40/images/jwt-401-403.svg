@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 320" width="840" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">Where 401 and 403 come from</title>
+  <desc id="desc">A request with a token first meets the RequestAuthentication: an invalid token gets 401, a valid one gives the request a request principal issuer/subject, and a request with no token passes on without one. The AuthorizationPolicy then checks requestPrincipals: a request without the required principal gets 403, a matching one gets 200.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="box" x="20" y="120" width="170" height="60" rx="8"/>
+  <text x="105" y="146" text-anchor="middle">Request</text>
+  <text x="105" y="164" text-anchor="middle">Authorization: Bearer</text>
+  <rect class="ask" x="250" y="120" width="220" height="60" rx="8"/>
+  <text x="360" y="146" text-anchor="middle">RequestAuthentication</text>
+  <text x="360" y="164" text-anchor="middle">checks issuer + signature</text>
+  <rect class="drop" x="250" y="20" width="220" height="50" rx="8"/>
+  <text x="360" y="50" text-anchor="middle">invalid token: 401</text>
+  <rect class="ask" x="610" y="120" width="210" height="60" rx="8"/>
+  <text x="715" y="146" text-anchor="middle">AuthorizationPolicy</text>
+  <text x="715" y="164" text-anchor="middle">requestPrincipals required</text>
+  <rect class="drop" x="610" y="230" width="210" height="50" rx="8"/>
+  <text x="715" y="260" text-anchor="middle">no principal: 403</text>
+  <rect class="ok" x="610" y="20" width="210" height="50" rx="8"/>
+  <text x="715" y="50" text-anchor="middle">issuer/subject matches: 200</text>
+  <path class="line" d="M192 150 H248" marker-end="url(#arrow)"/>
+  <path class="dashed" d="M360 118 V72" marker-end="url(#arrowbad)"/>
+  <path class="line" d="M472 150 H608" marker-end="url(#arrow)"/>
+  <text class="label" x="540" y="140" text-anchor="middle">valid token</text>
+  <text class="label" x="540" y="172" text-anchor="middle">or no token</text>
+  <path class="dashed" d="M715 182 V228" marker-end="url(#arrowbad)"/>
+  <path class="okline" d="M715 118 V72" marker-end="url(#arrowok)"/>
+  <text class="label" x="250" y="230" text-anchor="start">No token is not an error here:</text>
+  <text class="label" x="250" y="250" text-anchor="start">only the policy can demand one.</text>
+</svg>

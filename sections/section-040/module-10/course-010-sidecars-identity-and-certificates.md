@@ -1,102 +1,101 @@
----
-draft: true
-exam_objectives:
-- Implementing Pod-level Authentication and Authorization
----
 # Sidecars, Identity And Certificates
 
-Before two workloads can trust each other, each needs a proof of identity that the other can check. Istio builds this proof from the Kubernetes service account of the pod. This part explains how the sidecar gets into the pod, how the pod receives a certificate and what the certificate says.
+Before two workloads can trust each other, each needs a proof of identity that the other can check. Istio builds this proof from the Kubernetes service account of the pod. This page follows a new pod: how the sidecar gets in, how the pod receives its certificate, what the certificate says and how it is renewed.
 
 ## Sidecar injection
 
-Istio adds the sidecar when a pod is created. The Istio control plane registers a mutating admission webhook with the Kubernetes API server. When a pod is created in a namespace that carries the label `istio-injection=enabled`, the API server sends the pod specification to the webhook, and the webhook returns a changed specification.
+Istio adds the sidecar when a pod is created. istiod registers a mutating admission webhook with the Kubernetes API server. A webhook is a call-out: before the API server stores a new pod, it sends the pod to istiod, and istiod sends back a changed pod. The API server sends the pod only when its namespace has the label `istio-injection: enabled`. A pod can opt out with the label `sidecar.istio.io/inject: "false"`.
 
 The change has two parts:
 
-- A container named `istio-proxy` is added. It runs Envoy, the proxy that handles the traffic.
-- An init container, or a node-level network plugin, sets traffic redirection rules. Incoming and outgoing TCP traffic of the pod is redirected to the proxy, so the application connects as usual and the proxy handles the connection.
+- A container named `istio-proxy` is added. It runs Envoy, the proxy that handles the traffic, and a small agent called istio-agent. Since Istio 1.27 it is added as a native sidecar: an init container with `restartPolicy: Always`, which Kubernetes starts before the app and keeps running.
+- Traffic redirection rules are set up, either by the init container `istio-init` or by the Istio CNI node agent. Every TCP connection in and out of the pod goes through the proxy, so the application connects as usual.
 
-Because injection happens at creation time, pods that already run are not changed. After you label a namespace, recreate the pods, for example with `kubectl rollout restart deployment/<name>`. To see whether a pod has a sidecar, list its container names.
+Because injection happens only at creation time, running pods do not change. After you label a namespace, recreate the pods, for example with `kubectl rollout restart deployment/<name>`.
 
 ## Workload identity
 
-A certificate needs a name that cannot be faked. Istio uses the Kubernetes service account of the pod. The identity has the form:
+A certificate needs a name that a pod cannot fake. Istio uses the service account of the pod. The identity is a SPIFFE ID:
 
 ```text
 spiffe://cluster.local/ns/starfleet/sa/shuttle
 ```
 
-The parts are the trust domain (`cluster.local` by default), the namespace and the service account name. SPIFFE (Secure Production Identity Framework for Everyone) is the standard that defines this format. In Istio authorization rules, the same identity is written without the prefix, as `cluster.local/ns/starfleet/sa/shuttle`.
+SPIFFE (Secure Production Identity Framework For Everyone) is the open standard that defines this format. The parts are the trust domain (`cluster.local` by default), the namespace and the service account. Istio writes the ID into the certificate as a subject alternative name (SAN), a field that lists the names a certificate is valid for. In authorization rules you write the same ID without the `spiffe://` prefix: `cluster.local/ns/starfleet/sa/shuttle`.
 
-Two pods that use the same service account share one identity. For this reason, each workload that needs its own access rules needs its own service account. The pods `shuttle` and `scout` in the playground use different service accounts for this purpose.
+Two pods with the same service account share one identity. So each workload that needs its own access rules needs its own service account. In the playground, `shuttle` and `scout` use different service accounts for this reason.
+
+![Diagram: istio-agent in the pod sends a CSR with the service account token to istiod, istiod checks the token, signs a certificate with the SPIFFE ID and the agent hands it to Envoy over SDS](images/istiod-certificate-flow.svg)
 
 ## How a pod gets its certificate
 
-The proxy in a new pod does not start with a certificate. It asks for one:
+The proxy in a new pod starts without a certificate. It asks for one:
 
-1. The proxy starts together with a small agent that talks to istiod. The agent holds the service account token of the pod.
-2. The agent creates a private key in memory and sends a certificate signing request to istiod, together with the token.
-3. istiod checks the token with the Kubernetes API. The token proves which namespace and service account the pod belongs to.
-4. istiod acts as a certificate authority. It signs a certificate that has the SPIFFE identity as its subject alternative name.
-5. The agent gives the certificate and the key to Envoy over the secret discovery service (SDS), an interface that lets a proxy receive and replace certificates without a restart.
+1. istio-agent creates a private key in memory. It builds a certificate signing request (CSR), a request that asks a CA to sign a public key for a name.
+2. The agent sends the CSR to istiod over gRPC, together with the service account token of the pod.
+3. istiod asks the Kubernetes API server to check the token. The token proves the namespace and service account of the pod.
+4. istiod acts as the CA. It signs a certificate whose SAN is the SPIFFE ID for that service account.
+5. The agent hands the certificate and the key to Envoy over the secret discovery service (SDS), an API through which Envoy receives and replaces certificates without a restart.
 
-The private key never leaves the pod. The certificates are short-lived, with a default lifetime of 24 hours. The agent asks for a new certificate before the old one expires, and Envoy loads it without dropping connections.
+The private key never leaves the pod. A pod cannot get a certificate for another service account, because it does not have that account's token.
+
+## Rotation
+
+Workload certificates are short-lived. The default lifetime is 24 hours. istio-agent asks for a new certificate before the current one expires and pushes it to Envoy over SDS, so open connections are not dropped. If istiod is down at renewal time, the proxy keeps using its current certificate and the agent retries. An outage longer than the remaining lifetime ends in failed handshakes, because a proxy refuses an expired certificate.
+
+Each proxy also receives the root certificate of the CA, called the trust anchor. It uses the root to check the certificate of the other side. A certificate that the root did not sign is refused, even if its name looks right.
+
+## Inspecting the certificate
+
+`istioctl` is the command-line tool of Istio. It is a separate download that must match the Istio version of the cluster. Its command `istioctl proxy-config secret` asks the proxy of a pod which certificates it holds:
+
+```sh
+istioctl proxy-config secret deploy/probe -n starfleet
+```
+
+The list has two entries: `default`, the workload certificate, and `ROOTCA`, the trust anchor. Each row shows whether the certificate is valid, its serial number and its start and end dates. The end date is about 24 hours after the start date. Run the command again after a renewal and the serial number has changed.
+
+To read the SPIFFE ID inside the certificate, print the certificate chain and decode it with `openssl`:
+
+```sh
+istioctl proxy-config secret deploy/probe -n starfleet -o json \
+  | jq -r '[.dynamicActiveSecrets[] | select(.name == "default")][0].secret.tlsCertificate.certificateChain.inlineBytes' \
+  | base64 -d | openssl x509 -noout -text | grep -A1 'Subject Alternative Name'
+```
+
+The output shows `URI:spiffe://cluster.local/ns/starfleet/sa/probe`.
+
+The playground does not ship `istioctl`, `jq` or `openssl`. You can run these commands from your own machine if you have the tools; the rest of the module only needs `kubectl`.
 
 ## The handshake between two sidecars
 
-When `shuttle` calls `probe`, the traffic does not go directly between the two application containers:
+When `shuttle` calls `probe`, the two applications do not talk directly:
 
 1. The application in `shuttle` opens a connection to the Service `probe`. The redirection rules send it to the local proxy.
-2. The proxy of `shuttle` knows from the configuration that the destination has a sidecar. By default, Istio detects this and chooses mutual TLS automatically.
-3. The proxy of `shuttle` opens a TLS connection to the proxy of `probe`, and the two proxies exchange certificates.
-4. Each proxy checks that the other certificate is signed by the Istio certificate authority and has an expected identity.
+2. The proxy of `shuttle` knows from its configuration that `probe` has a sidecar. Istio then picks mutual TLS on its own. This is called auto mTLS.
+3. The two proxies run a TLS handshake and exchange certificates.
+4. Each proxy checks that the other certificate is signed by the trust anchor. The server side also records the SPIFFE ID of the caller.
 5. The proxy of `probe` decrypts the request and passes it to the application over the local connection.
 
-The application of `probe` sees a plain request. The proxy can attach the verified identity of the caller to its authorization checks, which the second module of this section uses.
+The application in `probe` sees a plain request. The server proxy keeps the verified identity of the caller, so authorization rules can use it.
 
 ## What the default allows
 
-In the default mode, the proxy of a workload accepts both mutual TLS and plain traffic. This lets a mesh grow step by step: workloads with sidecars use mTLS between themselves, and old clients without sidecars keep working. The price is that a plain connection is not encrypted and has no verified identity. To forbid plain connections, you set a strict mode with a PeerAuthentication resource.
+By default, a sidecar accepts both mutual TLS and plain connections. This is called permissive mode. It lets a mesh grow step by step: pods with sidecars use mTLS between them, and old clients without sidecars keep working. The price is that a plain connection is not encrypted and has no verified identity.
 
-## Looking at the certificate
-
-You can read the certificate that the proxy holds. The proxy keeps its certificates in its secret store and reports them through its admin interface. A direct way to see what is served is to use `curl -v` from a sidecar pod, because the sidecar adds the mutual TLS. The simpler check in the playground is to read the proxy configuration status and logs:
+Try it. Both clients get an answer today:
 
 ```sh
-kubectl -n starfleet logs deploy/probe -c istio-proxy --tail=20
+kubectl -n starfleet exec shuttle -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
+kubectl -n outpost exec drifter -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
 ```
 
-The log of the proxy shows requests with their response codes. Istio reports a connection that fails because of TLS in the response flags of the log line.
-
-## What you know now
-
-A namespace label makes the webhook of istiod add the sidecar to each new pod. The identity of a workload comes from its service account and is written into a certificate as a SPIFFE name. istiod checks the service account token, signs a short-lived certificate and delivers it over SDS. Two sidecars set up mutual TLS between them without any change in the applications. By default, a sidecar also accepts plain traffic.
-
-## Certificate lifetime and rotation in detail
-
-The default lifetime of a workload certificate is 24 hours. The agent in the pod renews it when a part of the lifetime has passed, so there is always a valid certificate in use. The old certificate stays valid until it expires, which means a renewal never breaks an open connection.
-
-If istiod is not reachable at renewal time, the proxy keeps using the current certificate. The agent retries. A longer outage than the remaining lifetime ends in handshake failures, because a proxy refuses an expired certificate.
-
-## The trust anchor
-
-Each proxy also receives the root certificate of the Istio certificate authority. The proxy uses it to check the certificate of the peer. A certificate that is not signed by this root is refused, even if its identity looks right. For this reason, a pod cannot invent an identity: it has no way to get a signed certificate for a service account that is not its own.
-
-## Where to look when a pod has no certificate
-
-If a proxy never becomes ready, the usual cause is a failed certificate request. Read the log of the `istio-proxy` container and look for messages about the certificate or about the connection to istiod. A common cause is a network rule that blocks the path from the pod to istiod.
-
-## What you know now, in steps
-
-1. The label on the namespace triggers the webhook.
-2. The webhook adds the proxy container and the redirection rules.
-3. The agent proves its identity to istiod with the service account token.
-4. istiod signs a certificate with the SPIFFE name.
-5. The proxies use the certificates to set up mutual TLS between the pods.
+Both print `200`. The first connection used mutual TLS; the second was plain text.
 
 ## Common pitfalls
 
-- Recreating no pods after labeling the namespace.
-- Sharing a service account between workloads that need different access.
-- Expecting the application to see the TLS. The proxy ends it.
-- Assuming the default mode blocks plain clients. It accepts them.
+> [!WARNING]
+> - **Labelling a namespace and expecting running pods to get a sidecar.** Injection happens only when a pod is created. Recreate the pods.
+> - **Looking only at `spec.containers` for the proxy.** Since Istio 1.27, `istio-proxy` is a native sidecar and appears under `spec.initContainers`.
+> - **Sharing one service account between workloads.** They share one SPIFFE ID, so no rule can tell them apart.
+> - **Assuming the default mode blocks plain clients.** Permissive mode accepts them.

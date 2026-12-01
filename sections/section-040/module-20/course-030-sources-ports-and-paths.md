@@ -1,11 +1,6 @@
----
-draft: true
-exam_objectives:
-- Implementing Pod-level Authentication and Authorization
----
 # Sources, Ports And Paths
 
-An AuthorizationPolicy rule has three blocks: `from` for the source, `to` for the operation and `when` for conditions. A good policy uses the narrowest field for each job. This part lists the source and operation fields that go beyond a single principal and shows how they combine.
+An AuthorizationPolicy rule has three blocks: `from` for the source, `to` for the operation and `when` for conditions. A good policy uses the narrowest field for each job. This page lists the source and operation fields that go beyond a single principal and shows how they combine.
 
 ## Source fields
 
@@ -56,14 +51,13 @@ spec:
         - /readyz
 ```
 
-<!-- astrona:playground:renew -->
-
-Apply it and test an allowed path and a path that is not listed.
+ALLOW policies add up, so first remove the policies from the earlier pages. Then apply this one and test an allowed path and a path that is not listed.
 
 ```sh
+kubectl -n starfleet delete authorizationpolicy --all
 kubectl apply -f authorizationpolicy-probe-read.yaml
-kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
-kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/version
+kubectl -n starfleet exec shuttle -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
+kubectl -n starfleet exec shuttle -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/version
 ```
 
 The first request prints `200`. The second prints `403`, because the path `/version` is not in the list and an ALLOW policy denies everything that it does not list. Policy changes take a few seconds to reach the sidecars, so repeat a request that still shows the old result.
@@ -74,7 +68,14 @@ These two fields are often confused. `ipBlocks` matches the address of the conne
 
 ## Ports
 
-A rule with `ports` matches the port of the workload, not of the Service. If the Service port is 80 and the container port is 9898, use 9898 in the policy. This is a common mistake when a rule seems to match nothing.
+A rule with `ports` matches the port of the workload, not of the Service. If the Service port is 80 and the container port is 9898, use 9898 in the policy. This is a common mistake when a rule seems to match nothing. Ports are written as strings:
+
+```yaml
+    to:
+    - operation:
+        ports:
+        - "9898"
+```
 
 ## What you know now
 

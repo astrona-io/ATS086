@@ -1,11 +1,6 @@
----
-draft: true
-exam_objectives:
-- Implementing Pod-level Authentication and Authorization
----
 # Limiting Tokens: Automount, Audience And Lifetime
 
-A mounted token is a credential that every process in the pod can read. If a pod never calls the API server, it should not have one. If it needs a token for another service, the token should be valid for that service only. This part shows three settings that reduce the risk.
+A mounted token is a credential that every process in the pod can read. If a pod never calls the API server, it should not have one. If it needs a token for another service, the token should be valid for that service only. This page shows three settings that reduce the risk.
 
 ## Turning off the automatic mount
 
@@ -27,8 +22,6 @@ spec:
     image: curlimages/curl:8.22.0
     command: ["sh", "-c", "while true; do sleep 30; done"]
 ```
-
-<!-- astrona:playground:renew -->
 
 ```sh
 kubectl apply -f pod-no-token.yaml

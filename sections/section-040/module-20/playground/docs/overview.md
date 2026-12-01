@@ -1,26 +1,110 @@
-# Overview: Authorizing Workload Identity (Playground)
+---
+exam_objectives:
+- Implementing Pod-level Authentication and Authorization
+---
+# Playground Guide: Allow One Workload Identity
 
-This is a playground, not a lab. It starts a fresh kind cluster (Kubernetes v1.35.0) with Istio 1.30.7 in sidecar mode, enables strict mutual TLS in `starfleet`, creates the example workloads and waits. There is no task, no `astrona submit` and no pass or fail.
-
-Connect to it first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+Work in a shell on your own computer. `kubectl`, the Kubernetes command-line tool, normally already points at the playground cluster after the playground starts. A kubeconfig is the file that tells `kubectl` which cluster to use and which credentials to send. To be sure that you work on the playground and not on another cluster, select the playground's kubeconfig and check the context:
 
 ```sh
 export KUBECONFIG="$(astrona kubeconfig ats-086-playground-040-02)"
+test "$(kubectl config current-context)" = "kind-astro-ats-086-playground-040-02" || exit 1
 ```
 
-## What is in the cluster
+The `test` line stops the shell when the context belongs to another cluster. Keep this shell open while you work through the pages of the module.
 
-| Namespace | Object | What it is |
-| --- | --- | --- |
-| `starfleet` | Deployment `probe` and Service `probe` | A small HTTP server (podinfo) on port 9898, with a sidecar |
-| `starfleet` | Pods `shuttle` and `scout` | Client pods with a sidecar and the service accounts `shuttle` and `scout` |
-| `outpost` | Pod `drifter` | A client pod with no sidecar |
+## Look at the starting state
 
-## Practice tasks
+This playground is a `kind` cluster with Istio 1.31.4 in sidecar mode. The `starfleet` namespace already requires strict mutual TLS. It runs the `probe` web server and the `shuttle` and `scout` client pods, all with a sidecar. List the pods with their service accounts and the policies:
 
-- Send a request to `probe` from `shuttle` and from `scout` and note that both work.
-- Write an ALLOW policy that names only the identity of `shuttle`, apply it, and repeat the requests.
-- Read the log of the `istio-proxy` container of `probe` after a denied request.
-- Add a method to the rule and send a `POST` request from `shuttle`.
-- Write a DENY policy for `scout` and an ALLOW policy for the namespace, and compare the result.
-- Delete the policies and check that the default is restored.
+```sh
+kubectl -n starfleet get pods -o custom-columns=NAME:.metadata.name,SA:.spec.serviceAccountName
+kubectl -n starfleet get peerauthentication,authorizationpolicy
+```
+
+No AuthorizationPolicy exists, so both clients reach `probe`:
+
+```sh
+kubectl -n starfleet exec shuttle -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/
+kubectl -n starfleet exec scout -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/
+```
+
+## Allow one identity
+
+Save this as `authorizationpolicy-probe-allow-shuttle.yaml`:
+
+```yaml
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: probe-allow-shuttle
+  namespace: starfleet
+spec:
+  selector:
+    matchLabels:
+      app: probe
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals:
+        - cluster.local/ns/starfleet/sa/shuttle
+```
+
+Apply it:
+
+```sh
+kubectl apply -f authorizationpolicy-probe-allow-shuttle.yaml
+```
+
+## Check the result
+
+Wait a few seconds and repeat both requests. `shuttle` prints `200`, and `scout` prints `403`. Read the access log of the `probe` sidecar to see the denied request:
+
+```sh
+kubectl -n starfleet logs deploy/probe -c istio-proxy --tail=5
+```
+
+## Deny writes for everyone
+
+Save this as `authorizationpolicy-probe-deny-delete.yaml`:
+
+```yaml
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: probe-deny-delete
+  namespace: starfleet
+spec:
+  selector:
+    matchLabels:
+      app: probe
+  action: DENY
+  rules:
+  - to:
+    - operation:
+        methods:
+        - DELETE
+```
+
+Apply it and send a `DELETE` from `shuttle`:
+
+```sh
+kubectl apply -f authorizationpolicy-probe-deny-delete.yaml
+kubectl -n starfleet exec shuttle -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' -X DELETE http://probe.starfleet:9898/
+```
+
+It prints `403`. The DENY policy is checked before the ALLOW policy, so it wins even for `shuttle`.
+
+## Clean up
+
+```sh
+kubectl -n starfleet delete authorizationpolicy --all
+```
+
+## Common pitfalls
+
+> [!WARNING]
+> - **Writing `spiffe://` in front of a principal.** The policy field drops the prefix.
+> - **Testing only the denied caller.** Confirm that the allowed caller still gets `200`.
+> - **Using `spec: {}` to mean allow all.** A policy with no rules denies everything.

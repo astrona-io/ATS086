@@ -1,22 +1,10 @@
----
-draft: true
-exam_objectives:
-- Implementing Pod-level Authentication and Authorization
----
 # Workload Identity Capstone
 
-Solve this question on: `terminal`
+Istio runs in sidecar mode. The namespace `starfleet-086-040-cap` is injected and runs the Service `probe` (pod label `app: probe`, port 9898) and the client pods `shuttle` and `scout`. The pod `drifter` in `outpost-086-040-cap` has no sidecar. Today every pod can call `probe` with any method. Lock the Service down so that only `shuttle` can read from it.
 
-Istio runs in sidecar mode. The namespace `starfleet` is injected and runs the Service `probe` (pod label `app=probe`) and the client pods `shuttle` and `scout`. The pod `drifter` in the namespace `outpost` has no sidecar. Today every pod can call `probe` with any method. Lock the Service down so that only `shuttle` can read from it.
-
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-086-lab-040-cap)"
-```
-
-1. Require strict mutual TLS for the whole namespace `starfleet`.
-2. Create an AuthorizationPolicy in `starfleet` for the pods with the label `app=probe`. It must allow only the identity of the service account `shuttle` in `starfleet`, and only the HTTP method `GET`.
-3. When you finish, a `GET` request from `shuttle` to `http://probe.starfleet:9898/healthz` must return 200 and a `POST` request from `shuttle` must return 403. A request from `scout` must return 403. A request from `drifter` must not succeed.
+1. Create a PeerAuthentication named `default` that requires strict mutual TLS for the whole namespace `starfleet-086-040-cap`.
+2. Create an AuthorizationPolicy named `probe-read-only-shuttle` with the action `ALLOW` for the pods labelled `app: probe`. Every rule names only the principal of the service account `shuttle` in `starfleet-086-040-cap` and only the method `GET`.
+3. Make sure a `GET` from `shuttle` to `http://probe.starfleet-086-040-cap:9898/` gets HTTP 200 and a `POST` from `shuttle` gets HTTP 403.
+4. Make sure a request from `scout` gets HTTP 403 and the plain connection from `drifter` is reset.
 
 Do not change the workloads.

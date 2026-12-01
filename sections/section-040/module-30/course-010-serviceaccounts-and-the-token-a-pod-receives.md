@@ -1,17 +1,10 @@
----
-draft: true
-exam_objectives:
-- Implementing Pod-level Authentication and Authorization
----
 # ServiceAccounts And The Token A Pod Receives
 
-Every pod runs as a ServiceAccount. If the pod specification names none, Kubernetes uses the ServiceAccount `default` of the namespace. This part shows the identity that results and the token that the kubelet places in the pod.
+Every pod runs as a ServiceAccount. If the pod specification names none, Kubernetes uses the ServiceAccount `default` of the namespace. This page shows the identity that results and the token that the kubelet places in the pod.
 
 ## The identity of a ServiceAccount
 
 The API server writes the identity of a ServiceAccount as a user name of the form `system:serviceaccount:<namespace>:<name>`. The command `kubectl auth whoami` prints the identity of the caller. With `--as`, it prints the identity that the API server derives for another user.
-
-<!-- astrona:playground:renew -->
 
 ```sh
 kubectl auth whoami --as=system:serviceaccount:starfleet:shuttle

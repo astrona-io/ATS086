@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 400" width="840" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">Where identity and mTLS live</title>
+  <desc id="desc">In sidecar mode, Envoy in each pod holds the certificate and runs mTLS. In ambient mode, ztunnel on each node holds certificates per service account for layer 4, and an optional waypoint proxy adds layer 7 rules. With Cilium mutual authentication, the Cilium agent on each node gets SPIRE identities and runs an out-of-band handshake; traffic is not encrypted unless WireGuard or IPsec is on.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="frame" x="20" y="30" width="260" height="350" rx="10"/>
+  <text class="label" x="36" y="53">Istio sidecar mode</text>
+  <rect class="ok" x="45" y="80" width="210" height="60" rx="8"/>
+  <text x="150" y="106" text-anchor="middle">Pod: app + Envoy</text>
+  <text x="150" y="124" text-anchor="middle">certificate in the pod</text>
+  <rect class="ok" x="45" y="200" width="210" height="60" rx="8"/>
+  <text x="150" y="226" text-anchor="middle">Pod: app + Envoy</text>
+  <text x="150" y="244" text-anchor="middle">certificate in the pod</text>
+  <path class="okline" d="M150 142 V198" marker-end="url(#arrowok)"/>
+  <text class="label" x="160" y="175" text-anchor="start">mTLS, L4 + L7</text>
+  <rect class="frame" x="290" y="30" width="260" height="350" rx="10"/>
+  <text class="label" x="306" y="53">Istio ambient mode</text>
+  <rect class="box" x="315" y="70" width="210" height="44" rx="8"/>
+  <text x="420" y="97" text-anchor="middle">Pod: app only</text>
+  <rect class="ok" x="315" y="130" width="210" height="50" rx="8"/>
+  <text x="420" y="151" text-anchor="middle">ztunnel (per node)</text>
+  <text x="420" y="169" text-anchor="middle">L4 mTLS, one cert per SA</text>
+  <rect class="ask" x="315" y="210" width="210" height="50" rx="8"/>
+  <text x="420" y="231" text-anchor="middle">waypoint (optional)</text>
+  <text x="420" y="249" text-anchor="middle">L7 rules: methods, paths</text>
+  <rect class="box" x="315" y="300" width="210" height="44" rx="8"/>
+  <text x="420" y="327" text-anchor="middle">Pod: app only</text>
+  <path class="okline" d="M420 182 V208" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M420 262 V298" marker-end="url(#arrowok)"/>
+  <rect class="frame" x="560" y="30" width="260" height="350" rx="10"/>
+  <text class="label" x="576" y="53">Cilium mutual auth (beta)</text>
+  <rect class="ask" x="585" y="80" width="210" height="50" rx="8"/>
+  <text x="690" y="101" text-anchor="middle">SPIRE</text>
+  <text x="690" y="119" text-anchor="middle">issues identities</text>
+  <rect class="ok" x="585" y="170" width="210" height="50" rx="8"/>
+  <text x="690" y="191" text-anchor="middle">cilium agent (per node)</text>
+  <text x="690" y="209" text-anchor="middle">handshake out of band</text>
+  <rect class="drop" x="585" y="260" width="210" height="70" rx="8"/>
+  <text x="690" y="282" text-anchor="middle">data packets: no TLS</text>
+  <text x="690" y="300" text-anchor="middle">add WireGuard or IPsec</text>
+  <text x="690" y="318" text-anchor="middle">to encrypt</text>
+  <path class="line" d="M690 132 V168" marker-end="url(#arrow)"/>
+  <path class="line" d="M690 222 V258" marker-end="url(#arrow)"/>
+</svg>

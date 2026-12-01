@@ -1,51 +1,57 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Require A Valid JWT On A Workload (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-086-lab-040-04-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     nodes:
       workers: 1
 bootstrap:
   init:
-  - name: install-stack-and-seed
-    description: "Kind cluster with Istio 1.30.7 (sidecar mode). Namespace starfleet is injected and runs probe, shuttle and scout, plus the ConfigMap jwt-demo with a key set and a signed token. Namespace outpost is not injected and runs drifter."
+  - name: seed-lab
+    description: "Kind cluster with Istio 1.31.4 in sidecar mode. Namespace starfleet-086-040-04-01 is injected and runs probe, shuttle and scout, plus the ConfigMap jwt-demo with a public key set (jwks) and a signed token (token)."
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: requestauthentication-exists
-    description: "A RequestAuthentication for probe accepts the issuer testing@starfleet.example"
+    description: "The RequestAuthentication probe-jwt selects app=probe, trusts the issuer testing@starfleet.example with the key set from the ConfigMap jwt-demo, and an invalid token gets HTTP 401"
     type: file
     source: validation/validate-requestauthentication-exists.sh
-    hint: "Create a RequestAuthentication in starfleet with a jwtRules entry for the issuer and the key set from the ConfigMap jwt-demo."
+    points: 1
+  - name: require-token-policy
+    description: "The AuthorizationPolicy probe-require-jwt selects app=probe and allows only the request principal testing@starfleet.example/shuttle-user"
+    type: file
+    source: validation/validate-require-token-policy.sh
+    points: 1
   - name: valid-token-allowed
-    description: "A request with the valid token gets HTTP 200"
+    description: "A request from shuttle with the token from the ConfigMap jwt-demo gets HTTP 200"
     type: file
     source: validation/validate-valid-token-allowed.sh
-    hint: "Take the token from the ConfigMap jwt-demo and send it in the Authorization header as a Bearer token."
+    points: 1
   - name: missing-token-denied
-    description: "A request with no token gets HTTP 403"
+    description: "A request from shuttle without a token gets HTTP 403"
     type: file
     source: validation/validate-missing-token-denied.sh
-    hint: "A RequestAuthentication alone lets requests without a token pass. Add an AuthorizationPolicy with requestPrincipals."
-  - name: invalid-token-rejected
-    description: "A request with an invalid token gets HTTP 401"
-    type: file
-    source: validation/validate-invalid-token-rejected.sh
-    hint: "The RequestAuthentication rejects tokens that fail verification. Check the issuer and the key set."
-teardown:
-  keepCluster: false
+    points: 1

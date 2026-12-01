@@ -1,21 +1,9 @@
 #!/usr/bin/env bash
-# Reference solution. Run only by `astrona test`.
 set -euo pipefail
-kubectl apply -f - <<'Y'
-apiVersion: security.istio.io/v1
-kind: AuthorizationPolicy
-metadata:
-  name: probe-allow-shuttle
-  namespace: starfleet
-spec:
-  selector:
-    matchLabels:
-      app: probe
-  action: ALLOW
-  rules:
-  - from:
-    - source:
-        principals:
-        - cluster.local/ns/starfleet/sa/shuttle
-Y
-sleep 10
+context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-086-lab-040-02-01}"
+if [[ "$(kubectl config current-context)" != "$context" ]]; then
+  printf 'Refusing to operate on another Kubernetes context\n' >&2
+  exit 1
+fi
+solution_directory="$(cd "$(dirname "$0")" && pwd)"
+kubectl apply -f "$solution_directory/authorizationpolicy-probe-allow-shuttle.yaml"

@@ -1,51 +1,57 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Require Strict Mutual TLS (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-086-lab-040-01-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     nodes:
       workers: 1
 bootstrap:
   init:
-  - name: install-stack-and-seed
-    description: "Kind cluster with Istio 1.30.7 (sidecar mode). Namespace starfleet is injected and runs probe, shuttle and scout. Namespace outpost is not injected and runs drifter."
+  - name: seed-lab
+    description: "Kind cluster with Istio 1.31.4 in sidecar mode. Namespace starfleet-086-040-01-01 is injected and runs probe and shuttle; the pod scout opted out of injection. Namespace outpost-086-040-01-01 is not injected and runs drifter. The mesh is in its default permissive mode."
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: peerauthentication-strict
-    description: "starfleet has a PeerAuthentication that requires STRICT mutual TLS"
+    description: "The PeerAuthentication default in starfleet-086-040-01-01 has no selector and sets mtls.mode STRICT, and no other PeerAuthentication relaxes it"
     type: file
     source: validation/validate-peerauthentication-strict.sh
-    hint: "Create a namespace-wide PeerAuthentication in starfleet with mtls.mode STRICT and no selector."
-  - name: probe-has-sidecar
-    description: "The probe pod still runs with its sidecar"
+    points: 1
+  - name: shuttle-reaches-probe
+    description: "The pod shuttle, which has a sidecar, gets HTTP 200 from http://probe.starfleet-086-040-01-01:9898/healthz under strict mode"
     type: file
-    source: validation/validate-probe-has-sidecar.sh
-    hint: "Do not remove the sidecar or the namespace label."
-  - name: mesh-client-reaches-probe
-    description: "shuttle in the mesh receives HTTP 200 from probe"
+    source: validation/validate-shuttle-reaches-probe.sh
+    points: 1
+  - name: scout-in-mesh
+    description: "The pod scout keeps its name, label and service account, now runs the istio-proxy sidecar and gets HTTP 200 from probe"
     type: file
-    source: validation/validate-mesh-client-reaches-probe.sh
-    hint: "Both pods have sidecars, so mutual TLS is used automatically."
-  - name: plain-client-refused
-    description: "drifter without a sidecar cannot reach probe"
+    source: validation/validate-scout-in-mesh.sh
+    points: 1
+  - name: drifter-refused
+    description: "The pod drifter in outpost-086-040-01-01, which has no sidecar, has its plain connection to probe reset"
     type: file
-    source: validation/validate-plain-client-refused.sh
-    hint: "STRICT mode refuses plain connections."
-teardown:
-  keepCluster: false
+    source: validation/validate-drifter-refused.sh
+    points: 1

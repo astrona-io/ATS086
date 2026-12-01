@@ -1,0 +1,215 @@
+# Knowledge check for section 040. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats086-040-01
+course_id: ATS086
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-040
+  title: Mutual TLS Between Workloads
+placement:
+  position: after
+  reading: sections/section-040/module-10/course-100-summary.md
+questions:
+- id: ats086-040-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain sidecar injection
+  source_readings:
+  - sections/section-040/module-10/course-010-sidecars-identity-and-certificates.md
+  prompt: A namespace is labeled `istio-injection=enabled` after its pods are running. What happens to the running pods?
+  options:
+  - id: a
+    text: They are restarted with a sidecar at once.
+    explanation: Istio does not restart pods on its own.
+  - id: b
+    text: Nothing. Injection happens at pod creation, so the pods must be recreated.
+    explanation: Correct. The webhook changes pod specifications only when pods are created.
+  - id: c
+    text: They receive a sidecar without a restart.
+    explanation: A container cannot be added to a running pod this way.
+  - id: d
+    text: They are deleted.
+    explanation: Labels do not delete pods.
+  correct_option: b
+  explanation: The webhook changes pod specifications only when pods are created.
+- id: ats086-040-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Describe workload identity
+  source_readings:
+  - sections/section-040/module-10/course-010-sidecars-identity-and-certificates.md
+  prompt: Where does the identity in a workload certificate come from?
+  options:
+  - id: a
+    text: The pod name.
+    explanation: Pod names change and are not used.
+  - id: b
+    text: The node name.
+    explanation: The node is not part of the identity.
+  - id: c
+    text: The service account and namespace of the pod, written as a SPIFFE name.
+    explanation: Correct. istiod checks the service account token and signs a certificate with this name.
+  - id: d
+    text: The image name.
+    explanation: The image is not part of the identity.
+  correct_option: c
+  explanation: istiod checks the service account token and signs a certificate with this name.
+- id: ats086-040-q03
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Follow certificate delivery
+  source_readings:
+  - sections/section-040/module-10/course-010-sidecars-identity-and-certificates.md
+  prompt: How does the proxy in a pod get its certificate?
+  options:
+  - id: a
+    text: Kubernetes mounts it from a Secret that an admin created.
+    explanation: The certificates are issued per pod by istiod.
+  - id: b
+    text: The proxy creates a self-signed certificate.
+    explanation: Peers would not trust it.
+  - id: c
+    text: The image contains it.
+    explanation: Certificates are short-lived and issued at run time.
+  - id: d
+    text: The agent sends a signing request with the service account token to istiod, which signs it, and delivers the result over SDS.
+    explanation: Correct. The private key stays in the pod.
+  correct_option: d
+  explanation: The private key stays in the pod.
+- id: ats086-040-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Choose the PeerAuthentication mode
+  source_readings:
+  - sections/section-040/module-10/course-020-peerauthentication-modes-and-verification.md
+  prompt: A namespace must refuse every plain connection. Which mode does it use?
+  options:
+  - id: a
+    text: '`STRICT`.'
+    explanation: Correct. Only mutual TLS is accepted.
+  - id: b
+    text: '`PERMISSIVE`.'
+    explanation: It accepts both mutual TLS and plain traffic.
+  - id: c
+    text: '`DISABLE`.'
+    explanation: It turns incoming mutual TLS off.
+  - id: d
+    text: '`UNSET`.'
+    explanation: It inherits the mode from a wider scope.
+  correct_option: a
+  explanation: Only mutual TLS is accepted.
+- id: ats086-040-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Predict the result of strict mode
+  source_readings:
+  - sections/section-040/module-10/course-020-peerauthentication-modes-and-verification.md
+  prompt: Strict mode is on in `starfleet`. A pod without a sidecar calls a Service there. What does the caller see?
+  options:
+  - id: a
+    text: HTTP 403.
+    explanation: A 403 comes from authorization, which runs after mutual TLS.
+  - id: b
+    text: HTTP 200.
+    explanation: Plain connections are refused.
+  - id: c
+    text: A connection failure, because the sidecar refuses the plain connection.
+    explanation: Correct. There is no HTTP response, so `curl` reports status 000.
+  - id: d
+    text: HTTP 404.
+    explanation: The route exists.
+  correct_option: c
+  explanation: There is no HTTP response, so `curl` reports status 000.
+- id: ats086-040-q06
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Resolve policy scope
+  source_readings:
+  - sections/section-040/module-10/course-020-peerauthentication-modes-and-verification.md
+  prompt: The mesh has a PERMISSIVE policy in `istio-system`, and `starfleet` has a STRICT policy without a selector. Which mode applies to a workload in `starfleet`?
+  options:
+  - id: a
+    text: '`PERMISSIVE`, because the mesh policy wins.'
+    explanation: The most specific scope wins.
+  - id: b
+    text: Both, as a union.
+    explanation: Only one mode applies.
+  - id: c
+    text: '`DISABLE`, because they conflict.'
+    explanation: Conflicts are resolved by scope.
+  - id: d
+    text: '`STRICT`, because the narrower scope wins.'
+    explanation: Correct. A namespace policy overrides the mesh policy.
+  correct_option: d
+  explanation: A namespace policy overrides the mesh policy.
+- id: ats086-040-q23
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Choose the client TLS mode
+  source_readings:
+  - sections/section-040/module-10/course-020-peerauthentication-modes-and-verification.md
+  prompt: 'A DestinationRule for `probe` sets `tls.mode: DISABLE`, and `probe` requires strict mutual TLS. Meshed clients now get HTTP 503. Which `tls.mode` fixes the DestinationRule?'
+  options:
+  - id: a
+    text: '`SIMPLE`.'
+    explanation: SIMPLE starts TLS without a client certificate, so a STRICT server still refuses it.
+  - id: b
+    text: '`ISTIO_MUTUAL`.'
+    explanation: Correct. The client sidecar presents its Istio workload certificate.
+  - id: c
+    text: '`MUTUAL` without any certificate files.'
+    explanation: MUTUAL needs certificate files that you provide; it is for non-Istio certificates.
+  - id: d
+    text: '`PERMISSIVE`.'
+    explanation: PERMISSIVE is a PeerAuthentication mode, not a DestinationRule TLS mode.
+  correct_option: b
+  explanation: ISTIO_MUTUAL makes the client sidecar use the certificate that istiod issued, which a STRICT server accepts.
+- id: ats086-040-q24
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Open one port with portLevelMtls
+  source_readings:
+  - sections/section-040/module-10/course-020-peerauthentication-modes-and-verification.md
+  prompt: A metrics collector without a sidecar must read port 9797 of `probe` in a STRICT namespace. Which PeerAuthentication does this?
+  options:
+  - id: a
+    text: A namespace policy with no selector and `portLevelMtls` for 9797 set to `PERMISSIVE`.
+    explanation: Port-level settings apply only in a workload policy with a selector.
+  - id: b
+    text: A workload policy with a selector for `probe` and `portLevelMtls` for container port 9797 set to `PERMISSIVE`.
+    explanation: Correct. The selector makes it a workload policy, and the key is the container port.
+  - id: c
+    text: A workload policy with `portLevelMtls` keyed by the Service port.
+    explanation: The key is the port the container listens on, not the Service port.
+  - id: d
+    text: A mesh policy in `istio-system` set to `DISABLE`.
+    explanation: That turns off mutual TLS for every workload in the mesh.
+  correct_option: b
+  explanation: portLevelMtls needs a workload selector, and it is keyed by the container port.
+- id: ats086-040-q25
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Inspect and rotate workload certificates
+  source_readings:
+  - sections/section-040/module-10/course-010-sidecars-identity-and-certificates.md
+  prompt: You run `istioctl proxy-config secret deploy/probe -n starfleet` twice, a day apart. What do you expect to see?
+  options:
+  - id: a
+    text: The same serial number, because the certificate is valid for a year.
+    explanation: Workload certificates are short-lived, 24 hours by default.
+  - id: b
+    text: Only a `ROOTCA` entry, because the workload certificate is kept in a Secret.
+    explanation: The proxy holds a `default` entry for its own certificate as well.
+  - id: c
+    text: A `default` entry with a new serial number, because the agent renewed the 24-hour certificate.
+    explanation: Correct. istio-agent asks for a new certificate before the old one expires.
+  - id: d
+    text: An empty list, because certificates are only loaded at pod start.
+    explanation: Certificates are delivered and renewed over SDS while the pod runs.
+  correct_option: c
+  explanation: The agent renews the workload certificate before its 24-hour lifetime ends and pushes it to Envoy over SDS.

@@ -1,0 +1,215 @@
+# Knowledge check for section 040. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats086-040-02
+course_id: ATS086
+exam_code: CKNE
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-040
+  title: Authorizing Workload Identity
+placement:
+  position: after
+  reading: sections/section-040/module-20/course-100-summary.md
+questions:
+- id: ats086-040-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: State what authorization adds
+  source_readings:
+  - sections/section-040/module-20/course-010-authorization-policy-structure-and-evaluation.md
+  prompt: Mutual TLS is on. Why is an AuthorizationPolicy still useful?
+  options:
+  - id: a
+    text: It encrypts the traffic a second time.
+    explanation: Encryption is done by mutual TLS.
+  - id: b
+    text: Mutual TLS proves who the caller is, and the policy decides what that caller may do.
+    explanation: Correct. Without a policy, any verified caller may call everything.
+  - id: c
+    text: It issues certificates.
+    explanation: istiod issues them.
+  - id: d
+    text: It injects sidecars.
+    explanation: The webhook does that.
+  correct_option: b
+  explanation: Without a policy, any verified caller may call everything.
+- id: ats086-040-q08
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Understand ALLOW semantics
+  source_readings:
+  - sections/section-040/module-20/course-010-authorization-policy-structure-and-evaluation.md
+  prompt: One ALLOW policy applies to a workload and lists only `shuttle`. What happens to a request from `scout`?
+  options:
+  - id: a
+    text: It is denied, because no ALLOW rule matches it.
+    explanation: Correct. With any ALLOW policy present, unmatched requests are denied.
+  - id: b
+    text: It is allowed, because the policy does not name it.
+    explanation: The default changes when an ALLOW policy exists.
+  - id: c
+    text: It is audited and allowed.
+    explanation: That is the AUDIT action.
+  - id: d
+    text: It is delayed.
+    explanation: Policies do not delay requests.
+  correct_option: a
+  explanation: With any ALLOW policy present, unmatched requests are denied.
+- id: ats086-040-q09
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Apply the evaluation order
+  source_readings:
+  - sections/section-040/module-20/course-010-authorization-policy-structure-and-evaluation.md
+  prompt: A DENY policy matches a request and an ALLOW policy also matches it. What is the result?
+  options:
+  - id: a
+    text: The request is allowed, because ALLOW wins.
+    explanation: DENY wins.
+  - id: b
+    text: The newer policy wins.
+    explanation: Age is not used.
+  - id: c
+    text: The request is denied, because DENY is evaluated before ALLOW.
+    explanation: Correct. The order is CUSTOM, DENY, then ALLOW.
+  - id: d
+    text: The request is audited only.
+    explanation: That is the AUDIT action.
+  correct_option: c
+  explanation: The order is CUSTOM, DENY, then ALLOW.
+- id: ats086-040-q10
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Write a precise rule
+  source_readings:
+  - sections/section-040/module-20/course-020-identities-conditions-and-troubleshooting.md
+  prompt: A rule must allow only `GET` requests from `shuttle`. How are the principal and the method written?
+  options:
+  - id: a
+    text: In two rules, one for each.
+    explanation: Rules are combined with OR, which allows more than intended.
+  - id: b
+    text: 'In one rule: the principal under `from.source` and the method under `to.operation`.'
+    explanation: Correct. Fields inside one rule are combined with AND.
+  - id: c
+    text: As two policies with the action ALLOW.
+    explanation: They are also combined with OR.
+  - id: d
+    text: In a `when` condition on the pod name.
+    explanation: The pod name is not the identity.
+  correct_option: b
+  explanation: Fields inside one rule are combined with AND.
+- id: ats086-040-q26
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Tell no rules from an empty rule
+  source_readings:
+  - sections/section-040/module-20/course-010-authorization-policy-structure-and-evaluation.md
+  prompt: 'Two ALLOW policies select `probe`: one has `spec` with only a selector and no `rules`, the other has `rules: [{}]`. What is the effect of each on its own?'
+  options:
+  - id: a
+    text: Both deny everything.
+    explanation: An empty rule matches every request, so it allows everything.
+  - id: b
+    text: Both allow everything.
+    explanation: A policy with no rules matches nothing, so it denies everything.
+  - id: c
+    text: No rules denies every request; one empty rule allows every request.
+    explanation: Correct.
+  - id: d
+    text: No rules allows every request; one empty rule denies every request.
+    explanation: This is the opposite of what happens.
+  correct_option: c
+  explanation: An ALLOW policy with no rules matches no request, so everything is denied. One empty rule matches every request.
+- id: ats086-040-q27
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Know what AUDIT and CUSTOM do
+  source_readings:
+  - sections/section-040/module-20/course-010-authorization-policy-structure-and-evaluation.md
+  prompt: A team wants an external service to make the allow or deny decision for some requests. What do they need?
+  options:
+  - id: a
+    text: An AUDIT policy that names the service.
+    explanation: AUDIT only marks requests for an audit plugin; it never allows or denies.
+  - id: b
+    text: An extension provider in `meshConfig.extensionProviders` and a CUSTOM policy that names it under `provider.name`.
+    explanation: Correct.
+  - id: c
+    text: A DENY policy with a `when` condition on the service name.
+    explanation: DENY decides inside the sidecar; it does not call an external service.
+  - id: d
+    text: A RequestAuthentication that points at the service.
+    explanation: RequestAuthentication verifies tokens; it does not call an authorizer.
+  correct_option: b
+  explanation: CUSTOM hands the decision to an external authorizer that is declared as an extension provider in the mesh configuration.
+- id: ats086-040-q28
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Write a when condition
+  source_readings:
+  - sections/section-040/module-20/course-020-identities-conditions-and-troubleshooting.md
+  prompt: 'A rule must match only requests that carry the header `x-crew: bridge`. Which `when` entry does this?'
+  options:
+  - id: a
+    text: '`key: request.headers[x-crew]` with `values: ["bridge"]`.'
+    explanation: Correct.
+  - id: b
+    text: '`key: source.principal` with `values: ["bridge"]`.'
+    explanation: source.principal is the caller identity, not a header.
+  - id: c
+    text: '`key: request.auth.claims[x-crew]` with `values: ["bridge"]`.'
+    explanation: That reads a JWT claim, not an HTTP header.
+  - id: d
+    text: '`key: destination.port` with `values: ["x-crew"]`.'
+    explanation: destination.port is a port number.
+  correct_option: a
+  explanation: request.headers[<name>] reads one HTTP header of the request.
+- id: ats086-040-q29
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Use the workload port in rules
+  source_readings:
+  - sections/section-040/module-20/course-030-sources-ports-and-paths.md
+  prompt: The Service `probe` listens on port 80 and sends traffic to container port 9898. Which value belongs in `to.operation.ports`?
+  options:
+  - id: a
+    text: '`"80"`, the Service port.'
+    explanation: The sidecar sees the container port, so a rule with 80 matches nothing.
+  - id: b
+    text: '`"9898"`, the container port.'
+    explanation: Correct.
+  - id: c
+    text: Both, or the rule is invalid.
+    explanation: Only the container port is seen by the sidecar.
+  - id: d
+    text: No port; ports are not allowed in rules.
+    explanation: ports is a valid operation field.
+  correct_option: b
+  explanation: A rule matches the port of the workload, which is the container port.
+- id: ats086-040-q30
+  type: single_choice
+  difficulty: advanced
+  learning_objective: Write a deny pattern
+  source_readings:
+  - sections/section-040/module-20/course-040-deny-and-default-deny-patterns.md
+  prompt: An ALLOW policy lets `shuttle` reach `probe`. A DENY policy for `probe` matches the method `DELETE`. What does a `DELETE` from `shuttle` return?
+  options:
+  - id: a
+    text: '`200`, because ALLOW names `shuttle`.'
+    explanation: DENY is checked before ALLOW and wins.
+  - id: b
+    text: '`403`, because the DENY policy matches first.'
+    explanation: Correct.
+  - id: c
+    text: '`401`, because the method is not allowed.'
+    explanation: 401 is about tokens, not authorization.
+  - id: d
+    text: A reset connection.
+    explanation: Authorization of an HTTP request ends in 403, not a reset.
+  correct_option: b
+  explanation: DENY policies are evaluated before ALLOW policies, so the DELETE is refused with 403.

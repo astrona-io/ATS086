@@ -1,0 +1,36 @@
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: probe-allow-reads
+  namespace: starfleet-086-040-02-02
+spec:
+  selector:
+    matchLabels:
+      app: probe
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        namespaces:
+        - starfleet-086-040-02-02
+    to:
+    - operation:
+        methods:
+        - GET
+        paths:
+        - /
+        - /version
+  - from:
+    - source:
+        namespaces:
+        - starfleet-086-040-02-02
+    to:
+    - operation:
+        methods:
+        - GET
+        paths:
+        - /env
+    when:
+    - key: request.headers[x-crew]
+      values:
+      - bridge

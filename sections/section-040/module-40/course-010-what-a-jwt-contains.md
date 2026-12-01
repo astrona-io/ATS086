@@ -1,11 +1,6 @@
----
-draft: true
-exam_objectives:
-- Implementing Pod-level Authentication and Authorization
----
 # What A JWT Contains
 
-A JWT is a string with three parts separated by dots: the header, the payload and the signature. Each of the first two parts is JSON that is encoded with base64url. The proxy checks the signature with a public key. If it matches, the claims in the payload can be trusted. This part reads the token in the playground.
+A JWT is a string with three parts separated by dots: the header, the payload and the signature. Each of the first two parts is JSON that is encoded with base64url. The proxy checks the signature with a public key. If it matches, the claims in the payload can be trusted. This page reads the token in the playground.
 
 ## The three parts
 
@@ -14,8 +9,6 @@ A JWT is a string with three parts separated by dots: the header, the payload an
 - The **signature** is made with the private key of the issuer over the header and the payload.
 
 A reader can decode the payload without a key, because it is only encoded. Do not put secrets in a token. Only the signature stops someone from changing it.
-
-<!-- astrona:playground:renew -->
 
 Read the token from the ConfigMap and decode the payload. The `cut` command takes the second part, and `base64 -d` decodes it. The tail of a base64url string may need padding, so the command adds it.
 

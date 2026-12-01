@@ -1,11 +1,6 @@
----
-draft: true
-exam_objectives:
-- Implementing Pod-level Authentication and Authorization
----
 # Identities, Conditions And Troubleshooting
 
-A rule is only as precise as the way it names the caller and the request. This part explains the source fields, the operation fields and the way to find the reason for a denial.
+A rule is only as precise as the way it names the caller and the request. This page explains the source fields, the operation fields, `when` conditions and the way to find the reason for a denial.
 
 ## Source fields
 
@@ -55,7 +50,54 @@ Inside one rule, the caller and the operation are both required. A `POST` reques
 
 ## Conditions with when
 
-The `when` block adds checks on request attributes, such as a request header or the namespace of the source. Each condition has a `key`, and a list of `values` or `notValues`. Use it when the fields above are not enough. A condition on a header that the client controls is not a proof of identity, so use principals for identity.
+The `when` block adds checks on attributes of the request. Each condition has a `key` and a list of `values` or `notValues`; one matching value is enough. Common keys are:
+
+- `request.headers[<name>]`, the value of one HTTP header, for example `request.headers[x-crew]`;
+- `source.namespace` and `source.principal`, the same facts as in `from`;
+- `destination.port`, the port the request arrived on;
+- `request.auth.claims[<claim>]`, a claim from a verified JSON Web Token.
+
+A `when` block belongs to its rule, so it limits only that rule. Save this as `authorizationpolicy-probe-env.yaml`. It allows `GET /env` only when the header `x-crew` is `bridge`:
+
+```yaml
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: probe-env
+  namespace: starfleet
+spec:
+  selector:
+    matchLabels:
+      app: probe
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        namespaces:
+        - starfleet
+    to:
+    - operation:
+        methods:
+        - GET
+        paths:
+        - /env
+    when:
+    - key: request.headers[x-crew]
+      values:
+      - bridge
+```
+
+Apply it and compare a request with and without the header:
+
+```sh
+kubectl apply -f authorizationpolicy-probe-env.yaml
+kubectl -n starfleet exec shuttle -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/env
+kubectl -n starfleet exec shuttle -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' -H 'x-crew: bridge' http://probe.starfleet:9898/env
+```
+
+The first prints `403`, the second `200`. If the policy for `shuttle` from the previous page is still in place, it also applies, because ALLOW policies add up. Delete `probe-env` when you are done: `kubectl -n starfleet delete authorizationpolicy probe-env`.
+
+A header is set by the client, so it is not a proof of identity. Use principals for identity and headers only for extra limits.
 
 ## Finding the reason for a denial
 
@@ -64,17 +106,17 @@ Work in this order:
 1. List the policies for the namespace and for the mesh: `kubectl get authorizationpolicy -A`.
 2. Read the selected policy and check its selector against the labels of the target pods.
 3. Compare the principal in the rule with the service account of the caller. A spelling error in the namespace or the account name is the most common cause.
-4. Read the log of the `istio-proxy` container of the target. A denied request shows the response code `403` and the flag `RBAC`-related details.
+4. Read the log of the `istio-proxy` container of the target: `kubectl -n starfleet logs deploy/probe -c istio-proxy --tail=20`. A denied request shows the response code `403`.
 5. Check that the caller has a sidecar. Without one, a principal rule cannot match.
 
 ## Testing from both sides
 
 ```sh
-kubectl -n starfleet exec shuttle -c client -- curl -s -m 8 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
-kubectl -n starfleet exec scout -c client -- curl -s -m 8 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
+kubectl -n starfleet exec shuttle -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
+kubectl -n starfleet exec scout -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
 ```
 
-With the policy from the first part, the first request prints `200` and the second prints `403`. The difference is only the service account of the caller.
+With the policy `probe-allow-shuttle` from the previous page, the first request prints `200` and the second prints `403`. The difference is only the service account of the caller.
 
 ## Removing access again
 
@@ -86,7 +128,8 @@ A principal names a caller by its certificate identity, and an operation names t
 
 ## Common pitfalls
 
-- Using `namespaces` or `principals` in permissive mode and expecting plain clients to match.
-- Using HTTP fields on a TCP port.
-- Trusting a header as identity.
-- Spelling the service account in the principal wrongly.
+> [!WARNING]
+> - Using `namespaces` or `principals` in permissive mode and expecting plain clients to match.
+> - Using HTTP fields on a TCP port.
+> - Trusting a header as identity.
+> - Spelling the service account in the principal wrongly.

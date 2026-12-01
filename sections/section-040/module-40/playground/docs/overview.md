@@ -1,28 +1,102 @@
-# Overview: End-User Authentication With JWT (Playground)
+---
+exam_objectives:
+- Implementing Pod-level Authentication and Authorization
+---
+# Playground Guide: Require A Valid JWT On A Workload
 
-This is a playground, not a lab. It starts a fresh kind cluster (Kubernetes v1.35.0) with Istio 1.30.7 in sidecar mode, creates the example workloads and a signed test token, and waits. There is no task, no `astrona submit` and no pass or fail.
-
-Connect to it first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+Work in a shell on your own computer. `kubectl`, the Kubernetes command-line tool, normally already points at the playground cluster after the playground starts. A kubeconfig is the file that tells `kubectl` which cluster to use and which credentials to send. To be sure that you work on the playground and not on another cluster, select the playground's kubeconfig and check the context:
 
 ```sh
 export KUBECONFIG="$(astrona kubeconfig ats-086-playground-040-04)"
+test "$(kubectl config current-context)" = "kind-astro-ats-086-playground-040-04" || exit 1
 ```
 
-## What is in the cluster
+The `test` line stops the shell when the context belongs to another cluster. Keep this shell open while you work through the pages of the module.
 
-| Namespace | Object | What it is |
-| --- | --- | --- |
-| `starfleet` | Deployment `probe` and Service `probe` | A small HTTP server (podinfo) on port 9898, with a sidecar |
-| `starfleet` | Pods `shuttle` and `scout` | Client pods with `curl` and a sidecar |
-| `starfleet` | ConfigMap `jwt-demo` | The key `jwks` holds the public key set and the key `token` holds a signed token |
-| `outpost` | Pod `drifter` | A client pod without a sidecar |
+## Look at the starting state
 
-The token has the issuer `testing@starfleet.example` and the subject `shuttle-user`. It is valid for 30 days after the start.
+This playground is a `kind` cluster with Istio 1.31.4 in sidecar mode. The `starfleet` namespace runs the `probe` web server and the `shuttle` and `scout` client pods, all with a sidecar. The ConfigMap `jwt-demo` holds a public key set (key `jwks`) and a token signed with the matching private key (key `token`). The token has the issuer `testing@starfleet.example` and the subject `shuttle-user`, and it is valid for 30 days after the start.
 
-## Practice tasks
+```sh
+kubectl -n starfleet get pods
+kubectl -n starfleet get configmap jwt-demo -o jsonpath='{.data.jwks}'; echo
+```
 
-- Decode the payload of the token and read its claims.
-- Create a RequestAuthentication for `probe` with the key set from the ConfigMap, and send requests with a valid, a missing and an invalid token.
-- Add an AuthorizationPolicy that requires a valid token, and repeat the requests.
-- Narrow the policy to the subject `shuttle-user`, then to a claim with a `when` condition.
-- Read the response body and the sidecar log of a rejected request.
+## Verify tokens
+
+Save this as `requestauthentication-probe-jwt.yaml`, and replace `<JWKS>` with the key set that the last command printed:
+
+```yaml
+apiVersion: security.istio.io/v1
+kind: RequestAuthentication
+metadata:
+  name: probe-jwt
+  namespace: starfleet
+spec:
+  selector:
+    matchLabels:
+      app: probe
+  jwtRules:
+  - issuer: testing@starfleet.example
+    jwks: '<JWKS>'
+```
+
+Apply it:
+
+```sh
+kubectl apply -f requestauthentication-probe-jwt.yaml
+```
+
+## Require a token
+
+Save this as `authorizationpolicy-probe-require-jwt.yaml`:
+
+```yaml
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: probe-require-jwt
+  namespace: starfleet
+spec:
+  selector:
+    matchLabels:
+      app: probe
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        requestPrincipals:
+        - testing@starfleet.example/shuttle-user
+```
+
+Apply it:
+
+```sh
+kubectl apply -f authorizationpolicy-probe-require-jwt.yaml
+```
+
+## Check the result
+
+Wait a few seconds, then send a request with the valid token, one with no token and one with a bad token:
+
+```sh
+TOKEN="$(kubectl -n starfleet get configmap jwt-demo -o jsonpath='{.data.token}')"
+kubectl -n starfleet exec shuttle -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $TOKEN" http://probe.starfleet:9898/
+kubectl -n starfleet exec shuttle -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/
+kubectl -n starfleet exec shuttle -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer not-a-token" http://probe.starfleet:9898/
+```
+
+The results are `200`, `403` and `401`. Delete the AuthorizationPolicy and repeat the request with no token: it prints `200` again, because a RequestAuthentication alone does not require a token.
+
+## Clean up
+
+```sh
+kubectl -n starfleet delete authorizationpolicy,requestauthentication --all
+```
+
+## Common pitfalls
+
+> [!WARNING]
+> - **Expecting a RequestAuthentication alone to block requests without a token.** It only rejects invalid tokens.
+> - **Writing only the subject in `requestPrincipals`.** The value is `<iss>/<sub>`.
+> - **Pasting the key set without single quotes.** The JSON must stay one YAML string.

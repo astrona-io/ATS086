@@ -1,25 +1,18 @@
----
-draft: true
-exam_objectives:
-- Implementing Pod-level Authentication and Authorization
----
 # Summary
 
-Authorization decides what a verified caller may do. Istio makes this decision in the sidecar of the target workload, before the request reaches the application.
+Authorization decides what a verified caller may do. Istio makes this decision in the sidecar of the target workload, before the request reaches the application. A workload without a sidecar is not protected by any AuthorizationPolicy.
 
-## What you learned
+An AuthorizationPolicy has a scope (its namespace, or the whole mesh from `istio-system`), an optional `selector`, an action and a list of rules. A rule names callers in `from`, requests in `to` and extra checks in `when`. Inside one rule, `from`, `to` and `when` must all match. Values in one field are alternatives, and separate rules are alternatives too.
 
-An AuthorizationPolicy has a scope, an optional selector, an action and a list of rules. A rule names callers with principals, namespaces or address ranges, and it names requests with methods, paths and ports. Fields inside one rule must all match. Entries in one list are alternatives.
+The sidecar checks `CUSTOM` policies first, then `DENY`, then `ALLOW`. A matching DENY rule always wins. When no ALLOW policy selects a workload, a request that no DENY rule matched is allowed. Once any ALLOW policy selects it, only requests that match an ALLOW rule pass. `spec: {}` has no rules and denies everything; `rules: [{}]` has one empty rule and allows everything. `AUDIT` only marks requests for an audit plugin, and `CUSTOM` hands the decision to an external authorizer that is declared in `meshConfig.extensionProviders`.
 
-The actions are `ALLOW`, `DENY`, `AUDIT` and `CUSTOM`. The sidecar evaluates CUSTOM first, then DENY, then ALLOW. When any ALLOW policy applies to a workload, every request that no ALLOW rule matches is denied. A denied HTTP request returns `403`.
+`principals` and `namespaces` come from the peer certificate, so they need mutual TLS, and principals drop the `spiffe://` prefix. `methods`, `paths` and `ports` describe the request; ports are container ports. A `when` condition such as `request.headers[x-crew]` limits one rule. A denied HTTP request gets `403`, while a plain client under strict mode gets its connection reset.
 
-A principal comes from the certificate of the caller, so identity rules need mutual TLS. Strict mode and an ALLOW policy by principal together give a workload that only named identities can reach.
+Key facts to remember:
 
-- A policy protects only workloads that have a sidecar.
-- DENY always wins over ALLOW.
-- One ALLOW policy denies every caller that it does not list.
-- Compare the principal with the service account when a request is denied.
-
-Source fields name the caller by identity, namespace or address, and operation fields name the port, method and path. Values in one field are alternatives, and different fields must all match. A policy with no rules denies everything, and a policy with one empty rule allows everything.
+- DENY is checked before ALLOW and always wins.
+- One ALLOW policy denies every request it does not list.
+- `spec: {}` denies all; `rules: [{}]` allows all.
+- When a request gets `403`, compare the principal with the caller's service account and the selector with the pod labels.
 
 <!-- astrona:playground:destroy -->

@@ -1,11 +1,6 @@
----
-draft: true
-exam_objectives:
-- Implementing Pod-level Authentication and Authorization
----
 # Roles And RoleBindings
 
-A Role lists permissions in one namespace, and a RoleBinding gives them to subjects. The model is additive: there are no deny rules, and an identity gets the union of every role bound to it. This part writes a narrow role for `shuttle` and tests it from outside and inside the pod.
+A Role lists permissions in one namespace, and a RoleBinding gives them to subjects. The model is additive: there are no deny rules, and an identity gets the union of every role bound to it. This page writes a narrow role for `shuttle` and tests it from outside and inside the pod.
 
 ## A Role
 
@@ -22,8 +17,6 @@ rules:
   resources: ["pods"]
   verbs: ["get", "list"]
 ```
-
-<!-- astrona:playground:renew -->
 
 ```sh
 kubectl apply -f role-pod-reader.yaml

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 300" width="840" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">A pod calls the API server</title>
+  <desc id="desc">The pod sends its mounted service account token. kube-apiserver authenticates the token: a missing or invalid token gets 401. It then authorizes the identity system:serviceaccount:namespace:name with RBAC: no matching RoleBinding gets 403. A Role bound to the service account that allows the verb gives 200.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="frame" x="20" y="40" width="220" height="220" rx="10"/>
+  <text class="label" x="36" y="63">Pod shuttle</text>
+  <rect class="box" x="40" y="90" width="180" height="70" rx="8"/>
+  <text x="130" y="112" text-anchor="middle">token at</text>
+  <text x="130" y="130" text-anchor="middle">/var/run/secrets/</text>
+  <text x="130" y="148" text-anchor="middle">kubernetes.io/serviceaccount</text>
+  <rect class="ask" x="300" y="60" width="220" height="60" rx="8"/>
+  <text x="410" y="86" text-anchor="middle">1. Authentication</text>
+  <text x="410" y="104" text-anchor="middle">who is this token?</text>
+  <rect class="ask" x="300" y="170" width="220" height="60" rx="8"/>
+  <text x="410" y="196" text-anchor="middle">2. Authorization (RBAC)</text>
+  <text x="410" y="214" text-anchor="middle">may it list pods?</text>
+  <rect class="drop" x="590" y="60" width="220" height="50" rx="8"/>
+  <text x="700" y="90" text-anchor="middle">invalid token: 401</text>
+  <rect class="drop" x="590" y="140" width="220" height="50" rx="8"/>
+  <text x="700" y="170" text-anchor="middle">no binding allows it: 403</text>
+  <rect class="ok" x="590" y="210" width="220" height="50" rx="8"/>
+  <text x="700" y="240" text-anchor="middle">Role + RoleBinding: 200</text>
+  <path class="line" d="M222 125 H260 V90 H298" marker-end="url(#arrow)"/>
+  <path class="line" d="M410 122 V168" marker-end="url(#arrow)"/>
+  <path class="dashed" d="M522 85 H588" marker-end="url(#arrowbad)"/>
+  <path class="dashed" d="M522 190 H550 V165 H588" marker-end="url(#arrowbad)"/>
+  <path class="okline" d="M522 210 H550 V235 H588" marker-end="url(#arrowok)"/>
+  <text class="code" x="300" y="285" text-anchor="start">identity: system:serviceaccount:starfleet:shuttle</text>
+</svg>

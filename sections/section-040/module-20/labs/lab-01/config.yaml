@@ -1,51 +1,52 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Allow One Workload Identity (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-086-lab-040-02-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     nodes:
       workers: 1
 bootstrap:
   init:
-  - name: install-stack-and-seed
-    description: "Kind cluster with Istio 1.30.7 (sidecar mode). Namespace starfleet is injected and runs probe, shuttle and scout. Namespace outpost is not injected and runs drifter. Strict mutual TLS is enabled in starfleet."
+  - name: seed-lab
+    description: "Kind cluster with Istio 1.31.4 in sidecar mode. Namespace starfleet-086-040-02-01 requires strict mutual TLS and runs probe, shuttle and scout, each with its own service account. No AuthorizationPolicy exists."
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: allow-policy-for-shuttle
-    description: "An ALLOW policy on probe names the shuttle identity"
-    type: file
-    source: validation/validate-allow-policy-for-shuttle.sh
-    hint: "Select app=probe, action ALLOW, and list cluster.local/ns/starfleet/sa/shuttle as a principal."
-  - name: strict-mtls-kept
-    description: "Strict mutual TLS is still in place in starfleet"
-    type: file
-    source: validation/validate-strict-mtls-kept.sh
-    hint: "Do not remove the PeerAuthentication."
-  - name: shuttle-allowed
-    description: "shuttle receives HTTP 200 from probe"
-    type: file
-    source: validation/validate-shuttle-allowed.sh
-    hint: "The principal must match the service account of shuttle exactly."
-  - name: scout-denied
-    description: "scout receives HTTP 403 from probe"
-    type: file
-    source: validation/validate-scout-denied.sh
-    hint: "An ALLOW policy denies callers that it does not list. Wait a few seconds after apply."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: allow-policy
+    description: "The AuthorizationPolicy probe-allow-shuttle selects app=probe, uses the action ALLOW and names only the principal cluster.local/ns/starfleet-086-040-02-01/sa/shuttle"
+    type: file
+    source: validation/validate-allow-policy.sh
+    points: 1
+  - name: shuttle-allowed
+    description: "The pod shuttle gets HTTP 200 from probe"
+    type: file
+    source: validation/validate-shuttle-allowed.sh
+    points: 1
+  - name: scout-denied
+    description: "The pod scout gets HTTP 403 from probe, and the namespace still requires strict mutual TLS"
+    type: file
+    source: validation/validate-scout-denied.sh
+    points: 1

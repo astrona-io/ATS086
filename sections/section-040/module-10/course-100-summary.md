@@ -1,25 +1,18 @@
----
-draft: true
-exam_objectives:
-- Implementing Pod-level Authentication and Authorization
----
 # Summary
 
-Mutual TLS gives each connection a verified identity on both sides and encrypts it. Istio provides it through sidecar proxies, so the applications stay unchanged.
+Mutual TLS gives every connection a verified identity on both sides and encrypts it. In Istio sidecar mode, the proxies do this work, so the applications stay unchanged.
 
-## What you learned
+A namespace label makes the istiod webhook add a sidecar to each new pod. Since Istio 1.27 the proxy `istio-proxy` is a native sidecar, listed under `initContainers`. Running pods do not change; you recreate them. The identity of a workload comes from its service account and is written as a SPIFFE ID, `spiffe://cluster.local/ns/<namespace>/sa/<service account>`, into the SAN of its certificate. istio-agent creates the key in the pod, sends a CSR with the service account token to istiod, and hands the signed certificate to Envoy over SDS. The certificate lives 24 hours by default and is renewed before it expires. `istioctl proxy-config secret` shows the workload certificate and the root certificate that a proxy holds.
 
-A namespace label makes the webhook of istiod add a sidecar to every new pod. The identity of a workload comes from its service account and is written into a short-lived certificate as a SPIFFE name. istiod checks the service account token, signs the certificate and delivers it over SDS. The sidecars set up mutual TLS between them without help from the applications.
+A PeerAuthentication sets what a sidecar accepts. `PERMISSIVE`, the default, accepts mutual TLS and plain text. `STRICT` accepts only mutual TLS and resets plain connections. `DISABLE` accepts only plain text, and `UNSET` inherits. A policy applies to the mesh from `istio-system`, to one namespace without a selector, or to selected workloads, and the narrowest scope wins. `portLevelMtls` changes the mode for single container ports and needs a selector. On the client side, a DestinationRule with `tls.mode: ISTIO_MUTUAL` uses the mesh certificates, while `DISABLE` towards a `STRICT` server ends in a 503.
 
-By default, a sidecar accepts mutual TLS and plain traffic. A PeerAuthentication resource changes this. The modes are `PERMISSIVE`, `STRICT`, `DISABLE` and `UNSET`. A policy can apply to the whole mesh from `istio-system`, to one namespace or to the workloads that match a selector. The most specific scope wins.
+Ambient mode moves layer 4 mutual TLS to ztunnel on each node and layer 7 rules to an optional waypoint. SPIRE can replace istiod as the identity provider through the SDS socket. Cilium mutual authentication, a beta feature, uses SPIRE identities and an out-of-band handshake, and does not encrypt on its own. Before you switch to strict mode, check probes, excluded ports and every caller without a sidecar.
 
-Strict mode refuses plain connections. Clients without a sidecar fail, so every client must be in the mesh first. The check is one request from a mesh pod, which succeeds, and one from a pod without a sidecar, which fails.
+Key facts to remember:
 
-- Injection happens when a pod is created.
-- Each workload that needs its own identity needs its own service account.
-- Strict mode refuses plain clients.
-- The narrowest scope wins.
-
-Ambient mode moves mutual TLS from sidecar proxies to the ztunnel on each node and keeps the same workload identities. Before a namespace moves to strict mode, the administrator must check probes, excluded ports and the callers that have no sidecar.
+- Injection happens only when a pod is created.
+- A SPIFFE ID is built from the trust domain, the namespace and the service account; in rules you drop the `spiffe://` prefix.
+- Strict mode resets plain clients: curl prints `000`, not `403`.
+- A PeerAuthentication controls what a server accepts; a DestinationRule controls what a client sends.
 
 <!-- astrona:playground:destroy -->

@@ -1,11 +1,6 @@
----
-draft: true
-exam_objectives:
-- Implementing Pod-level Authentication and Authorization
----
 # Requiring A Token With AuthorizationPolicy
 
-After the RequestAuthentication verifies a token, the request has an identity of the form `<iss>/<sub>`. An AuthorizationPolicy can use it. This part requires a valid token for all requests to `probe`, then narrows access to one subject and one claim.
+After the RequestAuthentication verifies a token, the request has an identity of the form `<iss>/<sub>`. An AuthorizationPolicy can use it. This page requires a valid token for all requests to `probe`, then narrows access to one subject and one claim.
 
 ## Requiring any valid token
 
@@ -29,7 +24,7 @@ spec:
         - "*"
 ```
 
-<!-- astrona:playground:renew -->
+Apply it:
 
 ```sh
 kubectl apply -f authorizationpolicy-require-jwt.yaml
@@ -49,7 +44,7 @@ To accept one subject, write the whole identity. Replace the rule in the file wi
         - "testing@starfleet.example/shuttle-user"
 ```
 
-A token from the same issuer with another subject now prints `403`.
+Apply the file again. The playground token still prints `200`, because its subject is `shuttle-user`. A valid token from the same issuer with another subject would print `403`.
 
 ## Allowing by a claim
 

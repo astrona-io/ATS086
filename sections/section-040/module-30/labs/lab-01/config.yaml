@@ -1,51 +1,57 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Grant Least-Privilege Pod Access (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-086-lab-040-03-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     nodes:
       workers: 1
 bootstrap:
   init:
-  - name: seed
-    description: "Two-node kind cluster with the default network plugin, the ServiceAccounts `shuttle` and `scout` in `starfleet`, one client pod for each, and the empty namespace `outpost`. No Role or RoleBinding exists."
+  - name: seed-lab
+    description: "Kind cluster without a service mesh. Namespace starfleet-086-040-03-01 has the ServiceAccounts shuttle and scout with one client pod each. No Role or RoleBinding exists."
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: shuttle-can-list-pods
-    description: "The ServiceAccount shuttle can list pods in starfleet"
-    type: file
-    source: validation/validate-shuttle-can-list-pods.sh
-    hint: "Create a Role with get and list on pods and bind it to the ServiceAccount shuttle with a RoleBinding."
-  - name: shuttle-is-limited
-    description: "shuttle cannot list pods in outpost or read secrets in starfleet"
-    type: file
-    source: validation/validate-shuttle-is-limited.sh
-    hint: "Use a Role and a RoleBinding in starfleet, not a ClusterRoleBinding, and list only the pods resource."
-  - name: scout-has-no-access
-    description: "The ServiceAccount scout cannot list pods"
-    type: file
-    source: validation/validate-scout-has-no-access.sh
-    hint: "Name only the ServiceAccount shuttle in the subjects of the RoleBinding."
-  - name: pod-call-returns-200
-    description: "The shuttle pod lists pods with its mounted token and gets HTTP 200"
-    type: file
-    source: validation/validate-pod-call-returns-200.sh
-    hint: "The pod must keep its ServiceAccount token. Do not change the workloads."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: role-pod-reader
+    description: "The Role pod-reader in starfleet-086-040-03-01 allows only get and list on pods"
+    type: file
+    source: validation/validate-role-pod-reader.sh
+    points: 1
+  - name: binding-shuttle
+    description: "The RoleBinding shuttle-pod-reader binds the Role pod-reader to the ServiceAccount shuttle only; shuttle can list pods but cannot delete pods or read secrets"
+    type: file
+    source: validation/validate-binding-shuttle.sh
+    points: 1
+  - name: scout-has-no-access
+    description: "The ServiceAccount scout still cannot list pods, and no binding names it"
+    type: file
+    source: validation/validate-scout-has-no-access.sh
+    points: 1
+  - name: pod-call-returns-200
+    description: "Inside the pod shuttle, a call to the API server with the mounted token lists pods with HTTP 200; the same call from scout gets HTTP 403"
+    type: file
+    source: validation/validate-pod-call-returns-200.sh
+    points: 1

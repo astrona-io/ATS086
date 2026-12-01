@@ -1,34 +1,47 @@
-# Workload Identity Capstone: Solution
+# Workload Identity Capstone — Solution
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
+You solve this capstone with one PeerAuthentication and one AuthorizationPolicy. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
+
+## Step 1: look at the starting state
 
 ```sh
-export KUBECONFIG="$(astrona kubeconfig ats-086-lab-040-cap)"
+kubectl -n starfleet-086-040-cap get peerauthentication,authorizationpolicy
+kubectl -n outpost-086-040-cap exec drifter -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet-086-040-cap:9898/
 ```
 
-## Step 1: Plan the two layers
+No policy exists, and `drifter` gets `200`.
 
-Mutual TLS gives every caller a verified identity and refuses callers without a sidecar. The authorization policy then decides what each identity may do. The rule must combine the principal and the method inside one rule, because fields in one rule are combined with AND.
+## Step 2: require strict mutual TLS (check `strict-mtls`)
 
-## Step 2: Write the objects
-
-Save this as `lockdown.yaml`:
+Save this as `peerauthentication-default.yaml`:
 
 ```yaml
 apiVersion: security.istio.io/v1
 kind: PeerAuthentication
 metadata:
   name: default
-  namespace: starfleet
+  namespace: starfleet-086-040-cap
 spec:
   mtls:
     mode: STRICT
----
+```
+
+Apply it:
+
+```sh
+kubectl apply -f peerauthentication-default.yaml
+```
+
+## Step 3: allow only reads from shuttle (check `read-only-policy`)
+
+The rule combines a source (`from`) and an operation (`to`). Both must match. Save this as `authorizationpolicy-probe-read-only-shuttle.yaml`:
+
+```yaml
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
   name: probe-read-only-shuttle
-  namespace: starfleet
+  namespace: starfleet-086-040-cap
 spec:
   selector:
     matchLabels:
@@ -38,7 +51,7 @@ spec:
   - from:
     - source:
         principals:
-        - cluster.local/ns/starfleet/sa/shuttle
+        - cluster.local/ns/starfleet-086-040-cap/sa/shuttle
     to:
     - operation:
         methods:
@@ -48,23 +61,27 @@ spec:
 Apply it:
 
 ```sh
-kubectl apply -f lockdown.yaml
+kubectl apply -f authorizationpolicy-probe-read-only-shuttle.yaml
 ```
 
-## Step 3: Test every caller
-
-Wait a few seconds for the sidecars to receive the rules, then run:
+## Step 4: test every caller (checks `shuttle-reads-only` and `others-refused`)
 
 ```sh
-kubectl -n starfleet exec shuttle -c client -- curl -s -m 8 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
-kubectl -n starfleet exec shuttle -c client -- curl -s -m 8 -o /dev/null -w '%{http_code}\n' -X POST -d x http://probe.starfleet:9898/healthz
-kubectl -n starfleet exec scout -c client -- curl -s -m 8 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
-kubectl -n outpost exec drifter -c client -- curl -s -m 8 -o /dev/null -w '%{http_code}\n' http://probe.starfleet:9898/healthz
+kubectl -n starfleet-086-040-cap exec shuttle -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet-086-040-cap:9898/
+kubectl -n starfleet-086-040-cap exec shuttle -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' -X POST http://probe.starfleet-086-040-cap:9898/
+kubectl -n starfleet-086-040-cap exec scout -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet-086-040-cap:9898/
+kubectl -n outpost-086-040-cap exec drifter -c client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe.starfleet-086-040-cap:9898/
 ```
 
-The results are 200, 403, 403 and 000. Submit with `astrona submit -c sections/section-040/capstone/labs/lab-01`, then remove the environment with `astrona destroy ats-086-lab-040-cap`.
+The commands print `200`, `403`, `403` and `000`. The last one ends with exit code 56: the sidecar of `probe` reset the plain connection before any HTTP was read. The policies take a few seconds to reach the sidecar, so repeat a request that still shows the old result.
+
+## Step 5: submit
+
+When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 
 ## Common pitfalls
 
 > [!WARNING]
-> Putting the principal and the method in two separate rules allows every method for `shuttle` and `GET` for every caller. Keep them in one rule.
+> Two separate rules, one with `from` and one with `to`, are alternatives. Then `scout` may send `GET` and `shuttle` may send `POST`. Keep both in one rule.
+>
+> `drifter` gets 403, not a reset, when the namespace policy is still permissive. The reset proves that strict mutual TLS is in place.
