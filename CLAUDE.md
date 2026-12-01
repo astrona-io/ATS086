@@ -354,16 +354,30 @@ only this environment's containers.
 The environments are two-node `kind` clusters on Kubernetes v1.37, the
 version the exam runs: `kindest/node:v1.37.0` pinned by digest, the default
 image of kind v0.33.0; use kind v0.33.0 or newer. Sections 010 and
-020 use Cilium (1.20.5, chart checked by SHA-256) as the network plugin, with
-Hubble. Cilium 1.20 is tested upstream up to Kubernetes 1.36; move to Cilium
-1.21 once it is released. Section 030 uses Envoy Gateway (v1.10.0, which
-supports Kubernetes 1.37 and bundles Gateway API v1.6.1) and cert-manager
-(v1.21.3, tested upstream up to Kubernetes 1.36; move to 1.22 once it is
-released). Section 040 uses Istio (1.31.4, which supports Kubernetes 1.37;
-charts from `blob.istio.io`, checked by SHA-256). Exact versions and checksums
+020 use Cilium as the network plugin, with Hubble Relay and Hubble UI. The
+course pins the Cilium pre-release `1.21.0-pre.4` (chart checked by SHA-256),
+because 1.21 is the first Cilium line tested on Kubernetes 1.37; move to
+v1.21.0 when it ships, and take the image tags from `helm template` of that
+chart. Section 030 uses Envoy Gateway (v1.10.0, which supports Kubernetes
+1.37 and bundles Gateway API v1.6.1; no separate Gateway API CRD pin) and
+cert-manager (v1.21.3, tested upstream up to Kubernetes 1.36; move to 1.22
+once it is released). Section 040 uses Istio (1.31.4, which supports
+Kubernetes 1.37; charts from `blob.istio.io`, checked by SHA-256). Exact versions and checksums
 are in each `bootstrap/setup.sh`.
 Pin new tools the same way and never invent a version: copy a pin the repo
 already has, or verify it upstream.
+
+Every environment that runs Cilium enables Hubble Relay and Hubble UI in
+`bootstrap/values.yaml` and opens the UI as a browser tab: a
+`runtime.portForwards` entry `hubble-ui` (`svc/hubble-ui` in `kube-system`,
+target port 80, host port 28081, as in ATS087) and a top-level `tabs` entry
+of `type: browser`. No grader checks the UI; it shows the same flows as
+`hubble observe`.
+
+**Capstones are an exception.** A section capstone
+(`ats-086-lab-0N0-cap`) may have more than five checks and take more than 20
+minutes; keep it as it is. Every other graded lab follows the 3 to 5 checks
+and 20-minute limits below.
 
 Example workloads use `ghcr.io/stefanprodan/podinfo:6.15.0` as the server
 (`probe`, `bridge`, `scout`) and `curlimages/curl:8.22.0` as the client
