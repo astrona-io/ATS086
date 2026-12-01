@@ -336,12 +336,17 @@ each graded task, its launch entry and its solution directly after the reading
 it practises. Use context guards and bounded waits; node commands may target
 only this environment's containers.
 
-The environments are two-node `kind` clusters on `kindest/node:v1.35.0`,
-pinned by digest. The exam runs v1.37; the maintainer decides when to move the
-pin. Sections 010 and 020 use Cilium (1.20.2, chart checked by SHA-256) as the
-network plugin, with Hubble. Section 030 uses Envoy Gateway (v1.9.3) and
-cert-manager (v1.21.3). Section 040 uses Istio (1.30.7, charts checked by
-SHA-256). Exact versions and checksums are in each `bootstrap/setup.sh`.
+The environments are two-node `kind` clusters on Kubernetes v1.37, the
+version the exam runs: `kindest/node:v1.37.0` pinned by digest, the default
+image of kind v0.33.0; use kind v0.33.0 or newer. Sections 010 and
+020 use Cilium (1.20.5, chart checked by SHA-256) as the network plugin, with
+Hubble. Cilium 1.20 is tested upstream up to Kubernetes 1.36; move to Cilium
+1.21 once it is released. Section 030 uses Envoy Gateway (v1.10.0, which
+supports Kubernetes 1.37 and bundles Gateway API v1.6.1) and cert-manager
+(v1.21.3, tested upstream up to Kubernetes 1.36; move to 1.22 once it is
+released). Section 040 uses Istio (1.31.4, which supports Kubernetes 1.37;
+charts from `blob.istio.io`, checked by SHA-256). Exact versions and checksums
+are in each `bootstrap/setup.sh`.
 Pin new tools the same way and never invent a version: copy a pin the repo
 already has, or verify it upstream.
 
