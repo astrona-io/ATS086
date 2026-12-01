@@ -16,7 +16,7 @@ questions:
   difficulty: beginner
   learning_objective: State what a pod that no policy selects accepts
   source_readings:
-  - sections/section-010/module-01/course-01-what-a-networkpolicy-selects.md
+  - sections/section-010/module-10/course-010-what-a-networkpolicy-selects.md
   prompt: A pod in a namespace has no NetworkPolicy that selects it. Which traffic
     does it accept?
   options:
@@ -41,7 +41,7 @@ questions:
   difficulty: intermediate
   learning_objective: Diagnose a blocked connection
   source_readings:
-  - sections/section-010/module-01/course-02-default-deny-and-allow-rules.md
+  - sections/section-010/module-10/course-020-default-deny-and-allow-rules.md
   prompt: A client request to a Service times out after you applied a policy. Which
     check comes first?
   options:
@@ -66,7 +66,7 @@ questions:
   difficulty: intermediate
   learning_objective: Use ipBlock correctly
   source_readings:
-  - sections/section-010/module-02/course-01-peers-pods-namespaces-and-ip-blocks.md
+  - sections/section-010/module-20/course-010-peers-pods-namespaces-and-ip-blocks.md
   prompt: For which peers is an `ipBlock` meant?
   options:
   - id: a
@@ -91,7 +91,7 @@ questions:
   difficulty: beginner
   learning_objective: State what pod traffic looks like without encryption
   source_readings:
-  - sections/section-020/module-01/course-01-how-wireguard-encryption-works.md
+  - sections/section-020/module-10/course-010-how-wireguard-encryption-works.md
   prompt: Without transparent encryption, how does a packet from a pod on one node
     to a pod on another node cross the node network?
   options:
@@ -114,8 +114,8 @@ questions:
   difficulty: intermediate
   learning_objective: Read the status line
   source_readings:
-  - sections/section-020/module-01/course-01-how-wireguard-encryption-works.md
-  - sections/section-020/module-01/course-02-inspecting-and-troubleshooting-the-tunnel.md
+  - sections/section-020/module-10/course-010-how-wireguard-encryption-works.md
+  - sections/section-020/module-10/course-020-inspecting-and-troubleshooting-the-tunnel.md
   prompt: A cluster has three nodes with WireGuard enabled. What peer count does an
     agent report?
   options:
@@ -138,7 +138,7 @@ questions:
   difficulty: intermediate
   learning_objective: Create the IPsec key Secret
   source_readings:
-  - sections/section-020/module-02/course-02-ipsec-keys-and-rotation.md
+  - sections/section-020/module-20/course-020-ipsec-keys-and-rotation.md
   prompt: Where must the Secret `cilium-ipsec-keys` be created?
   options:
   - id: a
@@ -160,7 +160,7 @@ questions:
   difficulty: beginner
   learning_objective: Choose the listener TLS mode
   source_readings:
-  - sections/section-030/module-01/course-01-gateway-listeners-and-tls-termination.md
+  - sections/section-030/module-10/course-010-gateway-listeners-and-tls-termination.md
   prompt: A proxy must read the HTTP path to route requests. Which TLS mode does the
     listener use?
   options:
@@ -184,7 +184,7 @@ questions:
   difficulty: advanced
   learning_objective: Explain the cross-namespace rule
   source_readings:
-  - sections/section-030/module-02/course-02-cross-namespace-references-renewal-and-troubleshooting.md
+  - sections/section-030/module-20/course-020-cross-namespace-references-renewal-and-troubleshooting.md
   prompt: A Gateway in `starfleet` references a Secret in `vault`. The listener condition
     shows `RefNotPermitted`. What fixes it?
   options:
@@ -208,7 +208,7 @@ questions:
   difficulty: intermediate
   learning_objective: Use the Gateway annotation
   source_readings:
-  - sections/section-030/module-02/course-01-issuers-certificates-and-the-gateway-annotation.md
+  - sections/section-030/module-20/course-010-issuers-certificates-and-the-gateway-annotation.md
   prompt: What must a listener have so that the annotation `cert-manager.io/cluster-issuer`
     makes cert-manager create a Certificate for it?
   options:
@@ -234,7 +234,7 @@ questions:
   difficulty: beginner
   learning_objective: Describe workload identity
   source_readings:
-  - sections/section-040/module-01/course-01-sidecars-identity-and-certificates.md
+  - sections/section-040/module-10/course-010-sidecars-identity-and-certificates.md
   prompt: Where does the identity in a workload certificate come from?
   options:
   - id: a
@@ -258,7 +258,7 @@ questions:
   difficulty: beginner
   learning_objective: State what authorization adds
   source_readings:
-  - sections/section-040/module-02/course-01-authorization-policy-structure-and-evaluation.md
+  - sections/section-040/module-20/course-010-authorization-policy-structure-and-evaluation.md
   prompt: Mutual TLS is on. Why is an AuthorizationPolicy still useful?
   options:
   - id: a
@@ -281,7 +281,7 @@ questions:
   difficulty: advanced
   learning_objective: Apply the evaluation order
   source_readings:
-  - sections/section-040/module-02/course-01-authorization-policy-structure-and-evaluation.md
+  - sections/section-040/module-20/course-010-authorization-policy-structure-and-evaluation.md
   prompt: A DENY policy matches a request and an ALLOW policy also matches it. What
     is the result?
   options:
@@ -304,7 +304,7 @@ questions:
   difficulty: intermediate
   learning_objective: "Name the Cilium resource for a policy that applies to every namespace"
   source_readings:
-    - sections/section-010/module-03/course-01-ciliumnetworkpolicy-structure.md
+    - sections/section-010/module-30/course-010-ciliumnetworkpolicy-structure.md
   prompt: "Which Cilium resource kind applies one policy to endpoints in every namespace?"
   options:
     - id: a
@@ -326,7 +326,7 @@ questions:
   difficulty: intermediate
   learning_objective: "Explain the precedence of deny rules in Cilium"
   source_readings:
-    - sections/section-010/module-03/course-02-entities-cidr-deny-and-clusterwide-policies.md
+    - sections/section-010/module-30/course-020-entities-cidr-deny-and-clusterwide-policies.md
   prompt: "A CiliumNetworkPolicy has an egress allow rule and an egressDeny rule that both match a request. What happens?"
   options:
     - id: a
@@ -348,7 +348,7 @@ questions:
   difficulty: intermediate
   learning_objective: "Filter dropped flows in Hubble"
   source_readings:
-    - sections/section-010/module-04/course-02-hubble-flows-and-verdicts.md
+    - sections/section-010/module-40/course-020-hubble-flows-and-verdicts.md
   prompt: "Which command lists flows that a policy dropped?"
   options:
     - id: a
@@ -370,7 +370,7 @@ questions:
   difficulty: intermediate
   learning_objective: "Explain audit mode"
   source_readings:
-    - sections/section-010/module-04/course-03-monitor-audit-mode-and-metrics.md
+    - sections/section-010/module-40/course-030-monitor-audit-mode-and-metrics.md
   prompt: "What does audit mode do for an endpoint?"
   options:
     - id: a
@@ -392,7 +392,7 @@ questions:
   difficulty: intermediate
   learning_objective: "Name the WireGuard interface"
   source_readings:
-    - sections/section-020/module-03/course-01-reading-status-and-peers.md
+    - sections/section-020/module-30/course-010-reading-status-and-peers.md
   prompt: "What is the name of the WireGuard interface that the Cilium agent creates on a node?"
   options:
     - id: a
@@ -414,7 +414,7 @@ questions:
   difficulty: intermediate
   learning_objective: "Read a capture as proof of encryption"
   source_readings:
-    - sections/section-020/module-03/course-02-capturing-packets-to-prove-encryption.md
+    - sections/section-020/module-30/course-020-capturing-packets-to-prove-encryption.md
   prompt: "A capture on the node interface shows UDP packets to the WireGuard port and no readable HTTP text. What does it show?"
   options:
     - id: a
@@ -436,7 +436,7 @@ questions:
   difficulty: intermediate
   learning_objective: "Choose the redirect filter"
   source_readings:
-    - sections/section-030/module-03/course-01-two-listeners-and-a-redirect.md
+    - sections/section-030/module-30/course-010-two-listeners-and-a-redirect.md
   prompt: "Which HTTPRoute filter sends HTTP clients to HTTPS?"
   options:
     - id: a
@@ -458,7 +458,7 @@ questions:
   difficulty: intermediate
   learning_objective: "Attach a route to one listener"
   source_readings:
-    - sections/section-030/module-03/course-01-two-listeners-and-a-redirect.md
+    - sections/section-030/module-30/course-010-two-listeners-and-a-redirect.md
   prompt: "How does an HTTPRoute attach only to the listener called `http`?"
   options:
     - id: a
@@ -480,7 +480,7 @@ questions:
   difficulty: intermediate
   learning_objective: "Locate the token in a pod"
   source_readings:
-    - sections/section-040/module-03/course-01-serviceaccounts-and-the-token-a-pod-receives.md
+    - sections/section-040/module-30/course-010-serviceaccounts-and-the-token-a-pod-receives.md
   prompt: "Where does a pod find its ServiceAccount token by default?"
   options:
     - id: a
@@ -502,7 +502,7 @@ questions:
   difficulty: intermediate
   learning_objective: "Describe the token"
   source_readings:
-    - sections/section-040/module-03/course-01-serviceaccounts-and-the-token-a-pod-receives.md
+    - sections/section-040/module-30/course-010-serviceaccounts-and-the-token-a-pod-receives.md
   prompt: "Which statement about the token of a current Kubernetes cluster is correct?"
   options:
     - id: a
@@ -524,7 +524,7 @@ questions:
   difficulty: intermediate
   learning_objective: "Name the parts of a JWT"
   source_readings:
-    - sections/section-040/module-04/course-01-what-a-jwt-contains.md
+    - sections/section-040/module-40/course-010-what-a-jwt-contains.md
   prompt: "Which parts make up a JWT?"
   options:
     - id: a
@@ -546,7 +546,7 @@ questions:
   difficulty: intermediate
   learning_objective: "State the effect of RequestAuthentication alone"
   source_readings:
-    - sections/section-040/module-04/course-02-requestauthentication.md
+    - sections/section-040/module-40/course-020-requestauthentication.md
   prompt: "A RequestAuthentication exists and a request has no token. What happens?"
   options:
     - id: a

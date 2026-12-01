@@ -16,7 +16,7 @@ questions:
     difficulty: beginner
     learning_objective: "State what pod traffic looks like without encryption"
     source_readings:
-      - sections/section-020/module-01/course-01-how-wireguard-encryption-works.md
+      - sections/section-020/module-10/course-010-how-wireguard-encryption-works.md
     prompt: "Without transparent encryption, how does a packet from a pod on one node to a pod on another node cross the node network?"
     options:
       - id: a
@@ -39,7 +39,7 @@ questions:
     difficulty: beginner
     learning_objective: "Name the interface, protocol and port of Cilium WireGuard"
     source_readings:
-      - sections/section-020/module-01/course-01-how-wireguard-encryption-works.md
+      - sections/section-020/module-10/course-010-how-wireguard-encryption-works.md
     prompt: "Which interface and port do the Cilium agents use for WireGuard?"
     options:
       - id: a
@@ -62,7 +62,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain how public keys are shared"
     source_readings:
-      - sections/section-020/module-01/course-01-how-wireguard-encryption-works.md
+      - sections/section-020/module-10/course-010-how-wireguard-encryption-works.md
     prompt: "How does a Cilium agent learn the WireGuard public key of another node?"
     options:
       - id: a
@@ -85,7 +85,7 @@ questions:
     difficulty: intermediate
     learning_objective: "State which traffic is not encrypted"
     source_readings:
-      - sections/section-020/module-01/course-01-how-wireguard-encryption-works.md
+      - sections/section-020/module-10/course-010-how-wireguard-encryption-works.md
     prompt: "Which connection is not encrypted by WireGuard pod encryption?"
     options:
       - id: a
@@ -108,8 +108,8 @@ questions:
     difficulty: intermediate
     learning_objective: "Read the status line"
     source_readings:
-      - sections/section-020/module-01/course-01-how-wireguard-encryption-works.md
-      - sections/section-020/module-01/course-02-inspecting-and-troubleshooting-the-tunnel.md
+      - sections/section-020/module-10/course-010-how-wireguard-encryption-works.md
+      - sections/section-020/module-10/course-020-inspecting-and-troubleshooting-the-tunnel.md
     prompt: "A cluster has three nodes with WireGuard enabled. What peer count does an agent report?"
     options:
       - id: a
@@ -132,7 +132,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Diagnose a missing handshake"
     source_readings:
-      - sections/section-020/module-01/course-02-inspecting-and-troubleshooting-the-tunnel.md
+      - sections/section-020/module-10/course-020-inspecting-and-troubleshooting-the-tunnel.md
     prompt: "The keys on all nodes look correct, but the peer list shows no recent handshake and cross-node requests time out. What is the most likely cause?"
     options:
       - id: a
@@ -155,7 +155,7 @@ questions:
     difficulty: beginner
     learning_objective: "Name the Helm value for node encryption"
     source_readings:
-      - sections/section-020/module-02/course-01-node-to-node-encryption.md
+      - sections/section-020/module-20/course-010-node-to-node-encryption.md
     prompt: "Which Helm value adds node-to-node encryption to WireGuard?"
     options:
       - id: a
@@ -178,7 +178,7 @@ questions:
     difficulty: advanced
     learning_objective: "Explain the control-plane opt-out"
     source_readings:
-      - sections/section-020/module-02/course-01-node-to-node-encryption.md
+      - sections/section-020/module-20/course-010-node-to-node-encryption.md
     prompt: "Why does Cilium opt control-plane nodes out of node-to-node encryption by default?"
     options:
       - id: a
@@ -201,7 +201,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Create the IPsec key Secret"
     source_readings:
-      - sections/section-020/module-02/course-02-ipsec-keys-and-rotation.md
+      - sections/section-020/module-20/course-020-ipsec-keys-and-rotation.md
     prompt: "Where must the Secret `cilium-ipsec-keys` be created?"
     options:
       - id: a
@@ -224,7 +224,7 @@ questions:
     difficulty: advanced
     learning_objective: "Rotate an IPsec key"
     source_readings:
-      - sections/section-020/module-02/course-02-ipsec-keys-and-rotation.md
+      - sections/section-020/module-20/course-020-ipsec-keys-and-rotation.md
     prompt: "The current key ID is 15. What does the rotation procedure do next?"
     options:
       - id: a
@@ -247,7 +247,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Name the WireGuard interface"
     source_readings:
-      - sections/section-020/module-03/course-01-reading-status-and-peers.md
+      - sections/section-020/module-30/course-010-reading-status-and-peers.md
     prompt: "What is the name of the WireGuard interface that the Cilium agent creates on a node?"
     options:
       - id: a
@@ -270,7 +270,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Read a capture as proof of encryption"
     source_readings:
-      - sections/section-020/module-03/course-02-capturing-packets-to-prove-encryption.md
+      - sections/section-020/module-30/course-020-capturing-packets-to-prove-encryption.md
     prompt: "A capture on the node interface shows UDP packets to the WireGuard port and no readable HTTP text. What does it show?"
     options:
       - id: a
@@ -293,7 +293,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Choose where to capture"
     source_readings:
-      - sections/section-020/module-03/course-02-capturing-packets-to-prove-encryption.md
+      - sections/section-020/module-30/course-020-capturing-packets-to-prove-encryption.md
     prompt: "Where must a capture run to see the encrypted packets and the plain packets of the same flow?"
     options:
       - id: a
@@ -316,7 +316,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain strict mode"
     source_readings:
-      - sections/section-020/module-03/course-03-strict-mode.md
+      - sections/section-020/module-30/course-030-strict-mode.md
     prompt: "What does strict mode do in Cilium WireGuard encryption?"
     options:
       - id: a
@@ -339,7 +339,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain the MTU change"
     source_readings:
-      - sections/section-020/module-03/course-04-keys-packet-size-and-failure-signs.md
+      - sections/section-020/module-30/course-040-keys-packet-size-and-failure-signs.md
     prompt: "Why does the pod MTU become smaller when WireGuard is on?"
     options:
       - id: a
@@ -362,7 +362,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Name a sign of a failed tunnel"
     source_readings:
-      - sections/section-020/module-03/course-04-keys-packet-size-and-failure-signs.md
+      - sections/section-020/module-30/course-040-keys-packet-size-and-failure-signs.md
     prompt: "Which sign points to a WireGuard problem between two nodes?"
     options:
       - id: a

@@ -16,7 +16,7 @@ questions:
     difficulty: beginner
     learning_objective: "Explain sidecar injection"
     source_readings:
-      - sections/section-040/module-01/course-01-sidecars-identity-and-certificates.md
+      - sections/section-040/module-10/course-010-sidecars-identity-and-certificates.md
     prompt: "A namespace is labeled `istio-injection=enabled` after its pods are running. What happens to the running pods?"
     options:
       - id: a
@@ -39,7 +39,7 @@ questions:
     difficulty: beginner
     learning_objective: "Describe workload identity"
     source_readings:
-      - sections/section-040/module-01/course-01-sidecars-identity-and-certificates.md
+      - sections/section-040/module-10/course-010-sidecars-identity-and-certificates.md
     prompt: "Where does the identity in a workload certificate come from?"
     options:
       - id: a
@@ -62,7 +62,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Follow certificate delivery"
     source_readings:
-      - sections/section-040/module-01/course-01-sidecars-identity-and-certificates.md
+      - sections/section-040/module-10/course-010-sidecars-identity-and-certificates.md
     prompt: "How does the proxy in a pod get its certificate?"
     options:
       - id: a
@@ -85,7 +85,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Choose the PeerAuthentication mode"
     source_readings:
-      - sections/section-040/module-01/course-02-peerauthentication-modes-and-verification.md
+      - sections/section-040/module-10/course-020-peerauthentication-modes-and-verification.md
     prompt: "A namespace must refuse every plain connection. Which mode does it use?"
     options:
       - id: a
@@ -108,7 +108,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Predict the result of strict mode"
     source_readings:
-      - sections/section-040/module-01/course-02-peerauthentication-modes-and-verification.md
+      - sections/section-040/module-10/course-020-peerauthentication-modes-and-verification.md
     prompt: "Strict mode is on in `starfleet`. A pod without a sidecar calls a Service there. What does the caller see?"
     options:
       - id: a
@@ -131,7 +131,7 @@ questions:
     difficulty: advanced
     learning_objective: "Resolve policy scope"
     source_readings:
-      - sections/section-040/module-01/course-02-peerauthentication-modes-and-verification.md
+      - sections/section-040/module-10/course-020-peerauthentication-modes-and-verification.md
     prompt: "The mesh has a PERMISSIVE policy in `istio-system`, and `starfleet` has a STRICT policy without a selector. Which mode applies to a workload in `starfleet`?"
     options:
       - id: a
@@ -154,7 +154,7 @@ questions:
     difficulty: beginner
     learning_objective: "State what authorization adds"
     source_readings:
-      - sections/section-040/module-02/course-01-authorization-policy-structure-and-evaluation.md
+      - sections/section-040/module-20/course-010-authorization-policy-structure-and-evaluation.md
     prompt: "Mutual TLS is on. Why is an AuthorizationPolicy still useful?"
     options:
       - id: a
@@ -177,7 +177,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Understand ALLOW semantics"
     source_readings:
-      - sections/section-040/module-02/course-01-authorization-policy-structure-and-evaluation.md
+      - sections/section-040/module-20/course-010-authorization-policy-structure-and-evaluation.md
     prompt: "One ALLOW policy applies to a workload and lists only `shuttle`. What happens to a request from `scout`?"
     options:
       - id: a
@@ -200,7 +200,7 @@ questions:
     difficulty: advanced
     learning_objective: "Apply the evaluation order"
     source_readings:
-      - sections/section-040/module-02/course-01-authorization-policy-structure-and-evaluation.md
+      - sections/section-040/module-20/course-010-authorization-policy-structure-and-evaluation.md
     prompt: "A DENY policy matches a request and an ALLOW policy also matches it. What is the result?"
     options:
       - id: a
@@ -223,7 +223,7 @@ questions:
     difficulty: advanced
     learning_objective: "Write a precise rule"
     source_readings:
-      - sections/section-040/module-02/course-02-identities-conditions-and-troubleshooting.md
+      - sections/section-040/module-20/course-020-identities-conditions-and-troubleshooting.md
     prompt: "A rule must allow only `GET` requests from `shuttle`. How are the principal and the method written?"
     options:
       - id: a
@@ -246,7 +246,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Locate the token in a pod"
     source_readings:
-      - sections/section-040/module-03/course-01-serviceaccounts-and-the-token-a-pod-receives.md
+      - sections/section-040/module-30/course-010-serviceaccounts-and-the-token-a-pod-receives.md
     prompt: "Where does a pod find its ServiceAccount token by default?"
     options:
       - id: a
@@ -269,7 +269,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Describe the token"
     source_readings:
-      - sections/section-040/module-03/course-01-serviceaccounts-and-the-token-a-pod-receives.md
+      - sections/section-040/module-30/course-010-serviceaccounts-and-the-token-a-pod-receives.md
     prompt: "Which statement about the token of a current Kubernetes cluster is correct?"
     options:
       - id: a
@@ -292,7 +292,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain a RoleBinding"
     source_readings:
-      - sections/section-040/module-03/course-03-roles-and-rolebindings.md
+      - sections/section-040/module-30/course-030-roles-and-rolebindings.md
     prompt: "What does a RoleBinding do?"
     options:
       - id: a
@@ -315,7 +315,7 @@ questions:
     difficulty: intermediate
     learning_objective: "State the scope of a Role"
     source_readings:
-      - sections/section-040/module-03/course-03-roles-and-rolebindings.md
+      - sections/section-040/module-30/course-030-roles-and-rolebindings.md
     prompt: "To which namespaces does a Role grant access?"
     options:
       - id: a
@@ -338,7 +338,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Stop token mounting"
     source_readings:
-      - sections/section-040/module-03/course-04-limiting-tokens-automount-audience-and-lifetime.md
+      - sections/section-040/module-30/course-040-limiting-tokens-automount-audience-and-lifetime.md
     prompt: "Which field stops the kubelet from mounting a token in a pod?"
     options:
       - id: a
@@ -361,7 +361,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Check access from the command line"
     source_readings:
-      - sections/section-040/module-03/course-03-roles-and-rolebindings.md
+      - sections/section-040/module-30/course-030-roles-and-rolebindings.md
     prompt: "Which command tests whether the ServiceAccount shuttle can list pods?"
     options:
       - id: a
@@ -384,7 +384,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Name the parts of a JWT"
     source_readings:
-      - sections/section-040/module-04/course-01-what-a-jwt-contains.md
+      - sections/section-040/module-40/course-010-what-a-jwt-contains.md
     prompt: "Which parts make up a JWT?"
     options:
       - id: a
@@ -407,7 +407,7 @@ questions:
     difficulty: intermediate
     learning_objective: "State the effect of RequestAuthentication alone"
     source_readings:
-      - sections/section-040/module-04/course-02-requestauthentication.md
+      - sections/section-040/module-40/course-020-requestauthentication.md
     prompt: "A RequestAuthentication exists and a request has no token. What happens?"
     options:
       - id: a
@@ -430,7 +430,7 @@ questions:
     difficulty: intermediate
     learning_objective: "State the purpose of the key set"
     source_readings:
-      - sections/section-040/module-04/course-02-requestauthentication.md
+      - sections/section-040/module-40/course-020-requestauthentication.md
     prompt: "What does the jwks field of a RequestAuthentication hold?"
     options:
       - id: a
@@ -453,7 +453,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Require a token"
     source_readings:
-      - sections/section-040/module-04/course-03-requiring-a-token-with-authorizationpolicy.md
+      - sections/section-040/module-40/course-030-requiring-a-token-with-authorizationpolicy.md
     prompt: "Which AuthorizationPolicy source field requires a valid token?"
     options:
       - id: a
@@ -476,7 +476,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Tell 401 from 403"
     source_readings:
-      - sections/section-040/module-04/course-04-reading-failures-401-and-403.md
+      - sections/section-040/module-40/course-040-reading-failures-401-and-403.md
     prompt: "A request has the token `not-a-token`. Which status does the sidecar return?"
     options:
       - id: a
@@ -499,7 +499,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Read the request principal"
     source_readings:
-      - sections/section-040/module-04/course-04-reading-failures-401-and-403.md
+      - sections/section-040/module-40/course-040-reading-failures-401-and-403.md
     prompt: "What is the format of a request principal?"
     options:
       - id: a

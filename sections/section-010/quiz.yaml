@@ -16,7 +16,7 @@ questions:
     difficulty: beginner
     learning_objective: "Explain which component enforces a NetworkPolicy"
     source_readings:
-      - sections/section-010/module-01/course-01-what-a-networkpolicy-selects.md
+      - sections/section-010/module-10/course-010-what-a-networkpolicy-selects.md
     prompt: "You create a NetworkPolicy in a cluster whose network plugin does not implement policies. What happens?"
     options:
       - id: a
@@ -39,7 +39,7 @@ questions:
     difficulty: beginner
     learning_objective: "State what a pod that no policy selects accepts"
     source_readings:
-      - sections/section-010/module-01/course-01-what-a-networkpolicy-selects.md
+      - sections/section-010/module-10/course-010-what-a-networkpolicy-selects.md
     prompt: "A pod in a namespace has no NetworkPolicy that selects it. Which traffic does it accept?"
     options:
       - id: a
@@ -62,7 +62,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Create a default deny policy"
     source_readings:
-      - sections/section-010/module-01/course-02-default-deny-and-allow-rules.md
+      - sections/section-010/module-10/course-020-default-deny-and-allow-rules.md
     prompt: "Which policy denies all ingress to every pod in the namespace `starfleet`?"
     options:
       - id: a
@@ -85,8 +85,8 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain how several policies combine"
     source_readings:
-      - sections/section-010/module-01/course-01-what-a-networkpolicy-selects.md
-      - sections/section-010/module-01/course-02-default-deny-and-allow-rules.md
+      - sections/section-010/module-10/course-010-what-a-networkpolicy-selects.md
+      - sections/section-010/module-10/course-020-default-deny-and-allow-rules.md
     prompt: "Two policies select the same pod. The first allows TCP 9898 from `app: shuttle`. The second is a default deny. Which connection does the pod accept?"
     options:
       - id: a
@@ -109,7 +109,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Diagnose a blocked connection"
     source_readings:
-      - sections/section-010/module-01/course-02-default-deny-and-allow-rules.md
+      - sections/section-010/module-10/course-020-default-deny-and-allow-rules.md
     prompt: "A client request to a Service times out after you applied a policy. Which check comes first?"
     options:
       - id: a
@@ -132,7 +132,7 @@ questions:
     difficulty: beginner
     learning_objective: "Select a namespace by name"
     source_readings:
-      - sections/section-010/module-02/course-01-peers-pods-namespaces-and-ip-blocks.md
+      - sections/section-010/module-20/course-010-peers-pods-namespaces-and-ip-blocks.md
     prompt: "Which label selects the namespace `outpost` without labeling it first?"
     options:
       - id: a
@@ -155,7 +155,7 @@ questions:
     difficulty: advanced
     learning_objective: "Distinguish AND from OR in a from entry"
     source_readings:
-      - sections/section-010/module-02/course-01-peers-pods-namespaces-and-ip-blocks.md
+      - sections/section-010/module-20/course-010-peers-pods-namespaces-and-ip-blocks.md
     prompt: "A `from` list has one item with a `namespaceSelector` for `outpost` and, indented under the same dash, a `podSelector` for `app: drifter`. Which pods match?"
     options:
       - id: a
@@ -178,7 +178,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Use ipBlock correctly"
     source_readings:
-      - sections/section-010/module-02/course-01-peers-pods-namespaces-and-ip-blocks.md
+      - sections/section-010/module-20/course-010-peers-pods-namespaces-and-ip-blocks.md
     prompt: "For which peers is an `ipBlock` meant?"
     options:
       - id: a
@@ -201,7 +201,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Write a port range"
     source_readings:
-      - sections/section-010/module-02/course-02-ports-egress-and-dns.md
+      - sections/section-010/module-20/course-020-ports-egress-and-dns.md
     prompt: "A rule must allow TCP ports 32000 to 32768. Which fields do you use?"
     options:
       - id: a
@@ -224,7 +224,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Keep DNS working under egress deny"
     source_readings:
-      - sections/section-010/module-02/course-02-ports-egress-and-dns.md
+      - sections/section-010/module-20/course-020-ports-egress-and-dns.md
     prompt: "A pod has a policy that isolates egress and allows only the `probe` pods on TCP 9898. A request to `probe.starfleet` fails before any connection is made. What is missing?"
     options:
       - id: a
@@ -247,7 +247,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Name the Cilium resource for a policy that applies to every namespace"
     source_readings:
-      - sections/section-010/module-03/course-01-ciliumnetworkpolicy-structure.md
+      - sections/section-010/module-30/course-010-ciliumnetworkpolicy-structure.md
     prompt: "Which Cilium resource kind applies one policy to endpoints in every namespace?"
     options:
       - id: a
@@ -270,7 +270,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain the precedence of deny rules in Cilium"
     source_readings:
-      - sections/section-010/module-03/course-02-entities-cidr-deny-and-clusterwide-policies.md
+      - sections/section-010/module-30/course-020-entities-cidr-deny-and-clusterwide-policies.md
     prompt: "A CiliumNetworkPolicy has an egress allow rule and an egressDeny rule that both match a request. What happens?"
     options:
       - id: a
@@ -293,7 +293,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Describe the world entity"
     source_readings:
-      - sections/section-010/module-03/course-02-entities-cidr-deny-and-clusterwide-policies.md
+      - sections/section-010/module-30/course-020-entities-cidr-deny-and-clusterwide-policies.md
     prompt: "What does the entity `world` match in a Cilium policy?"
     options:
       - id: a
@@ -316,7 +316,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Place an HTTP rule in a CiliumNetworkPolicy"
     source_readings:
-      - sections/section-010/module-03/course-03-layer-7-http-rules.md
+      - sections/section-010/module-30/course-030-layer-7-http-rules.md
     prompt: "Where does a CiliumNetworkPolicy list an allowed HTTP method and path?"
     options:
       - id: a
@@ -339,7 +339,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Name the component that enforces layer 7 rules"
     source_readings:
-      - sections/section-010/module-03/course-03-layer-7-http-rules.md
+      - sections/section-010/module-30/course-030-layer-7-http-rules.md
     prompt: "Which component inspects HTTP requests to enforce a layer 7 Cilium rule?"
     options:
       - id: a
@@ -362,7 +362,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain what a toFQDNs rule needs"
     source_readings:
-      - sections/section-010/module-03/course-04-dns-and-fqdn-policies.md
+      - sections/section-010/module-30/course-040-dns-and-fqdn-policies.md
     prompt: "A policy allows egress with `toFQDNs` for one host name. What else must the pod be allowed to do?"
     options:
       - id: a
@@ -385,7 +385,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Filter dropped flows in Hubble"
     source_readings:
-      - sections/section-010/module-04/course-02-hubble-flows-and-verdicts.md
+      - sections/section-010/module-40/course-020-hubble-flows-and-verdicts.md
     prompt: "Which command lists flows that a policy dropped?"
     options:
       - id: a
@@ -408,7 +408,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain audit mode"
     source_readings:
-      - sections/section-010/module-04/course-03-monitor-audit-mode-and-metrics.md
+      - sections/section-010/module-40/course-030-monitor-audit-mode-and-metrics.md
     prompt: "What does audit mode do for an endpoint?"
     options:
       - id: a
@@ -431,7 +431,7 @@ questions:
     difficulty: intermediate
     learning_objective: "State how Cilium derives an identity"
     source_readings:
-      - sections/section-010/module-04/course-01-enforcement-modes-endpoints-and-identities.md
+      - sections/section-010/module-40/course-010-enforcement-modes-endpoints-and-identities.md
     prompt: "What does a Cilium security identity represent?"
     options:
       - id: a
@@ -454,7 +454,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Describe default enforcement"
     source_readings:
-      - sections/section-010/module-04/course-01-enforcement-modes-endpoints-and-identities.md
+      - sections/section-010/module-40/course-010-enforcement-modes-endpoints-and-identities.md
     prompt: "In the default enforcement mode of Cilium, what happens to an endpoint that no policy selects?"
     options:
       - id: a
@@ -477,7 +477,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Find the cause of a drop from a label typo"
     source_readings:
-      - sections/section-010/module-04/course-04-a-troubleshooting-method.md
+      - sections/section-010/module-40/course-040-a-troubleshooting-method.md
     prompt: "A default deny policy exists. An allow policy names the label `shuttel` and `shuttle` pods are dropped. What do the flows show?"
     options:
       - id: a
@@ -500,7 +500,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Order troubleshooting steps"
     source_readings:
-      - sections/section-010/module-04/course-04-a-troubleshooting-method.md
+      - sections/section-010/module-40/course-040-a-troubleshooting-method.md
     prompt: "What is a good first step when a connection between two pods fails?"
     options:
       - id: a

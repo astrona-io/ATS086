@@ -20,16 +20,16 @@ modules:
   content:
   - type: reading
     title: Introduction
-    path: sections/intro/README.md
+    path: sections/intro/00-introduction.md
   - type: reading
     title: Welcome To The Course
-    path: sections/intro/course-01-welcome.md
+    path: sections/intro/10-welcome.md
   - type: reading
     title: Get Your Machine Ready
-    path: sections/intro/course-02-get-your-machine-ready.md
+    path: sections/intro/20-get-your-machine-ready.md
   - type: reading
     title: How This Course Is Made
-    path: sections/intro/course-03-how-this-course-is-made.md
+    path: sections/intro/30-how-this-course-is-made.md
 - id: module-010
   title: "Securing Traffic with Network Policies"
   description: "Explains how NetworkPolicy isolates pods, how default deny and allow rules work, how peers and ports are selected and how egress and DNS rules are written."
@@ -37,22 +37,22 @@ modules:
   content:
   - type: reading
     title: "Securing Traffic with Network Policies"
-    path: sections/section-010/README.md
+    path: sections/section-010/00-introduction.md
   - type: reading
     title: "The NetworkPolicy Model And Default Deny"
-    path: sections/section-010/module-01/course.md
+    path: sections/section-010/module-10/course-000.md
   - type: reading
     title: "What A NetworkPolicy Selects And Allows"
-    path: sections/section-010/module-01/course-01-what-a-networkpolicy-selects.md
+    path: sections/section-010/module-10/course-010-what-a-networkpolicy-selects.md
   - type: reading
     title: "Default Deny And Allow Rules"
-    path: sections/section-010/module-01/course-02-default-deny-and-allow-rules.md
+    path: sections/section-010/module-10/course-020-default-deny-and-allow-rules.md
   - type: reading
     title: "Isolate A Namespace With Default Deny - Task"
-    path: sections/section-010/module-01/labs/lab-01/question.md
+    path: sections/section-010/module-10/labs/lab-01/question.md
   - type: lab
     title: "Isolate A Namespace With Default Deny"
-    path: sections/section-010/module-01/labs/lab-01
+    path: sections/section-010/module-10/labs/lab-01
     difficulty: intermediate
     estimated_duration: 25m
     topic: network-security-and-policy
@@ -76,28 +76,28 @@ modules:
       url: https://kubernetes.io/docs/tasks/administer-cluster/declare-network-policy/
   - type: reading
     title: "Labels Decide Which Policy Applies"
-    path: sections/section-010/module-01/course-03-labels-decide-which-policy-applies.md
+    path: sections/section-010/module-10/course-030-labels-decide-which-policy-applies.md
   - type: reading
     title: "Testing Allowed, Blocked And Refused"
-    path: sections/section-010/module-01/course-04-testing-allowed-blocked-and-refused.md
+    path: sections/section-010/module-10/course-040-testing-allowed-blocked-and-refused.md
   - type: reading
     title: "Summary"
-    path: sections/section-010/module-01/course-05-summary.md
+    path: sections/section-010/module-10/course-100-summary.md
   - type: reading
     title: "Selecting Peers And Ports"
-    path: sections/section-010/module-02/course.md
+    path: sections/section-010/module-20/course-000.md
   - type: reading
     title: "Peers: Pods, Namespaces And IP Blocks"
-    path: sections/section-010/module-02/course-01-peers-pods-namespaces-and-ip-blocks.md
+    path: sections/section-010/module-20/course-010-peers-pods-namespaces-and-ip-blocks.md
   - type: reading
     title: "Ports, Egress And DNS"
-    path: sections/section-010/module-02/course-02-ports-egress-and-dns.md
+    path: sections/section-010/module-20/course-020-ports-egress-and-dns.md
   - type: reading
     title: "Restrict Egress To A Port And DNS - Task"
-    path: sections/section-010/module-02/labs/lab-01/question.md
+    path: sections/section-010/module-20/labs/lab-01/question.md
   - type: lab
     title: "Restrict Egress To A Port And DNS"
-    path: sections/section-010/module-02/labs/lab-01
+    path: sections/section-010/module-20/labs/lab-01
     difficulty: intermediate
     estimated_duration: 30m
     topic: network-security-and-policy
@@ -121,31 +121,31 @@ modules:
       url: https://kubernetes.io/docs/tasks/administer-cluster/declare-network-policy/
   - type: reading
     title: "Common Namespace Patterns"
-    path: sections/section-010/module-02/course-03-common-namespace-patterns.md
+    path: sections/section-010/module-20/course-030-common-namespace-patterns.md
   - type: reading
     title: "Designing Policies For A Multi-Tier Application"
-    path: sections/section-010/module-02/course-04-designing-policies-for-a-multi-tier-application.md
+    path: sections/section-010/module-20/course-040-designing-policies-for-a-multi-tier-application.md
   - type: reading
     title: "Summary"
-    path: sections/section-010/module-02/course-05-summary.md
+    path: sections/section-010/module-20/course-100-summary.md
   - type: reading
     title: "Cilium Network Policies And Layer 7 Rules"
-    path: sections/section-010/module-03/course.md
+    path: sections/section-010/module-30/course-000.md
   - type: reading
     title: "CiliumNetworkPolicy Structure"
-    path: sections/section-010/module-03/course-01-ciliumnetworkpolicy-structure.md
+    path: sections/section-010/module-30/course-010-ciliumnetworkpolicy-structure.md
   - type: reading
     title: "Entities, CIDR, Deny Rules And Clusterwide Policies"
-    path: sections/section-010/module-03/course-02-entities-cidr-deny-and-clusterwide-policies.md
+    path: sections/section-010/module-30/course-020-entities-cidr-deny-and-clusterwide-policies.md
   - type: reading
     title: "Layer 7 HTTP Rules"
-    path: sections/section-010/module-03/course-03-layer-7-http-rules.md
+    path: sections/section-010/module-30/course-030-layer-7-http-rules.md
   - type: reading
     title: "Allow One HTTP Path With CiliumNetworkPolicy - Task"
-    path: sections/section-010/module-03/labs/lab-01/question.md
+    path: sections/section-010/module-30/labs/lab-01/question.md
   - type: lab
     title: "Allow One HTTP Path With CiliumNetworkPolicy"
-    path: sections/section-010/module-03/labs/lab-01
+    path: sections/section-010/module-30/labs/lab-01
     difficulty: intermediate
     estimated_duration: 25m
     topic: network-security-and-policy
@@ -170,31 +170,31 @@ modules:
       url: https://docs.cilium.io/en/stable/security/policy/language/
   - type: reading
     title: "DNS And FQDN Policies"
-    path: sections/section-010/module-03/course-04-dns-and-fqdn-policies.md
+    path: sections/section-010/module-30/course-040-dns-and-fqdn-policies.md
   - type: reading
     title: "Summary"
-    path: sections/section-010/module-03/course-05-summary.md
+    path: sections/section-010/module-30/course-100-summary.md
   - type: reading
     title: "Observing And Troubleshooting Policy"
-    path: sections/section-010/module-04/course.md
+    path: sections/section-010/module-40/course-000.md
   - type: reading
     title: "Enforcement Modes, Endpoints And Identities"
-    path: sections/section-010/module-04/course-01-enforcement-modes-endpoints-and-identities.md
+    path: sections/section-010/module-40/course-010-enforcement-modes-endpoints-and-identities.md
   - type: reading
     title: "Hubble Flows And Verdicts"
-    path: sections/section-010/module-04/course-02-hubble-flows-and-verdicts.md
+    path: sections/section-010/module-40/course-020-hubble-flows-and-verdicts.md
   - type: reading
     title: "Monitor, Audit Mode And Metrics"
-    path: sections/section-010/module-04/course-03-monitor-audit-mode-and-metrics.md
+    path: sections/section-010/module-40/course-030-monitor-audit-mode-and-metrics.md
   - type: reading
     title: "A Troubleshooting Method"
-    path: sections/section-010/module-04/course-04-a-troubleshooting-method.md
+    path: sections/section-010/module-40/course-040-a-troubleshooting-method.md
   - type: reading
     title: "Find And Fix A Broken NetworkPolicy - Task"
-    path: sections/section-010/module-04/labs/lab-01/question.md
+    path: sections/section-010/module-40/labs/lab-01/question.md
   - type: lab
     title: "Find And Fix A Broken NetworkPolicy"
-    path: sections/section-010/module-04/labs/lab-01
+    path: sections/section-010/module-40/labs/lab-01
     difficulty: intermediate
     estimated_duration: 30m
     topic: network-security-and-policy
@@ -219,7 +219,7 @@ modules:
       url: https://docs.cilium.io/en/stable/observability/hubble/
   - type: reading
     title: "Summary"
-    path: sections/section-010/module-04/course-05-summary.md
+    path: sections/section-010/module-40/course-100-summary.md
   - type: reading
     title: "Network Policy Capstone - Task"
     path: sections/section-010/capstone/labs/lab-01/question.md
@@ -259,22 +259,22 @@ modules:
   content:
   - type: reading
     title: "Implementing Node and Pod Level Encryption"
-    path: sections/section-020/README.md
+    path: sections/section-020/00-introduction.md
   - type: reading
     title: "Transparent Encryption With WireGuard"
-    path: sections/section-020/module-01/course.md
+    path: sections/section-020/module-10/course-000.md
   - type: reading
     title: "How WireGuard Encryption Works In Cilium"
-    path: sections/section-020/module-01/course-01-how-wireguard-encryption-works.md
+    path: sections/section-020/module-10/course-010-how-wireguard-encryption-works.md
   - type: reading
     title: "Inspecting And Troubleshooting The Tunnel"
-    path: sections/section-020/module-01/course-02-inspecting-and-troubleshooting-the-tunnel.md
+    path: sections/section-020/module-10/course-020-inspecting-and-troubleshooting-the-tunnel.md
   - type: reading
     title: "Enable WireGuard Pod Traffic Encryption - Task"
-    path: sections/section-020/module-01/labs/lab-01/question.md
+    path: sections/section-020/module-10/labs/lab-01/question.md
   - type: lab
     title: "Enable WireGuard Pod Traffic Encryption"
-    path: sections/section-020/module-01/labs/lab-01
+    path: sections/section-020/module-10/labs/lab-01
     difficulty: intermediate
     estimated_duration: 30m
     topic: network-security-and-policy
@@ -297,28 +297,28 @@ modules:
       url: https://docs.cilium.io/en/stable/security/network/encryption-ipsec/
   - type: reading
     title: "Key Management And Session Keys"
-    path: sections/section-020/module-01/course-03-key-management-and-session-keys.md
+    path: sections/section-020/module-10/course-030-key-management-and-session-keys.md
   - type: reading
     title: "Encryption And Network Policy Together"
-    path: sections/section-020/module-01/course-04-encryption-and-network-policy-together.md
+    path: sections/section-020/module-10/course-040-encryption-and-network-policy-together.md
   - type: reading
     title: "Summary"
-    path: sections/section-020/module-01/course-05-summary.md
+    path: sections/section-020/module-10/course-100-summary.md
   - type: reading
     title: "Node Encryption And IPsec"
-    path: sections/section-020/module-02/course.md
+    path: sections/section-020/module-20/course-000.md
   - type: reading
     title: "Node-To-Node Encryption With WireGuard"
-    path: sections/section-020/module-02/course-01-node-to-node-encryption.md
+    path: sections/section-020/module-20/course-010-node-to-node-encryption.md
   - type: reading
     title: "IPsec Encryption, Keys And Rotation"
-    path: sections/section-020/module-02/course-02-ipsec-keys-and-rotation.md
+    path: sections/section-020/module-20/course-020-ipsec-keys-and-rotation.md
   - type: reading
     title: "Enable Node-To-Node Encryption - Task"
-    path: sections/section-020/module-02/labs/lab-01/question.md
+    path: sections/section-020/module-20/labs/lab-01/question.md
   - type: lab
     title: "Enable Node-To-Node Encryption"
-    path: sections/section-020/module-02/labs/lab-01
+    path: sections/section-020/module-20/labs/lab-01
     difficulty: intermediate
     estimated_duration: 30m
     topic: network-security-and-policy
@@ -341,31 +341,31 @@ modules:
       url: https://docs.cilium.io/en/stable/security/network/encryption-ipsec/
   - type: reading
     title: "Choosing An Encryption Approach"
-    path: sections/section-020/module-02/course-03-choosing-an-encryption-approach.md
+    path: sections/section-020/module-20/course-030-choosing-an-encryption-approach.md
   - type: reading
     title: "Encryption And The Service Path"
-    path: sections/section-020/module-02/course-04-encryption-and-the-service-path.md
+    path: sections/section-020/module-20/course-040-encryption-and-the-service-path.md
   - type: reading
     title: "Summary"
-    path: sections/section-020/module-02/course-05-summary.md
+    path: sections/section-020/module-20/course-100-summary.md
   - type: reading
     title: "Verifying And Hardening Encryption"
-    path: sections/section-020/module-03/course.md
+    path: sections/section-020/module-30/course-000.md
   - type: reading
     title: "Reading Status And Peers"
-    path: sections/section-020/module-03/course-01-reading-status-and-peers.md
+    path: sections/section-020/module-30/course-010-reading-status-and-peers.md
   - type: reading
     title: "Capturing Packets To Prove Encryption"
-    path: sections/section-020/module-03/course-02-capturing-packets-to-prove-encryption.md
+    path: sections/section-020/module-30/course-020-capturing-packets-to-prove-encryption.md
   - type: reading
     title: "Strict Mode"
-    path: sections/section-020/module-03/course-03-strict-mode.md
+    path: sections/section-020/module-30/course-030-strict-mode.md
   - type: reading
     title: "Enable WireGuard Strict Mode - Task"
-    path: sections/section-020/module-03/labs/lab-01/question.md
+    path: sections/section-020/module-30/labs/lab-01/question.md
   - type: lab
     title: "Enable WireGuard Strict Mode"
-    path: sections/section-020/module-03/labs/lab-01
+    path: sections/section-020/module-30/labs/lab-01
     difficulty: intermediate
     estimated_duration: 30m
     topic: network-security-and-policy
@@ -390,10 +390,10 @@ modules:
       url: https://docs.cilium.io/en/stable/security/network/encryption-wireguard/
   - type: reading
     title: "Keys, Packet Size And Failure Signs"
-    path: sections/section-020/module-03/course-04-keys-packet-size-and-failure-signs.md
+    path: sections/section-020/module-30/course-040-keys-packet-size-and-failure-signs.md
   - type: reading
     title: "Summary"
-    path: sections/section-020/module-03/course-05-summary.md
+    path: sections/section-020/module-30/course-100-summary.md
   - type: reading
     title: "Encryption Capstone - Task"
     path: sections/section-020/capstone/labs/lab-01/question.md
@@ -431,22 +431,22 @@ modules:
   content:
   - type: reading
     title: "Managing TLS Certificates for Gateway API"
-    path: sections/section-030/README.md
+    path: sections/section-030/00-introduction.md
   - type: reading
     title: "Terminating TLS On A Gateway"
-    path: sections/section-030/module-01/course.md
+    path: sections/section-030/module-10/course-000.md
   - type: reading
     title: "Gateway Listeners And TLS Termination"
-    path: sections/section-030/module-01/course-01-gateway-listeners-and-tls-termination.md
+    path: sections/section-030/module-10/course-010-gateway-listeners-and-tls-termination.md
   - type: reading
     title: "Testing And Troubleshooting A Listener"
-    path: sections/section-030/module-01/course-02-testing-and-troubleshooting-a-listener.md
+    path: sections/section-030/module-10/course-020-testing-and-troubleshooting-a-listener.md
   - type: reading
     title: "Terminate TLS On A Gateway - Task"
-    path: sections/section-030/module-01/labs/lab-01/question.md
+    path: sections/section-030/module-10/labs/lab-01/question.md
   - type: lab
     title: "Terminate TLS On A Gateway"
-    path: sections/section-030/module-01/labs/lab-01
+    path: sections/section-030/module-10/labs/lab-01
     difficulty: intermediate
     estimated_duration: 30m
     topic: network-security-and-policy
@@ -469,28 +469,28 @@ modules:
       url: https://cert-manager.io/docs/usage/gateway/
   - type: reading
     title: "Gateway And Listener Status Conditions"
-    path: sections/section-030/module-01/course-03-gateway-and-listener-status-conditions.md
+    path: sections/section-030/module-10/course-030-gateway-and-listener-status-conditions.md
   - type: reading
     title: "Allowed Routes And Namespaces"
-    path: sections/section-030/module-01/course-04-allowed-routes-and-namespaces.md
+    path: sections/section-030/module-10/course-040-allowed-routes-and-namespaces.md
   - type: reading
     title: "Summary"
-    path: sections/section-030/module-01/course-05-summary.md
+    path: sections/section-030/module-10/course-100-summary.md
   - type: reading
     title: "Issuing Gateway Certificates With cert-manager"
-    path: sections/section-030/module-02/course.md
+    path: sections/section-030/module-20/course-000.md
   - type: reading
     title: "Issuers, Certificates And The Gateway Annotation"
-    path: sections/section-030/module-02/course-01-issuers-certificates-and-the-gateway-annotation.md
+    path: sections/section-030/module-20/course-010-issuers-certificates-and-the-gateway-annotation.md
   - type: reading
     title: "Cross-Namespace References, Renewal And Troubleshooting"
-    path: sections/section-030/module-02/course-02-cross-namespace-references-renewal-and-troubleshooting.md
+    path: sections/section-030/module-20/course-020-cross-namespace-references-renewal-and-troubleshooting.md
   - type: reading
     title: "Issue A Gateway Certificate With cert-manager - Task"
-    path: sections/section-030/module-02/labs/lab-01/question.md
+    path: sections/section-030/module-20/labs/lab-01/question.md
   - type: lab
     title: "Issue A Gateway Certificate With cert-manager"
-    path: sections/section-030/module-02/labs/lab-01
+    path: sections/section-030/module-20/labs/lab-01
     difficulty: intermediate
     estimated_duration: 35m
     topic: network-security-and-policy
@@ -513,25 +513,25 @@ modules:
       url: https://cert-manager.io/docs/usage/gateway/
   - type: reading
     title: "ACME And Let's Encrypt With Gateway API"
-    path: sections/section-030/module-02/course-03-acme-and-lets-encrypt.md
+    path: sections/section-030/module-20/course-030-acme-and-lets-encrypt.md
   - type: reading
     title: "Certificate Properties And Renewal Tuning"
-    path: sections/section-030/module-02/course-04-certificate-properties-and-renewal-tuning.md
+    path: sections/section-030/module-20/course-040-certificate-properties-and-renewal-tuning.md
   - type: reading
     title: "Summary"
-    path: sections/section-030/module-02/course-05-summary.md
+    path: sections/section-030/module-20/course-100-summary.md
   - type: reading
     title: "HTTPS Redirects, Several Hostnames And Certificate Checks"
-    path: sections/section-030/module-03/course.md
+    path: sections/section-030/module-30/course-000.md
   - type: reading
     title: "Two Listeners And A Redirect"
-    path: sections/section-030/module-03/course-01-two-listeners-and-a-redirect.md
+    path: sections/section-030/module-30/course-010-two-listeners-and-a-redirect.md
   - type: reading
     title: "Redirect HTTP To HTTPS On A Gateway - Task"
-    path: sections/section-030/module-03/labs/lab-01/question.md
+    path: sections/section-030/module-30/labs/lab-01/question.md
   - type: lab
     title: "Redirect HTTP To HTTPS On A Gateway"
-    path: sections/section-030/module-03/labs/lab-01
+    path: sections/section-030/module-30/labs/lab-01
     difficulty: intermediate
     estimated_duration: 30m
     topic: network-security-and-policy
@@ -556,16 +556,16 @@ modules:
       url: https://gateway-api.sigs.k8s.io/guides/tls/
   - type: reading
     title: "Redirect Options And Status Codes"
-    path: sections/section-030/module-03/course-02-redirect-options-and-status-codes.md
+    path: sections/section-030/module-30/course-020-redirect-options-and-status-codes.md
   - type: reading
     title: "Several Hostnames And Certificates"
-    path: sections/section-030/module-03/course-03-several-hostnames-and-certificates.md
+    path: sections/section-030/module-30/course-030-several-hostnames-and-certificates.md
   - type: reading
     title: "Checking The Served Certificate"
-    path: sections/section-030/module-03/course-04-checking-the-served-certificate.md
+    path: sections/section-030/module-30/course-040-checking-the-served-certificate.md
   - type: reading
     title: "Summary"
-    path: sections/section-030/module-03/course-05-summary.md
+    path: sections/section-030/module-30/course-100-summary.md
   - type: reading
     title: "Gateway Certificate Capstone - Task"
     path: sections/section-030/capstone/labs/lab-01/question.md
@@ -603,22 +603,22 @@ modules:
   content:
   - type: reading
     title: "Implementing Pod-level Authentication and Authorization"
-    path: sections/section-040/README.md
+    path: sections/section-040/00-introduction.md
   - type: reading
     title: "Mutual TLS Between Workloads"
-    path: sections/section-040/module-01/course.md
+    path: sections/section-040/module-10/course-000.md
   - type: reading
     title: "Sidecars, Identity And Certificates"
-    path: sections/section-040/module-01/course-01-sidecars-identity-and-certificates.md
+    path: sections/section-040/module-10/course-010-sidecars-identity-and-certificates.md
   - type: reading
     title: "PeerAuthentication Modes And Verification"
-    path: sections/section-040/module-01/course-02-peerauthentication-modes-and-verification.md
+    path: sections/section-040/module-10/course-020-peerauthentication-modes-and-verification.md
   - type: reading
     title: "Require Strict Mutual TLS - Task"
-    path: sections/section-040/module-01/labs/lab-01/question.md
+    path: sections/section-040/module-10/labs/lab-01/question.md
   - type: lab
     title: "Require Strict Mutual TLS"
-    path: sections/section-040/module-01/labs/lab-01
+    path: sections/section-040/module-10/labs/lab-01
     difficulty: intermediate
     estimated_duration: 25m
     topic: network-security-and-policy
@@ -641,28 +641,28 @@ modules:
       url: https://istio.io/latest/docs/tasks/security/authorization/authz-http/
   - type: reading
     title: "Ambient Mode And Ztunnel Identity"
-    path: sections/section-040/module-01/course-03-ambient-mode-and-ztunnel-identity.md
+    path: sections/section-040/module-10/course-030-ambient-mode-and-ztunnel-identity.md
   - type: reading
     title: "Probes, Exclusions And Non-Mesh Clients"
-    path: sections/section-040/module-01/course-04-probes-exclusions-and-non-mesh-clients.md
+    path: sections/section-040/module-10/course-040-probes-exclusions-and-non-mesh-clients.md
   - type: reading
     title: "Summary"
-    path: sections/section-040/module-01/course-05-summary.md
+    path: sections/section-040/module-10/course-100-summary.md
   - type: reading
     title: "Authorizing Workload Identity"
-    path: sections/section-040/module-02/course.md
+    path: sections/section-040/module-20/course-000.md
   - type: reading
     title: "Authorization Policy Structure And Evaluation"
-    path: sections/section-040/module-02/course-01-authorization-policy-structure-and-evaluation.md
+    path: sections/section-040/module-20/course-010-authorization-policy-structure-and-evaluation.md
   - type: reading
     title: "Identities, Conditions And Troubleshooting"
-    path: sections/section-040/module-02/course-02-identities-conditions-and-troubleshooting.md
+    path: sections/section-040/module-20/course-020-identities-conditions-and-troubleshooting.md
   - type: reading
     title: "Allow One Workload Identity - Task"
-    path: sections/section-040/module-02/labs/lab-01/question.md
+    path: sections/section-040/module-20/labs/lab-01/question.md
   - type: lab
     title: "Allow One Workload Identity"
-    path: sections/section-040/module-02/labs/lab-01
+    path: sections/section-040/module-20/labs/lab-01
     difficulty: intermediate
     estimated_duration: 25m
     topic: network-security-and-policy
@@ -685,31 +685,31 @@ modules:
       url: https://istio.io/latest/docs/tasks/security/authorization/authz-http/
   - type: reading
     title: "Sources, Ports And Paths"
-    path: sections/section-040/module-02/course-03-sources-ports-and-paths.md
+    path: sections/section-040/module-20/course-030-sources-ports-and-paths.md
   - type: reading
     title: "Deny And Default Deny Patterns"
-    path: sections/section-040/module-02/course-04-deny-and-default-deny-patterns.md
+    path: sections/section-040/module-20/course-040-deny-and-default-deny-patterns.md
   - type: reading
     title: "Summary"
-    path: sections/section-040/module-02/course-05-summary.md
+    path: sections/section-040/module-20/course-100-summary.md
   - type: reading
     title: "Pod Identity With ServiceAccount Tokens And RBAC"
-    path: sections/section-040/module-03/course.md
+    path: sections/section-040/module-30/course-000.md
   - type: reading
     title: "ServiceAccounts And The Token A Pod Receives"
-    path: sections/section-040/module-03/course-01-serviceaccounts-and-the-token-a-pod-receives.md
+    path: sections/section-040/module-30/course-010-serviceaccounts-and-the-token-a-pod-receives.md
   - type: reading
     title: "Calling The API Server From A Pod"
-    path: sections/section-040/module-03/course-02-calling-the-api-server-from-a-pod.md
+    path: sections/section-040/module-30/course-020-calling-the-api-server-from-a-pod.md
   - type: reading
     title: "Roles And RoleBindings"
-    path: sections/section-040/module-03/course-03-roles-and-rolebindings.md
+    path: sections/section-040/module-30/course-030-roles-and-rolebindings.md
   - type: reading
     title: "Grant Least-Privilege Pod Access - Task"
-    path: sections/section-040/module-03/labs/lab-01/question.md
+    path: sections/section-040/module-30/labs/lab-01/question.md
   - type: lab
     title: "Grant Least-Privilege Pod Access"
-    path: sections/section-040/module-03/labs/lab-01
+    path: sections/section-040/module-30/labs/lab-01
     difficulty: intermediate
     estimated_duration: 30m
     topic: network-security-and-policy
@@ -734,28 +734,28 @@ modules:
       url: https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/
   - type: reading
     title: "Limiting Tokens: Automount, Audience And Lifetime"
-    path: sections/section-040/module-03/course-04-limiting-tokens-automount-audience-and-lifetime.md
+    path: sections/section-040/module-30/course-040-limiting-tokens-automount-audience-and-lifetime.md
   - type: reading
     title: "Summary"
-    path: sections/section-040/module-03/course-05-summary.md
+    path: sections/section-040/module-30/course-100-summary.md
   - type: reading
     title: "End-User Authentication With JWT"
-    path: sections/section-040/module-04/course.md
+    path: sections/section-040/module-40/course-000.md
   - type: reading
     title: "What A JWT Contains"
-    path: sections/section-040/module-04/course-01-what-a-jwt-contains.md
+    path: sections/section-040/module-40/course-010-what-a-jwt-contains.md
   - type: reading
     title: "RequestAuthentication"
-    path: sections/section-040/module-04/course-02-requestauthentication.md
+    path: sections/section-040/module-40/course-020-requestauthentication.md
   - type: reading
     title: "Requiring A Token With AuthorizationPolicy"
-    path: sections/section-040/module-04/course-03-requiring-a-token-with-authorizationpolicy.md
+    path: sections/section-040/module-40/course-030-requiring-a-token-with-authorizationpolicy.md
   - type: reading
     title: "Require A Valid JWT On A Workload - Task"
-    path: sections/section-040/module-04/labs/lab-01/question.md
+    path: sections/section-040/module-40/labs/lab-01/question.md
   - type: lab
     title: "Require A Valid JWT On A Workload"
-    path: sections/section-040/module-04/labs/lab-01
+    path: sections/section-040/module-40/labs/lab-01
     difficulty: intermediate
     estimated_duration: 30m
     topic: network-security-and-policy
@@ -780,10 +780,10 @@ modules:
       url: https://istio.io/latest/docs/concepts/security/#authorization
   - type: reading
     title: "Reading Failures: 401 And 403"
-    path: sections/section-040/module-04/course-04-reading-failures-401-and-403.md
+    path: sections/section-040/module-40/course-040-reading-failures-401-and-403.md
   - type: reading
     title: "Summary"
-    path: sections/section-040/module-04/course-05-summary.md
+    path: sections/section-040/module-40/course-100-summary.md
   - type: reading
     title: "Workload Identity Capstone - Task"
     path: sections/section-040/capstone/labs/lab-01/question.md

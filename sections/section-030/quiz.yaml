@@ -16,7 +16,7 @@ questions:
     difficulty: beginner
     learning_objective: "Name the three Gateway API roles"
     source_readings:
-      - sections/section-030/module-01/course-01-gateway-listeners-and-tls-termination.md
+      - sections/section-030/module-10/course-010-gateway-listeners-and-tls-termination.md
     prompt: "Which object names the controller that implements a Gateway?"
     options:
       - id: a
@@ -39,7 +39,7 @@ questions:
     difficulty: beginner
     learning_objective: "Choose the listener TLS mode"
     source_readings:
-      - sections/section-030/module-01/course-01-gateway-listeners-and-tls-termination.md
+      - sections/section-030/module-10/course-010-gateway-listeners-and-tls-termination.md
     prompt: "A proxy must read the HTTP path to route requests. Which TLS mode does the listener use?"
     options:
       - id: a
@@ -62,7 +62,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Describe the certificate Secret"
     source_readings:
-      - sections/section-030/module-01/course-01-gateway-listeners-and-tls-termination.md
+      - sections/section-030/module-10/course-010-gateway-listeners-and-tls-termination.md
     prompt: "Which Secret does a listener certificate reference need?"
     options:
       - id: a
@@ -85,8 +85,8 @@ questions:
     difficulty: intermediate
     learning_objective: "Read a listener condition"
     source_readings:
-      - sections/section-030/module-01/course-01-gateway-listeners-and-tls-termination.md
-      - sections/section-030/module-01/course-02-testing-and-troubleshooting-a-listener.md
+      - sections/section-030/module-10/course-010-gateway-listeners-and-tls-termination.md
+      - sections/section-030/module-10/course-020-testing-and-troubleshooting-a-listener.md
     prompt: "A listener shows `ResolvedRefs` false with the reason `InvalidCertificateRef`. What is the most likely cause?"
     options:
       - id: a
@@ -109,7 +109,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Test a listener from inside the cluster"
     source_readings:
-      - sections/section-030/module-01/course-02-testing-and-troubleshooting-a-listener.md
+      - sections/section-030/module-10/course-020-testing-and-troubleshooting-a-listener.md
     prompt: "The host name `bridge.example.test` does not resolve in DNS. How do you test the listener with `curl` from a pod?"
     options:
       - id: a
@@ -132,7 +132,7 @@ questions:
     difficulty: advanced
     learning_objective: "Explain the cross-namespace rule"
     source_readings:
-      - sections/section-030/module-02/course-02-cross-namespace-references-renewal-and-troubleshooting.md
+      - sections/section-030/module-20/course-020-cross-namespace-references-renewal-and-troubleshooting.md
     prompt: "A Gateway in `starfleet` references a Secret in `vault`. The listener condition shows `RefNotPermitted`. What fixes it?"
     options:
       - id: a
@@ -155,7 +155,7 @@ questions:
     difficulty: beginner
     learning_objective: "Tell Issuer from ClusterIssuer"
     source_readings:
-      - sections/section-030/module-02/course-01-issuers-certificates-and-the-gateway-annotation.md
+      - sections/section-030/module-20/course-010-issuers-certificates-and-the-gateway-annotation.md
     prompt: "What is the difference between an Issuer and a ClusterIssuer?"
     options:
       - id: a
@@ -178,7 +178,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Follow the issuing chain"
     source_readings:
-      - sections/section-030/module-02/course-01-issuers-certificates-and-the-gateway-annotation.md
+      - sections/section-030/module-20/course-010-issuers-certificates-and-the-gateway-annotation.md
     prompt: "Which object does cert-manager create to ask an issuer to sign one certificate?"
     options:
       - id: a
@@ -201,7 +201,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Use the Gateway annotation"
     source_readings:
-      - sections/section-030/module-02/course-01-issuers-certificates-and-the-gateway-annotation.md
+      - sections/section-030/module-20/course-010-issuers-certificates-and-the-gateway-annotation.md
     prompt: "What must a listener have so that the annotation `cert-manager.io/cluster-issuer` makes cert-manager create a Certificate for it?"
     options:
       - id: a
@@ -224,7 +224,7 @@ questions:
     difficulty: advanced
     learning_objective: "Plan renewal"
     source_readings:
-      - sections/section-030/module-02/course-02-cross-namespace-references-renewal-and-troubleshooting.md
+      - sections/section-030/module-20/course-020-cross-namespace-references-renewal-and-troubleshooting.md
     prompt: "A Certificate has no `duration` and no `renewBefore`. When does cert-manager renew it, and where does the new certificate go?"
     options:
       - id: a
@@ -247,7 +247,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Choose the redirect filter"
     source_readings:
-      - sections/section-030/module-03/course-01-two-listeners-and-a-redirect.md
+      - sections/section-030/module-30/course-010-two-listeners-and-a-redirect.md
     prompt: "Which HTTPRoute filter sends HTTP clients to HTTPS?"
     options:
       - id: a
@@ -270,7 +270,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Attach a route to one listener"
     source_readings:
-      - sections/section-030/module-03/course-01-two-listeners-and-a-redirect.md
+      - sections/section-030/module-30/course-010-two-listeners-and-a-redirect.md
     prompt: "How does an HTTPRoute attach only to the listener called `http`?"
     options:
       - id: a
@@ -293,7 +293,7 @@ questions:
     difficulty: intermediate
     learning_objective: "State the default redirect status code"
     source_readings:
-      - sections/section-030/module-03/course-02-redirect-options-and-status-codes.md
+      - sections/section-030/module-30/course-020-redirect-options-and-status-codes.md
     prompt: "Which status code does RequestRedirect use when no code is set?"
     options:
       - id: a
@@ -316,7 +316,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain certificate choice"
     source_readings:
-      - sections/section-030/module-03/course-03-several-hostnames-and-certificates.md
+      - sections/section-030/module-30/course-030-several-hostnames-and-certificates.md
     prompt: "How does the Gateway choose the certificate for a request?"
     options:
       - id: a
@@ -339,7 +339,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Choose a certificate check"
     source_readings:
-      - sections/section-030/module-03/course-04-checking-the-served-certificate.md
+      - sections/section-030/module-30/course-040-checking-the-served-certificate.md
     prompt: "Which command shows the certificate that a listener serves for a host name?"
     options:
       - id: a
@@ -362,7 +362,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Name the header of a redirect"
     source_readings:
-      - sections/section-030/module-03/course-02-redirect-options-and-status-codes.md
+      - sections/section-030/module-30/course-020-redirect-options-and-status-codes.md
     prompt: "Which response header tells the client where to go after a redirect?"
     options:
       - id: a
