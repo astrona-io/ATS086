@@ -66,7 +66,7 @@ validation:
     source: validation/validate-wireguard-port.sh
     points: 1
   - name: plain-flow
-    description: The ConfigMap capture-report names, in plain-client, the client whose requests cross the node network unencrypted, and in plain-port the UDP port that carries them
+    description: The ConfigMap capture-report names, in plain-client, the client whose requests cross the node network unencrypted, and in plain-port the TCP port that carries them
     type: file
     source: validation/validate-plain-flow.sh
     points: 1

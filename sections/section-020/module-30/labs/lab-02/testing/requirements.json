@@ -26,6 +26,31 @@
       "state": "deployment"
     },
     {
+      "kind": "deployment",
+      "name": "beacon",
+      "namespace": "starfleet-086-020-03-02",
+      "expected": {
+        "metadata": {
+          "name": "beacon",
+          "namespace": "starfleet-086-020-03-02"
+        },
+        "spec": {
+          "replicas": 1,
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "beacon"
+              }
+            },
+            "spec": {
+              "hostNetwork": true
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    },
+    {
       "kind": "pod",
       "name": "shuttle",
       "namespace": "starfleet-086-020-03-02",

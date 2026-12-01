@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 420" width="840" height="420" role="img" aria-labelledby="title desc">
   <title id="title">Where tcpdump sees plain and encrypted traffic</title>
-  <desc id="desc">On a node, a capture on cilium_wg0 shows the inner pod packets before encryption. A capture on eth0 shows WireGuard pod traffic as UDP 51871 with unreadable payload. Traffic that is not encrypted, such as host-network traffic to a remote pod in tunnel mode, shows on eth0 as VXLAN UDP 8472 with the inner HTTP readable. IPsec traffic shows as ESP.</desc>
+  <desc id="desc">On a node, a capture on cilium_wg0 shows the inner pod packets before encryption. A capture on eth0 shows WireGuard pod traffic as UDP 51871 with unreadable payload. Traffic that is not encrypted, such as a host-network client calling a host-network server on another node without node encryption, goes straight to eth0 and shows as plain TCP with the HTTP readable. IPsec traffic shows as ESP.</desc>
   <style>
     .box { fill: #f4f5f7; stroke: #5b6472; }
     .ask { fill: #fff7e0; stroke: #b7791f; }
@@ -38,17 +38,15 @@
 
   <rect class="ok" x="300" y="62" width="200" height="44" rx="8"/>
   <text class="code" x="400" y="89" text-anchor="middle">cilium_wg0</text>
-  <rect class="ask" x="300" y="250" width="200" height="44" rx="8"/>
-  <text class="code" x="400" y="277" text-anchor="middle">cilium_vxlan</text>
 
   <path class="line" d="M242 84 H298" marker-end="url(#arrow)"/>
-  <path class="line" d="M242 272 H298" marker-end="url(#arrow)"/>
   <text class="label" x="400" y="128" text-anchor="middle">capture here: plain HTTP</text>
 
   <rect class="box" x="300" y="160" width="200" height="44" rx="8"/>
   <text class="code strong" x="400" y="187" text-anchor="middle">eth0</text>
   <path class="okline" d="M400 108 V158" marker-end="url(#arrowok)"/>
-  <path class="dashed" d="M400 248 V206" marker-end="url(#arrowbad)"/>
+  <path class="dashed" d="M242 272 H400 V206" marker-end="url(#arrowbad)"/>
+  <text class="label" x="300" y="300">node to node: no cilium_wg0</text>
 
   <path class="okline" d="M502 172 H600" marker-end="url(#arrowok)"/>
   <path class="dashed" d="M502 192 H600" marker-end="url(#arrowbad)"/>
@@ -58,13 +56,13 @@
   <text x="620" y="112">WireGuard: payload</text>
   <text x="620" y="132">unreadable</text>
   <rect class="drop" x="604" y="186" width="206" height="96" rx="8"/>
-  <text class="code bad" x="620" y="212">udp port 8472</text>
-  <text x="620" y="236">VXLAN: inner HTTP</text>
+  <text class="code bad" x="620" y="212">tcp port 7070</text>
+  <text x="620" y="236">node to node: HTTP</text>
   <text x="620" y="256">readable with -A</text>
   <rect class="ask" x="604" y="304" width="206" height="76" rx="8"/>
   <text class="code" x="620" y="330">esp</text>
   <text x="620" y="354">IPsec: ESP packets,</text>
   <text x="620" y="372">SPI = key ID</text>
   <text class="label" x="60" y="360">tcpdump -n -i eth0 udp port 51871</text>
-  <text class="label" x="60" y="382">tcpdump -n -A -i eth0 udp port 8472</text>
+  <text class="label" x="60" y="382">tcpdump -n -A -i eth0 tcp port 7070</text>
 </svg>

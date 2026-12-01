@@ -9,7 +9,7 @@ kubectl -n starfleet-086-020-03-02 get pods -o wide
 kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg status | grep Encryption
 ```
 
-`shuttle` and `relay` run on one node and `probe` on the other. The `IP` column of `relay` is a node address, because it uses the host network. The status line names `Wireguard` and `NodeEncryption: Disabled`.
+`shuttle` and `relay` run on one node, `probe` and `beacon` on the other. The `IP` column of `relay` and `beacon` is a node address, because both use the host network. The status line names `Wireguard` and `NodeEncryption: Disabled`.
 
 ## Step 2: get tcpdump onto the probe node
 
@@ -39,13 +39,13 @@ The capture shows UDP packets between the two node addresses on port 51871. They
 
 ## Step 4: find the plain flow (checks `plain-flow` and `flight-code`)
 
-Without node encryption, traffic from the host network of one node to a pod on another node is not encrypted. In tunnel mode, it leaves `eth0` as VXLAN on UDP port 8472. `-A` prints each packet as text:
+`shuttle` calls a pod, so its requests go through WireGuard. `relay` calls `beacon`, and both run in the host network, so the requests go from one node address to the other. Without node encryption, Cilium does not encrypt traffic between node addresses: it leaves `eth0` as plain TCP on the port of `beacon`, 7070. `-A` prints each packet as text:
 
 ```sh
-kubectl -n kube-system exec "$AGENT" -c cilium-agent -- timeout 10 tcpdump -n -A -i eth0 udp port 8472
+kubectl -n kube-system exec "$AGENT" -c cilium-agent -- timeout 10 tcpdump -n -A -i eth0 tcp port 7070
 ```
 
-The output shows the inner HTTP requests in plain text. Their source address is the address of the other node, the address of `relay`, and each has a line `X-Flight-Code: <code>`. Note the code.
+The output shows the HTTP requests in plain text. Their source address is the address of the other node, the address of `relay`, and each has a line `X-Flight-Code: <code>`. Note the code.
 
 ## Step 5: write the report (checks `wireguard-port`, `plain-flow` and `flight-code`)
 
@@ -60,7 +60,7 @@ metadata:
 data:
   wireguard-port: "51871"
   plain-client: relay
-  plain-port: "8472"
+  plain-port: "7070"
   flight-code: "<FLIGHT_CODE>"
 ```
 
@@ -79,6 +79,6 @@ When `astrona submit --watch` shows every check passing, stop it and run `astron
 > [!WARNING]
 > Do not capture on `cilium_wg0`. Packets on that interface are the plain packets before encryption, so they say nothing about the wire.
 >
-> Do not filter on `tcp port 9898` on `eth0`. In tunnel mode, the plain request is wrapped in VXLAN, so the filter misses it.
+> Do not expect `relay` traffic in a VXLAN capture on UDP 8472. With WireGuard in tunnel mode, Cilium encrypts the traffic that it sends through the tunnel. Only traffic between node addresses stays outside WireGuard while node encryption is off.
 >
 > Do not turn on node encryption to "fix" the plain flow. The task is to record the starting state, and the check rejects a changed release.

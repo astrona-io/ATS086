@@ -195,11 +195,19 @@ def report():
     return {key: str(item).strip() for key, item in (json.loads(found.stdout).get('data') or {}).items()}
 
 
+def beacon_port():
+    containers = get('deployment', 'beacon')['spec']['template']['spec']['containers']
+    return str(containers[0]['ports'][0]['containerPort'])
+
+
 def expect_layout():
-    """The starting layout this lab relies on: WireGuard on, relay on the host network next to shuttle."""
+    """The starting layout this lab relies on: WireGuard on, relay and beacon on the host network of different nodes."""
     target = probe_node()
     assert pod_node('shuttle') != target and pod_node('relay') != target, 'shuttle and relay must run on another node than probe; do not move the workloads'
     assert get('pod', 'relay')['spec'].get('hostNetwork') is True, 'relay must keep running on the host network'
+    beacons = json.loads(kubectl('-n', NAMESPACE, 'get', 'pods', '-l', 'app=beacon', '-o', 'json'))['items']
+    assert [item['spec'].get('nodeName') for item in beacons] == [target], 'beacon must run once, on the probe node; do not move the workloads'
+    assert beacons[0]['spec'].get('hostNetwork') is True, 'beacon must keep running on the host network'
     assert cilium_config().get('encrypt-node') != 'true', 'Do not enable node encryption; the task is to observe the starting state'
 
 
@@ -213,10 +221,9 @@ if wants('plain-flow'):
     recorded = report()
     assert recorded.get('plain-client') and recorded.get('plain-port'), 'capture-report needs the keys plain-client and plain-port'
     expect_layout()
-    data = cilium_config()
-    assert data.get('tunnel-protocol', 'vxlan') == 'vxlan', 'Do not change the tunnel protocol'
+    assert cilium_config().get('tunnel-protocol', 'vxlan') == 'vxlan', 'Do not change the tunnel protocol'
     assert recorded['plain-client'] == 'relay', 'plain-client must name the client whose requests leave the node unencrypted'
-    assert recorded['plain-port'] == data.get('tunnel-port', '8472'), 'plain-port must be the UDP port that carries the unencrypted requests between the nodes'
+    assert recorded['plain-port'] == beacon_port(), 'plain-port must be the TCP port that carries the unencrypted requests between the nodes'
 if wants('flight-code'):
     recorded = report().get('flight-code')
     assert recorded, 'capture-report needs the key flight-code'

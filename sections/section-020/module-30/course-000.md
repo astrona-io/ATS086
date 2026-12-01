@@ -5,7 +5,7 @@ Turning encryption on is one step. Proving that traffic is encrypted, and that n
 ## What you will learn
 
 - How to read the encryption state of every agent and the configuration it loaded at start.
-- How to prove encryption with `tcpdump` on the node: WireGuard on UDP port 51871, VXLAN on UDP port 8472 and IPsec as ESP.
+- How to prove encryption with `tcpdump` on the node: WireGuard on UDP port 51871, plain TCP between node addresses and IPsec as ESP.
 - How to find a flow that still crosses the node network in plain form.
 - How to enable strict egress mode, so that unencrypted pod traffic to the pod range is dropped.
 - How keys, packet size and a blocked port show up when something breaks.

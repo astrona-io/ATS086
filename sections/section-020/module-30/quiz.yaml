@@ -197,14 +197,14 @@ questions:
   learning_objective: Recognise plain traffic in a capture
   source_readings:
   - sections/section-020/module-30/course-020-capturing-packets-to-prove-encryption.md
-  prompt: In a cluster with WireGuard pod encryption and the default VXLAN tunnel, `tcpdump -n -A -i eth0 udp port 8472` on a node prints readable HTTP headers. What does this show?
+  prompt: In a cluster with WireGuard pod encryption and node encryption off, `tcpdump -n -A -i eth0 tcp port 7070` on a node prints readable HTTP requests between two node addresses. What does this show?
   options:
   - id: a
     text: The traffic is encrypted by WireGuard.
     explanation: WireGuard traffic uses UDP 51871 and is not readable.
   - id: b
-    text: A flow that Cilium does not encrypt, for example from a host-network client, crosses the network in plain form.
-    explanation: Correct. VXLAN wraps packets but does not encrypt them.
+    text: A flow between node addresses, for example from a host-network client to a host-network server, crosses the network in plain form.
+    explanation: Correct. Pod encryption alone does not cover traffic between node addresses.
   - id: c
     text: IPsec is on.
     explanation: IPsec packets are ESP and not readable.
@@ -212,7 +212,7 @@ questions:
     text: Strict mode drops the traffic.
     explanation: Dropped traffic would not appear on `eth0`.
   correct_option: b
-  explanation: VXLAN on UDP 8472 carries traffic that Cilium does not encrypt. With pod encryption alone, traffic from the host network to a pod on another node is such a flow.
+  explanation: With pod encryption alone, Cilium does not encrypt traffic between two node addresses, so it crosses the network as plain TCP. Node encryption closes this gap.
 - id: ats086-020-q28
   type: single_choice
   difficulty: intermediate

@@ -6,5 +6,5 @@ metadata:
 data:
   wireguard-port: "WIREGUARD_PORT"
   plain-client: relay
-  plain-port: "8472"
+  plain-port: "7070"
   flight-code: "FLIGHT_CODE"

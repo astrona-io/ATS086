@@ -19,5 +19,6 @@ kubectl -n kube-system rollout status daemonset/cilium --timeout=300s
 kubectl wait --for=condition=Ready nodes --all --timeout=180s
 kubectl apply -f "$bootstrap_directory/manifests/start.yaml"
 kubectl -n starfleet-086-020-03-02 rollout status deployment/probe --timeout=180s
+kubectl -n starfleet-086-020-03-02 rollout status deployment/beacon --timeout=180s
 kubectl -n starfleet-086-020-03-02 wait --for=condition=Ready pod/shuttle --timeout=180s
 kubectl -n starfleet-086-020-03-02 wait --for=condition=Ready pod/relay --timeout=180s

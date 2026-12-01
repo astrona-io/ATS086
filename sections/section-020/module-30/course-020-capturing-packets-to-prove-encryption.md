@@ -9,11 +9,13 @@ A packet from a pod to a pod on another node passes these points on the sending 
 - **`cilium_wg0`**: the WireGuard interface. Packets here are the plain pod packets, before encryption.
 - **`eth0`**: the network interface of the node. With WireGuard, pod traffic leaves here as UDP on port 51871, and the payload cannot be read.
 
-Traffic that Cilium does not encrypt takes another path. In the default tunnel mode, it goes through `cilium_vxlan` and leaves `eth0` as VXLAN: UDP on port 8472 with the original packet inside. VXLAN does not encrypt, so `tcpdump -A` prints the inner HTTP request as text.
+Traffic that Cilium does not encrypt leaves `eth0` as it is. With pod encryption alone, that is traffic between two node addresses, for example from a host-network client to a host-network server on another node. It shows on `eth0` as plain TCP on the port of the server, so `tcpdump -A` prints the HTTP request as text.
+
+In the default tunnel mode, Cilium wraps pod traffic between nodes in VXLAN (UDP port 8472). With WireGuard on, the VXLAN packets go through `cilium_wg0` and travel inside WireGuard, so they do not show on `eth0` as UDP 8472.
 
 With IPsec, the encrypted packets are ESP. In native routing mode you capture them on `eth0` with the filter `esp`. In tunnel mode, they travel inside VXLAN, so you capture `esp` on `cilium_vxlan`.
 
-![Capture points on a node: plain on cilium_wg0, encrypted UDP 51871 or plain VXLAN 8472 on eth0](images/capture-points.svg)
+![Capture points on a node: plain on cilium_wg0, encrypted UDP 51871 or plain node-to-node TCP on eth0](images/capture-points.svg)
 
 ## Get tcpdump onto the node
 
@@ -47,29 +49,29 @@ The flag `-A` prints the payload as text. On `eth0` with port 51871, the payload
 
 ## Find a plain flow
 
-Encryption covers only the flows that it is set up for. With pod encryption alone, a pod on the host network that calls a pod on another node sends plain traffic. In tunnel mode, that traffic leaves as VXLAN on UDP port 8472.
+Encryption covers only the flows that it is set up for. With pod encryption alone, Cilium encrypts traffic to pods on other nodes, but not traffic between two node addresses. A host-network client that calls a host-network server on another node sends such a flow: no pod address is involved, so the request leaves `eth0` as plain TCP.
 
-Capture VXLAN on the probe node and print the payload:
+Say a host-network server `beacon` listens on TCP port 7070 on the probe node. Capture that port on the node and print the payload:
 
 ```sh
-kubectl -n kube-system exec "$AGENT" -c cilium-agent -- timeout 15 tcpdump -n -A -i eth0 udp port 8472
+kubectl -n kube-system exec "$AGENT" -c cilium-agent -- timeout 15 tcpdump -n -A -i eth0 tcp port 7070
 ```
 
-If a host-network client calls `probe` during the capture, the output contains its HTTP request in plain text: the request line, the `Host` header and every other header. Read the client address in the inner packet: it is a node address, not a pod address. That tells you which client sends it.
+If a host-network client calls `beacon` during the capture, the output contains its HTTP request in plain text: the request line, the `Host` header and every other header. Both addresses are node addresses, not pod addresses. That tells you which client sends it.
 
-This is the gap that node encryption closes. With `encryption.nodeEncryption=true`, the same request goes through `cilium_wg0` and leaves as UDP on port 51871.
+This is the gap that node encryption closes. With `encryption.nodeEncryption=true`, traffic between node addresses goes through `cilium_wg0` too and leaves as UDP on port 51871.
 
 ## Read a capture correctly
 
 - No packets at all: the two pods may run on the same node, or you capture on the wrong node.
 - UDP 51871 only, and nothing readable on `eth0`: the flow is encrypted.
-- UDP 8472 with readable text: the flow crosses the network in plain form.
+- TCP on the port of the server, with readable text: the flow crosses the network in plain form.
 - ESP packets: the cluster uses IPsec.
 
 ## Common pitfalls
 
 > [!WARNING]
 > - **Capturing on `cilium_wg0` and calling the result plain.** Packets on that interface are always plain. Capture on `eth0` to see what the network carries.
-> - **Filtering only on `tcp port 9898` on `eth0`.** In tunnel mode, plain pod traffic is wrapped in VXLAN, so it shows as UDP 8472 and the filter misses it.
+> - **Looking for plain traffic on UDP 8472 while WireGuard is on.** Cilium sends the tunnel traffic through WireGuard, so VXLAN does not show on `eth0`. Look for traffic between node addresses instead.
 > - **Capturing on a node that does not carry the traffic.** Pods on the same node never use the tunnel.
 > - **Leaving `tcpdump` running.** Use `timeout`, so that the command ends.
